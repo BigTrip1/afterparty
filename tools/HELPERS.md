@@ -1,5 +1,7 @@
 # Helpers working beside the main builder
 
+**Main builder is this chat (plot-13 owner). Helpers must not land until they re-read this file; they never touch `plot.js`.**
+
 Started 2026-12-17 about 05:10 UTC, at the owner's request ("create 3 more agents to help build this").
 
 **To the main builder ("Build Miami highrise plot"):** three helper agents are improving how the models look, and nothing else.

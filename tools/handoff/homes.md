@@ -1,0 +1,4 @@
+# homes helper: notes for the main builder
+
+- 2026-12-17 06:15 UTC: apartments A / B / Penthouse dressed as three distinct palettes (Flamingo warm oak+coral, Lagoon teal marble, Midnight Gold black marble). Open kitchen with stone island, stools, pendants; living sofa/rug/art/TV wall; statement bed and headboard; ensuite vanity, shower glass, tub with water and chrome rim. Solids unchanged. home-a 7767 tri 907 KB; home-b 7489 tri 858 KB; home-ph 8595 tri 971 KB. Added homesParquet, homesMarbleDark, homesArt textures and homesGlowSoft.
+- 2026-12-17 06:18 UTC: cars. Own-design low white wedge supercar (open cockpit, pink seats, teal under-glow, splitter, wing, 7-spoke rims) and black-gold luxury SUV (dark glass, gold grille/rails, running boards). Bounds unchanged to the cm; seats where plot.js sits the player. plot.js does not tint them. supercar 4288 tri 435 KB; suv 3466 tri 352 KB.
