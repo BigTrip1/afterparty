@@ -299,8 +299,6 @@ export default function (plot) {
     }
   }
   each(0.25, locks)
-  let debugN = 0 // DEBUG
-  each(0.3, () => { const p = here(); plot.say('@ ' + (p ? p.map(v => v.toFixed(2)).join(' ') : 'null') + ' #' + debugN++ + ' t' + plot.time.toFixed(1), 1) }) // DEBUG
 
   // ---------------------------------------------------------------- Drinks at the three bars
   // A drink is poured where its buyer can see it, and goes down as they stand there.
