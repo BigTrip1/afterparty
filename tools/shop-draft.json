@@ -64,6 +64,24 @@
       "name": "Key to the Penthouse, kept for good",
       "party": 300000,
       "keep": true
+    },
+    "shades": {
+      "name": "Black shades, kept for good",
+      "party": 250,
+      "keep": true,
+      "kind": "look",
+      "model": "files/shades.glb",
+      "wear": "head",
+      "fit": 0.16
+    },
+    "white-suit": {
+      "name": "White suit, kept for good",
+      "party": 800,
+      "keep": true,
+      "kind": "look",
+      "model": "files/suit.glb",
+      "wear": "body",
+      "fit": 1.5
     }
   }
 }

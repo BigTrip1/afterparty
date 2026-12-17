@@ -176,3 +176,24 @@ export const guestBar = m => figure(m, {
   kind: 'guest', pose: 'stand', skin: '#c6865a', hair: '#f4c4a0', style: 'bun', handOnHip: true,
   top: '#c4122a', bottom: '#c4122a', slides: '#c4122a',
 })
+
+/** Shades worn on the head: origin at the bridge, facing +z. */
+export function shades(m) {
+  for (const s of [-1, 1]) {
+    m.box('paint', [s * 0.055 - 0.04, -0.02, 0.02], [s * 0.055 + 0.04, 0.028, 0.045], '#111114')
+    m.box('chrome', [s * 0.09, -0.008, -0.04], [s * 0.1, 0.01, 0.03], '#c9a24a')
+  }
+  m.box('chrome', [-0.018, 0.004, 0.028], [0.018, 0.016, 0.04], '#c9a24a')
+}
+
+/** A white suit worn on the body: origin at the chest, feet towards -y, facing +z. */
+export function suit(m) {
+  const cloth = '#f4f1ea', trim = '#111114'
+  m.loft('satin', [oval(-0.28, 0.22, 0.14), oval(0.02, 0.24, 0.15), oval(0.28, 0.22, 0.13), oval(0.32, 0.1, 0.08)], cloth)
+  m.box('satin', [-0.04, -0.2, 0.12], [0.04, 0.22, 0.16], '#f7f4ee')
+  m.box('paint', [-0.015, -0.18, 0.155], [0.015, 0.16, 0.165], trim)
+  for (const s of [-1, 1]) {
+    m.loft('satin', [oval(0.22, 0.07, 0.07, s * 0.22, 0), oval(0.05, 0.065, 0.065, s * 0.32, 0.04), oval(-0.18, 0.055, 0.055, s * 0.3, 0.06)], cloth)
+    m.loft('satin', [oval(-0.28, 0.1, 0.09, s * 0.1, 0), oval(-0.7, 0.09, 0.09, s * 0.11, 0.02), oval(-1.05, 0.075, 0.08, s * 0.1, 0.04)], cloth)
+  }
+}

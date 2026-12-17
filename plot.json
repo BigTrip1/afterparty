@@ -16,6 +16,8 @@
     "stay-ph": { "name": "A night in the Penthouse (this visit)", "party": 900 },
     "key-a": { "name": "Key to Apartment A, kept for good", "party": 100000, "keep": true },
     "key-b": { "name": "Key to Apartment B, kept for good", "party": 200000, "keep": true },
-    "key-ph": { "name": "Key to the Penthouse, kept for good", "party": 300000, "keep": true }
+    "key-ph": { "name": "Key to the Penthouse, kept for good", "party": 300000, "keep": true },
+    "shades": { "name": "Black shades, kept for good", "party": 250, "keep": true, "kind": "look", "model": "files/shades.glb", "wear": "head", "fit": 0.16 },
+    "white-suit": { "name": "White suit, kept for good", "party": 800, "keep": true, "kind": "look", "model": "files/suit.glb", "wear": "body", "fit": 1.5 }
   }
 }

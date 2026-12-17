@@ -286,6 +286,10 @@ export default function (plot) {
   ]
   let tip = 0
   pad(0, 0, -7.3, 3, 1, 0.6).use('talk to reception', () => { plot.say(TIPS[tip++ % TIPS.length], 5); sound('bell', [0, 1.2, -8], 0.3) }, { reach: 1 })
+  model('files/shades.glb', [-1.15, 1.12, -7.15], { turn: 0 })
+  model('files/suit.glb', [1.2, 1.15, -7.2], { turn: 0, scale: 0.35 })
+  pad(-1.15, 0, -7.15, 0.4, 1.2, 0.4).sells('shades', () => { plot.say('Yours. Wear them from your bag, anywhere in the world.', 5); sound('coins', [-1.15, 1, -7.15], 0.4) }, { reach: 1.3 })
+  pad(1.2, 0, -7.2, 0.5, 1.4, 0.5).sells('white-suit', () => { plot.say('Yours. Wear it from your bag, anywhere in the world.', 5); sound('coins', [1.2, 1, -7.2], 0.4) }, { reach: 1.3 })
   plot.enter(() => plot.say('The House Of Passion: walk in, the door is open.', 3))
 
   // ---------------------------------------------------------------- Apartments: a night's stay, or the key for good
