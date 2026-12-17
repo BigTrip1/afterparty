@@ -1,0 +1,12 @@
+{
+  "name": "Neon Heights",
+  "about": "A neon Miami highrise: a red and black entrance hall, a basement club with a DJ, three apartments to stay in, a beach bar, two cars and a rooftop pool.",
+  "shop": {
+    "stay-a": { "name": "A night in Apartment A (this visit)", "party": 900 },
+    "stay-b": { "name": "A night in Apartment B (this visit)", "party": 900 },
+    "stay-ph": { "name": "A night in the Penthouse (this visit)", "party": 900 },
+    "key-a": { "name": "Key to Apartment A, kept for good", "party": 100000, "keep": true },
+    "key-b": { "name": "Key to Apartment B, kept for good", "party": 200000, "keep": true },
+    "key-ph": { "name": "Key to the Penthouse, kept for good", "party": 300000, "keep": true }
+  }
+}

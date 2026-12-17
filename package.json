@@ -1,0 +1,11 @@
+{
+  "name": "afterparty-plot-13",
+  "private": true,
+  "type": "module",
+  "description": "Vice Heights, Afterparty plot 13. \"type\": \"module\" lets the kit's check load plot.js; nothing here is installed or sent to the game.",
+  "scripts": {
+    "models": "node tools/build-models.mjs",
+    "preview": "node afterparty.mjs preview",
+    "check": "node afterparty.mjs check"
+  }
+}

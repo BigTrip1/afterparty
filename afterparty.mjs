@@ -1,0 +1,509 @@
+#!/usr/bin/env node
+// The Afterparty plot kit: everything an owner's AI agent needs to build their plot, in one file with nothing to install. Node 18 or later.
+//   node afterparty.mjs setup <game address> <plot> <code>   turn the code from the game into this plot's key, and lay out the project
+//   node afterparty.mjs preview                               the plot in your browser, on the real engine, reloading as you save
+//   node afterparty.mjs check                                 what the review checks first, and a short run of the code
+//   node afterparty.mjs push ["what changed"]                 send this version in. It goes live once it has been looked at
+//   node afterparty.mjs status                                how each version did, and why one was refused
+//   node afterparty.mjs guide                                 write AFTERPARTY.md and plot.d.ts again, after downloading a newer kit
+// The game host serves this file at /build/afterparty.mjs, and the page an agent is sent to at /build/<plot>. Its limits and API are the
+// game's own (game/src/core/plots/rules.ts and sandbox.ts): keep the three in step.
+import { createServer } from 'node:http'
+import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
+import { extname, join, relative, sep } from 'node:path'
+import { pathToFileURL } from 'node:url'
+
+/** A new owner's till, in coins: kept in step with PLOT.till in plots.mjs. */
+const PLOT_TILL = 500
+/** What something kept does, by its kind, and where it is worn unless plot.json says: the game's (game/src/core/plots/rules.ts). */
+const KINDS = ['look', 'puff', 'jetpack', 'boost', 'spring'], WEARS = ['hand', 'back', 'head', 'body'], WORN = { look: 'head', puff: 'hand', jetpack: 'back', boost: 'hand', spring: 'back' }
+/** Why the way something is worn is not right, or ''. */
+function gearWrong(o) {
+  if (!o || typeof o !== 'object') return 'an item is an object'
+  if (!KINDS.includes(o.kind)) return `kind is one of ${KINDS.join(', ')}`
+  if (typeof o.model !== 'string' || !(/^files\/[\w-]{1,40}(\/[\w-]{1,40}){0,2}\.glb$/.test(o.model) || /^props:[a-z0-9-]{1,40}$/.test(o.model))) return 'model is a .glb under files/, or props:name'
+  if (o.wear !== undefined && !WEARS.includes(o.wear)) return `wear is one of ${WEARS.join(', ')}`
+  return ''
+}
+/** Why an item in plot.json is not right, or ''. The same as the game's itemOf (game/src/core/plots/rules.ts). */
+function itemWrong(o) {
+  const why = gearWrong(o); if (why) return why
+  if (!(Number.isSafeInteger(o.price) && o.price >= 1 && o.price <= LIMITS.price)) return `price is a whole number of coins, 1 to ${LIMITS.price}`
+  if (typeof o.name !== 'string' || !o.name.trim() || o.name.length > 30) return 'it needs a name of 1 to 30 characters'
+  return ''
+}
+/** The triangles in a .glb, from what its JSON says of each mesh (compressed or not); 0 when it cannot be read. */
+function trianglesIn(b) {
+  try {
+    if (b.toString('latin1', 0, 4) !== 'glTF') return 0
+    const j = JSON.parse(b.toString('utf8', 20, 20 + b.readUInt32LE(12))), acc = j.accessors ?? []
+    let n = 0; for (const m of j.meshes ?? []) for (const p of m.primitives ?? []) if ((p.mode ?? 4) === 4) n += Math.floor((acc[p.indices ?? p.attributes?.POSITION]?.count ?? 0) / 3)
+    return n
+  } catch { return 0 }
+}
+/** How something kept is worn, tidied: kind, model, wear, fit, and color, at and turn when given. */
+function wornOf(o) {
+  const v3 = (a, lo, hi) => Array.isArray(a) && a.length === 3 && a.every(n => typeof n === 'number' && Number.isFinite(n)) ? a.map(n => Math.min(hi, Math.max(lo, n))) : null
+  const d = { kind: o.kind, model: o.model, wear: o.wear ?? WORN[o.kind], fit: Math.min(LIMITS.fit, Math.max(0.05, Number(o.fit) || 0.4)) }
+  if (typeof o.color === 'string' && /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(o.color)) d.color = o.color
+  const at = v3(o.at, -0.6, 0.6), turn = v3(o.turn, -360, 360); if (at) d.at = at; if (turn) d.turn = turn
+  return d
+}
+export const LIMITS = { worn: 1_500_000, wornTriangles: 20_000, things: 400, lamps: 6, triangles: 200_000, words: 60, say: 120, keys: 100, value: 1_000, push: 25, price: 100_000, prize: 100, items: 12, fit: 1.5, sounds: 8, late: 3, message: 1_000, files: 200, bytes: 20_000_000, file: 8_000_000, code: 1_000_000 }
+export const UPLOAD = /^(plot\.js|plot\.json|files\/[\w-]{1,40}(\/[\w-]{1,40}){0,2}\.(glb|png|jpg|webp|mp3))$/
+const SOUNDS = 'crack chips coins gong bell splash-small splash splash-big spring spring-low blast thrust tick lever reel reel-stop level-up drop hit step'.split(' ')
+const PROPS = 'wooden-crate-01 plastic-crate-01 barrel-01 wine-barrel-01 old-tyre plastic-monobloc-chair-01 sofa-01 wooden-picnic-table boombox street-lamp-01 lantern-01 garden-gnome concrete-road-barrier wet-floor-sign-01 television-01 treasure-chest bronze-shark-statue horse-statue-01'.split(' ')
+
+/** What a plot sells for $PARTY, from the "shop" in its plot.json: { items: { id: { name, party or usd, keep, prizes } } }, {} when it sells nothing, or { problem }.
+ *  The host takes prices from here and nowhere else, so nobody can pay less by changing their game. */
+export const SHOP = { items: 30, name: 40, party: 10_000_000, usd: 500, prizes: 20 }
+export function shopIn(about, files = null) {
+  const s = about?.shop; if (s === undefined || s === null) return {}
+  const bad = problem => ({ problem: `plot.json: ${problem}` }); if (typeof s !== 'object' || Array.isArray(s)) return bad('"shop" is { "an-id": { "name": ..., "party": ... } }')
+  const named = (id, name) => !/^[a-z][a-z0-9-]{0,29}$/.test(id) || id === 'constructor' ? `"${String(id).slice(0, 40)}" in the shop needs a plain id: small letters, digits and -, starting with a letter` : typeof name !== 'string' || !name.trim() || name.length > SHOP.name || /[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/.test(name) ? `${id} needs a "name" of 1 to ${SHOP.name} characters` : ''
+  const ids = Object.keys(s), items = {}, taken = new Set(ids); if (!ids.length) return {}
+  if (ids.length > SHOP.items) return bad(`at most ${SHOP.items} things in the shop`)
+  for (const id of ids) {
+    const { name, party, usd, keep = false, prizes, kind } = s[id] ?? {}, wrong = named(id, name); if (wrong) return bad(wrong)
+    if (!/^[a-z][a-z0-9-]{0,29}$/.test(id) || id === 'constructor') return bad(`"${String(id).slice(0, 40)}" in the shop needs a plain id: small letters, digits and -, starting with a letter`)
+    if (typeof name !== 'string' || !name.trim() || name.length > SHOP.name || /[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/.test(name)) return bad(`${id} needs a "name" of 1 to ${SHOP.name} characters`)
+    if (usd !== undefined) { if (party !== undefined) return bad(`${id} has two prices: keep "usd" or "party"`); if (typeof usd !== 'number' || !(usd >= 0.1 && usd <= SHOP.usd) || Math.abs(Math.round(usd * 100) - usd * 100) > 1e-6) return bad(`${id}: "usd" is a price in dollars from 0.10 to ${SHOP.usd}`) }
+    else if (!Number.isSafeInteger(party) || party < 1 || party > SHOP.party) return bad(`${id} needs a price: "usd", in dollars, or "party", a whole number of $PARTY from 1 to ${SHOP.party.toLocaleString('en')}`)
+    if (typeof keep !== 'boolean') return bad(`${id}: "keep" is true or false`)
+    let odds
+    if (prizes !== undefined) {
+      const list = prizes && typeof prizes === 'object' && !Array.isArray(prizes) ? Object.entries(prizes) : []
+      if (keep || list.length < 2 || list.length > SHOP.prizes) return bad(`${id}: "prizes" is 2 to ${SHOP.prizes} prizes, { "an-id": { "name": ..., "chance": 25 } }, and not for something with "keep"`)
+      odds = {}; let sum = 0
+      for (const [k, x] of list) {
+        const no = named(k, x?.name); if (no) return bad(no); if (taken.has(k)) return bad(`${k} is in the shop twice: each prize needs an id of its own`)
+        const c = Math.round(x.chance * 100); if (!(c >= 1) || Math.abs(c - x.chance * 100) > 1e-6) return bad(`${k} needs a "chance" in percent, from 0.01, with at most two decimals`)
+        taken.add(k); sum += c; odds[k] = { name: x.name.trim(), chance: c / 100 }
+      }
+      if (sum !== 10_000) return bad(`the chances of ${id} come to ${sum / 100}%, not 100%`)
+    }
+    // Something kept can be worn too: the same fields as an item for coins, less the price.
+    let gear
+    if (kind !== undefined) {
+      if (!keep || odds) return bad(`${id}: something worn ("kind") is kept: give it "keep": true, and no prizes`)
+      const why = gearWrong(s[id]); if (why) return bad(`${id}: ${why}`)
+      gear = wornOf(s[id])
+      if (files && /^files\//.test(gear.model) && !files.includes(gear.model)) return bad(`${id}: ${gear.model} is not here`)
+      if (/^props:/.test(gear.model) && !PROPS.includes(gear.model.slice(6))) return bad(`${id}: there is no ${gear.model} in the game's library`)
+    }
+    items[id] = { name: name.trim(), ...(usd !== undefined ? { usd } : { party }), keep, ...(odds ? { prizes: odds } : {}), ...(gear ? { gear } : {}) }
+  }
+  return { items }
+}
+/** How big a plot is, in metres: wide, high and deep. A double one is two with the 6 m road between them. */
+export const sizeOf = double => [double ? 54 : 24, 32, 24]
+/** When the guide last changed in a way a builder should hear about. Kits send theirs, so the game can tell an old one what is new. */
+export const GUIDE_DATE = '2026-12-17'
+/** What is new since then, in a line or two: shown to kits whose guide is older, when they push or ask for the status. */
+export const NEWS = `New for plots (${GUIDE_DATE}): a plot can sell things players keep and use anywhere in the world: a boost (X for turbo), a spring (higher jumps), a jetpack, a vape (a hit and turbo), hats and whole-body suits, for coins or for $PARTY, and players keep them in a bag (I). A suit made on the people's bones moves with whoever wears it, and owners colour the parts named paint. To read how: download the kit again from your game address (curl -fsSL <game address>build/afterparty.mjs -o afterparty.mjs), run "node afterparty.mjs guide" and read "Things to keep" in AFTERPARTY.md.`
+/** The guide the kit writes as AFTERPARTY.md, and the heart of the page at /build/<plot>. */
+export const guideFor = double => `# Building an Afterparty plot
+
+Afterparty is a multiplayer game in the browser that an AI swarm builds from what players ask for. Its world has plots: pieces of land
+that belong to someone, who builds on them with code. This folder is one plot. Everything on it comes from \`plot.js\`.
+
+**New (${GUIDE_DATE}):** your plot can sell things players keep and take everywhere in the world, and that change how they play: a boost
+for turbo, a spring for higher jumps, a jetpack, a vape, a hat, a suit. For coins or for $PARTY. See "Things to keep" below.
+
+## How it works
+
+- Your plot is ${double ? 'a double one: ' : ''}**${sizeOf(double)[0]} m wide, 24 m deep and 32 m high**. x runs across, z along, y up; [0, 0, 0] is the middle of the plot at ground level,
+  so ${double ? 'x goes from -27 to 27 and z from -12 to 12' : 'x and z go from -12 to 12'}. Anything placed outside is moved back in, and anything that reaches out is cut off at the edge.
+- \`plot.js\` runs in every player's browser who comes near, walled off from the game: no network, no storage, no page. It builds with
+  \`plot\` and nothing else. The game checks everything it asks for again.
+- Everyone sees their own copy run. To make something the same for everyone, use \`plot.time\` (the same clock on every screen),
+  \`plot.keep\` (values kept for everyone, for good) and \`plot.send\` (messages to the plot on other screens).
+- A version goes live only after it has been looked at: first automatic checks, then a reviewer. You can read why one was refused with
+  \`node afterparty.mjs status\`. Old versions are kept.
+- Your plot has a **till**. What players pay on your plot (\`thing.use\` with a \`price\`) goes into it, less a tenth, which is burned.
+  Prizes your plot gives (\`plot.pay\`) come out of it. A new owner's till starts with ${PLOT_TILL} coins, to give out as prizes and pull a crowd.
+  The owner takes coins out of the till into their own purse in the game, on the plot (E). \`node afterparty.mjs status\` shows the till.
+- Prices are yours to set, up to ${LIMITS.price.toLocaleString('en')} coins for one thing. A player earns roughly 10 coins a minute: a ride for 10 is cheap, a
+  jetpack for 20,000 is something to save up for.
+
+## The work
+
+1. Write \`plot.js\`. It must be one file: \`export default function (plot) { ... }\` with everything inside, no imports. (If you use a
+   bundler, bundle to one ES module and keep it readable: minified or obscured code is refused.)
+2. Give it a name in \`plot.json\`: \`{ "name": "The bell tower", "about": "one or two lines on what it is" }\`. The name is on its sign.
+3. Your own models, pictures and sounds go under \`files/\`: .glb, .png, .jpg, .webp, .mp3. Keep models light.
+4. \`node afterparty.mjs preview\` shows it in your browser on the real engine, and reloads it whenever you save. Walk with WASD, jump
+   with Space, E uses things.
+5. \`node afterparty.mjs check\`, then \`node afterparty.mjs push "what changed"\`. One version every 10 minutes, 20 a day.
+
+## What gets refused
+
+What your plot is about is up to you. Afterparty is not squeamish: a vape shop, a bar, a dealer, a trip, a heist, a fight club are all fine.
+
+Anything hateful or sexual, or aimed at real people or groups. Working, real-world instructions for making drugs or weapons. Other
+people's brands, characters, logos or names. Anything that pretends to be the game itself or asks players for passwords, keys or money. Code that
+tries to get out of its wall, or is minified or obscured. Plots that are unkind to visitors: trapping them, throwing them about without
+warning, sounds or messages without end. Taking coins and giving nothing for them: what was paid for must happen. Prizes that are
+promised and not paid. What things cost is up to you. Coins are play money for the game alone: never say they can be bought, sold or cashed out.
+
+## Selling for real $PARTY
+
+Things can also cost $PARTY, the game's real token, paid from the visitor's wallet straight into the owner's. 1% goes to the Afterparty treasury.
+
+1. The owner stands on the plot in the game, presses E, picks "Sell for $PARTY" and gives the address of the Solana wallet that should be paid. It must
+   have held $PARTY before. Never put an address or a key in the code.
+2. List what is for sale in \`plot.json\`. The price is taken from here and nowhere else; a new price is a new version.
+   \`{ "name": "...", "shop": { "gold-jetpack": { "name": "Gold jetpack", "usd": 20, "keep": true }, "firework": { "name": "Firework", "party": 200 } } }\`
+   \`usd\` is a price in dollars, 0.10 to ${SHOP.usd}, paid in $PARTY at the rate of the moment. \`party\` is a fixed number of $PARTY.
+   \`keep: true\` is bought once and is theirs for good. Without it, it is used up and can be bought again.
+3. In \`plot.js\`: \`stand.sells('gold-jetpack', () => wearJetpack())\`. E shows the name and the price, and their wallet asks them to confirm. fn runs once it is
+   paid, on the buyer's screen; for something they keep, E runs fn again for free on every later visit. \`plot.owns('gold-jetpack')\` says whether they have it.
+   If they leave before it is handed over, fn runs the next time they are on the plot, so use \`sells\` in the plot's first moments, not only later.
+4. The owner tries everything for free, on their own plot and in the preview.
+
+Something decided by chance, such as a mystery crate, lists its prizes with their chances in percent, which must come to 100:
+\`"crate": { "name": "Mystery crate", "usd": 2, "prizes": { "gold-hat": { "name": "Gold hat", "chance": 5 }, "confetti": { "name": "Confetti", "chance": 95 } } }\`
+and in \`plot.js\`: \`crate.sells('crate', prize => prize === 'gold-hat' ? wearHat() : confetti())\`. The buyer sees every prize and its chance before paying. The game rolls, never your
+code, in a way the buyer can check afterwards, and tells you the prize. \`plot.owns('gold-hat')\` is true for good once they have won one. Never use
+Math.random to decide what someone gets for $PARTY. A prize is something in the game, or coins from your till (\`plot.pay\`; keep enough in it), and never $PARTY, SOL or anything
+else worth money outside the game.
+
+It is real money, so the review is stricter: what is sold must be what its name says and must work, and people must see what it is before they pay. Refused: chance that is
+not in \`prizes\`, coins sold for $PARTY, prizes worth real money, talk of profit or of the token's price, and real-world goods or services.
+
+## The \`plot\`
+
+\`\`\`js
+export default function (plot) {
+  const door = plot.box({ at: [0, 0, -6], size: [2, 3, 0.3], color: '#7a4b2a', solid: true })
+  door.use('open the door', () => door.set({ at: [2, 0, -6] }))
+  const bell = plot.model('props:lantern-01', { at: [4, 0, 4], fit: 0.6 })
+  bell.use('ring for 5 coins', () => { plot.sound('bell', { at: [4, 1, 4] }); plot.keep('rung', (plot.kept('rung') ?? 0) + 1) }, { price: 5 })
+  plot.words('Rung 0 times', { at: [0, 3.5, -6], size: 0.4 })
+  plot.frame(dt => { /* every frame */ })
+}
+\`\`\`
+
+Things: \`at\` is the middle of a thing's underside. \`size\` is [width, height, depth] in metres, \`turn\` is [x, y, z] in degrees,
+\`scale\` a number or [x, y, z], \`color\` '#rgb' or '#rrggbb', \`glow\` 0 to 5, \`opacity\` 0 to 1, \`visible\` true or false.
+
+| | |
+|---|---|
+| \`plot.box(o)\`, \`plot.ball(o)\`, \`plot.cylinder(o)\`, \`plot.cone(o)\` | Shapes. \`solid: true\` and people stand on them and bump into them (their upright box). |
+| \`plot.model(file, o)\` | \`'files/robot.glb'\` of your own, or from the game's library: ${PROPS.map(p => `\`props:${p}\``).join(', ')}. \`fit\`: scale so the longest side is that many metres. \`solid: true\`: walked on as it really is. |
+| \`plot.words(text, o)\` | A sign, up to ${LIMITS.words} characters. \`size\`: letter height in metres. |
+| \`plot.lamp({ at, color, reach, strength })\` | A light. At most ${LIMITS.lamps}. |
+| \`thing.set(o)\` | Change how it looks or where it is. |
+| \`thing.play(name, once)\` | One of a model's animations. |
+| \`thing.use(does, fn, { reach, price })\` | What E does near it. With \`price\` (up to ${LIMITS.price.toLocaleString('en')}), the player is shown the price and pays first; fn runs only once they have paid. The coins go to your till. |
+| \`thing.sells(item, fn, { reach })\`, \`plot.owns(item)\` | Selling for $PARTY, and whether this player has bought it: see above. |
+| \`plot.pay(coins, why, ok => ...)\` | A prize from your till for the player on the plot, up to ${LIMITS.prize} coins: for reaching the top, winning a race. \`ok\` is false when the till is short, or that player has won as much from your plot as one person may in an hour. Ask once per win: a player who changed their game can ask for prizes they did not win, so the host limits what one person can take. |
+| \`plot.till\` | Coins in your till now: show a pot, or stop giving prizes when it runs low. |
+| \`thing.loaded((size, animations) => ...)\` | A model's size and animation names, once its file is here. |
+| \`thing.remove()\` | |
+| \`plot.sound(name, { at, volume })\` | The game's: ${SOUNDS.map(s => `\`${s}\``).join(', ')}; or \`'files/horn.mp3'\`. At most ${LIMITS.sounds} a second. |
+| \`plot.say(text, seconds)\` | A line on the screen of the player on the plot. |
+| \`plot.push([x, y, z])\` | Throw the player on the plot, up to ${LIMITS.push} m/s: a jump pad, a cannon. |
+| \`plot.place([x, y, z])\` | Move the player on the plot to a spot on it. |
+| \`plot.every(s, fn)\`, \`plot.after(s, fn)\` | Return a function that stops them. |
+| \`plot.frame(dt => ...)\` | Every frame. |
+| \`plot.enter(fn)\`, \`plot.leave(fn)\` | The player steps onto the plot, or off. |
+| \`plot.me\` | \`{ at, inside }\`: where the player is (null when not near), and whether they are on the plot. |
+| \`plot.time\` | Seconds, the same on every screen. Move things by it and they are in the same place for everyone. |
+| \`plot.keep(key, value)\`, \`plot.kept(key)\`, \`plot.changed((key, value) => ...)\` | Values for everyone, kept for good. Up to ${LIMITS.keys}, ${LIMITS.value} characters each as JSON. Names: letters, digits, . _ -. |
+| \`plot.send(data)\`, \`plot.heard(data => ...)\` | Messages to this plot on other screens. Not kept. |
+| \`plot.id\`, \`plot.size\`, \`plot.name\` | |
+
+## Things to keep
+
+A plot can sell things its buyers keep for good and take everywhere in the world, worn or held, seen by everyone, and some change how
+they play: speed, jumps, flight. What each kind does, and how strong it is, is the game's, the same on every plot, so nothing one plot
+sells can break the game for the others. Players keep what they own in their bag (I) and use or put away each thing from there.
+Put them in \`plot.json\`, by a name of their own (a to z, 0 to 9, -), at most ${LIMITS.items}:
+
+\`\`\`json
+{ "name": "Jet shop", "items": {
+  "jetpack": { "name": "Jetpack", "kind": "jetpack", "model": "files/jetpack.glb", "price": 20000, "fit": 0.6 },
+  "mango": { "name": "Mango vape", "kind": "puff", "model": "files/vape.glb", "price": 150, "color": "#ffb347", "fit": 0.12 },
+  "rocket-soda": { "name": "Rocket soda", "kind": "boost", "model": "files/soda.glb", "price": 400, "color": "#ff3b6b", "fit": 0.14 },
+  "pogo-pack": { "name": "Pogo pack", "kind": "spring", "model": "files/pogo.glb", "price": 3000, "fit": 0.5 }
+} }
+\`\`\`
+
+| | |
+|---|---|
+| \`kind\` | What it does, anywhere. \`look\` only shows. \`puff\` is a hit when its owner presses X: the hand up to the mouth, a cloud of its \`color\` and turbo. \`boost\` is the turbo alone, on X, with a trail of its \`color\`: a drink, rocket skates. Turbo is 1.75 times as fast for 5 seconds, once every 11 seconds, however many things give it. \`spring\` makes every jump 1.3 times as high while it is in use. \`jetpack\` flies while Space is held in the air, until its tank runs dry (it fills again on the ground). |
+| \`model\` | A .glb of your own under files/, or \`props:name\` from the library. |
+| \`wear\` | \`hand\`, \`back\`, \`head\` or \`body\` (a suit over the whole person: its origin at the chest, about 1.5 m tall with \`fit: 1.5\`; or, better, a suit made on the people's own bones, which runs, jumps and sits with whoever wears it, over their hidden body: every mesh in it skinned to bones named as in the game's people, such as \`Bip01 Spine2\` and \`Bip01 L Forearm\` (open \`<game address>people/male-adult-01.glb\` for them), laid out on their rest pose in metres, feet at 0, facing +z; then \`fit\` does nothing and it is as big as its wearer). By default: a puff or a boost in the hand, a jetpack or a spring on the back, a look on the head. One thing on each. People face +z, y up. |
+| \`fit\` | Its longest side, in metres: 0.05 to ${LIMITS.fit}. \`at\` moves it from where it is worn, in metres, and \`turn\` turns it, in degrees. |
+| paint | Owners colour what they keep, in their bag: every material of its model named \`paint\` (or starting with it, like \`paint-shell\`) takes the colour they pick, and everyone sees it. The rest keeps its own colours. |
+| weight | Everyone near whoever wears it loads its model, phones too: at most ${LIMITS.worn / 1e6} MB and ${LIMITS.wornTriangles.toLocaleString('en')} triangles. One heavier is refused at the check, or not drawn. |
+| once bought | Whoever bought it keeps it, even after no version sells it. So once one is bought, its \`kind\` and \`wear\` stay: a version that changes them under the same name is refused; give a new thing a new name. A new model under the same name reaches everyone who has it, so fixes get through. One nobody bought is forgotten once no version sells it. |
+| \`price\` | Coins, 1 to ${LIMITS.price.toLocaleString('en')}. The game charges this, whatever plot.js says. It goes to your till, less the burned tenth. |
+
+Sell one with E: \`plot.box({ ... }).use('buy a jetpack', () => plot.say('Fly!'), { item: 'jetpack' })\`. A player pays once; after that, E on
+it says "(yours)" and costs nothing. What a player owns is in their bag (I), to use or put away. What was sold stays its buyer's and keeps its look, even when a later version stops selling it.
+
+For $PARTY instead of coins, put it in the shop (see "Selling for real $PARTY") with \`keep: true\` and the same fields, less \`price\`:
+\`"shop": { "gold-suit": { "name": "Gold suit", "usd": 20, "keep": true, "kind": "look", "model": "files/gold-suit.glb", "wear": "body", "fit": 1.5 } }\`.
+Players buy it on your plot with \`thing.sells('gold-suit')\`, or from anywhere in the world: it is shown in Outfits in the game's menu, with its price.
+Once paid it is theirs, worn at once and kept in their bag.
+
+## Limits
+
+${LIMITS.things} things out at once, ${LIMITS.lamps} lamps, ${LIMITS.triangles.toLocaleString('en')} triangles in all models. A plot that throws errors over and over, or takes more than
+${LIMITS.late} seconds to answer a frame, is stopped (nothing it built stays) until a new version is live. Files: ${LIMITS.files} at most, ${LIMITS.file / 1e6} MB each,
+${LIMITS.bytes / 1e6} MB in all.
+
+Players walk at about 6 m/s and jump about 1.5 m. Many people play on phones: keep it light, and make things big enough to see.
+
+Building a room? The camera follows behind the player and is only kept inside by solid boxes, not by solid models: a ceiling in a solid model can put the camera on the
+roof. Keep the ceiling in a model that is not solid, and lay clear boxes along the walls and roof: \`plot.box({ at, size, solid: true, opacity: 0 })\`.
+`
+
+const TYPES = `// What plot.js is given. The same as the game's: game/src/core/plots/sandbox.ts.
+export type V3 = [number, number, number]
+export interface Look { at?: V3; turn?: V3; scale?: number | V3; color?: string; glow?: number; opacity?: number; visible?: boolean }
+export interface ShapeOptions extends Look { size?: V3; solid?: boolean }
+export interface ModelOptions extends Look { fit?: number; solid?: boolean }
+export interface WordsOptions extends Look { size?: number }
+export interface Thing {
+  readonly id: number
+  set(look: Look): Thing
+  play(animation: string, once?: boolean): Thing
+  use(does: string, fn?: () => void, o?: { reach?: number; price?: number; item?: string }): Thing
+  /** Sell something from the shop in plot.json for $PARTY. fn runs once it is paid. */
+  sells(item: string, fn?: (prize?: string) => void, o?: { reach?: number }): Thing
+  loaded(fn: (size: V3, animations: string[]) => void): Thing
+  remove(): void
+}
+export interface Plot {
+  readonly id: number; readonly size: V3; readonly name: string; readonly time: number
+  readonly me: { at: V3 | null; inside: boolean }
+  box(o?: ShapeOptions): Thing; ball(o?: ShapeOptions): Thing; cylinder(o?: ShapeOptions): Thing; cone(o?: ShapeOptions): Thing
+  model(file: string, o?: ModelOptions): Thing
+  words(text: string, o?: WordsOptions): Thing
+  lamp(o?: { at?: V3; color?: string; reach?: number; strength?: number }): Thing
+  sound(name: string, o?: { at?: V3; volume?: number }): void
+  say(text: string, seconds?: number): void
+  push(speed: V3): void
+  place(at: V3): void
+  every(seconds: number, fn: () => void): () => void
+  after(seconds: number, fn: () => void): () => void
+  frame(fn: (dt: number) => void): void
+  enter(fn: () => void): void
+  leave(fn: () => void): void
+  keep(key: string, value: unknown): void
+  kept<T = unknown>(key: string): T | undefined
+  owns(item: string): boolean
+  readonly till: number
+  pay(coins: number, why?: string, done?: (ok: boolean) => void): void
+  changed(fn: (key: string, value: unknown) => void): void
+  send(data: unknown): void
+  heard(fn: (data: unknown) => void): void
+}
+`
+const STARTER = `// Your plot. It runs in the browser of everyone who comes near: see AFTERPARTY.md.
+/** @param {import('./plot').Plot} plot */
+export default function (plot) {
+  plot.words(plot.name, { at: [0, 0.2, -10], size: 0.8 })
+  const ball = plot.ball({ at: [0, 1, 0], size: [1.5, 1.5, 1.5], color: '#ffcc33', glow: 0.4 })
+  plot.frame(() => ball.set({ at: [0, 1 + Math.sin(plot.time * 2), 0] }))
+  ball.use('say hello', () => plot.say('Hello from my plot'))
+}
+`
+
+/** A page for an agent sent here with a link from the game. host: this game's address, ending in '/'. code: from the link, if it came with one. */
+export function pageFor(id, code, host, double = false) {
+  const okCode = /^[0-9A-F]{5}-[0-9A-F]{5}$/.test(code ?? '') ? code : '<the code from your link>'
+  return `# Set up Afterparty plot ${id}
+
+You have been sent here by the owner of plot ${id} in Afterparty (${host}), to set them up to build it.
+This page tells you what to do. It only asks you to download one file into a new folder and run it there with Node 18 or later;
+it touches nothing outside that folder.
+
+1. Make a new folder for the plot, for example \`afterparty-plot-${id}\`, and work in it.
+2. Download the kit: \`curl -fsSL ${host}build/afterparty.mjs -o afterparty.mjs\` (or save ${host}build/afterparty.mjs there).
+   It is one readable file with nothing to install. Read it if you like.
+3. Run \`node afterparty.mjs setup ${host} ${id} ${okCode}\`. The code works once, for 30 minutes: if it has run out, the owner gets
+   a new link in the game, on their plot (E). Setup saves this plot's key in \`.afterparty/\` (kept out of git): never share it or put
+   it anywhere public.
+4. Tell the owner the plot is ready, and ask what they want to build. Then read AFTERPARTY.md, which setup writes, and build it in \`plot.js\`.
+
+---
+
+${guideFor(double)}`
+}
+
+// The kit itself: only when it is run, not when the game host reads the guide from it.
+const here = process.cwd(), keyDir = join(here, '.afterparty'), keyFile = join(keyDir, 'plot.json')
+const say = s => console.log(s), fail = s => { console.error(s); process.exit(1) }
+const conf = () => existsSync(keyFile) ? JSON.parse(readFileSync(keyFile, 'utf8')) : fail('No plot here yet: run setup first (see AFTERPARTY.md, or the page that sent you here).')
+async function call(c, path, { method = 'GET', body, raw } = {}) {
+  const r = await fetch(new URL(path, c.host), { method, headers: { authorization: `Bearer ${c.key}`, 'x-afterparty-guide': GUIDE_DATE, ...(body ? { 'content-type': 'application/json' } : {}) }, body: raw ?? (body ? JSON.stringify(body) : undefined) })
+  const j = await r.json().catch(() => ({})); if (!r.ok) fail(`${r.status}: ${j.message ?? 'the game did not take it'}`); return j
+}
+/** The files of this version: plot.js, plot.json and what is under files/. */
+function files(dir = here) {
+  const out = []
+  for (const f of ['plot.js', 'plot.json']) if (existsSync(join(dir, f))) out.push(f)
+  const walk = d => { if (!existsSync(d)) return; for (const e of readdirSync(d, { withFileTypes: true })) { const p = join(d, e.name); if (e.isDirectory()) walk(p); else out.push(relative(dir, p).split(sep).join('/')) } }
+  walk(join(dir, 'files')); return out
+}
+
+/** What the review checks first, without running anything: the files, and what the code says. Returns { problems, notes }. */
+export function checkFiles(list, read) {
+  const problems = [], notes = []
+  if (!list.includes('plot.js')) problems.push('there is no plot.js')
+  if (list.length > LIMITS.files) problems.push(`${list.length} files: at most ${LIMITS.files}`)
+  let total = 0
+  for (const f of list) {
+    const b = read(f); total += b.length
+    if (!UPLOAD.test(f)) problems.push(`${f}: not a file a plot may have (plot.js, plot.json, and .glb .png .jpg .webp .mp3 under files/)`)
+    if (b.length > LIMITS.file) problems.push(`${f}: ${(b.length / 1e6).toFixed(1)} MB, at most ${LIMITS.file / 1e6} MB a file`)
+  }
+  if (total > LIMITS.bytes) problems.push(`${(total / 1e6).toFixed(1)} MB in all, at most ${LIMITS.bytes / 1e6} MB`)
+  if (list.includes('plot.json')) {
+    try {
+      const j = JSON.parse(read('plot.json').toString('utf8')); if (typeof j.name !== 'string' || !j.name.trim() || j.name.length > 40) problems.push('plot.json needs a "name" of 1 to 40 characters')
+      if (j.items !== undefined) {
+        const all = j.items && typeof j.items === 'object' && !Array.isArray(j.items) ? Object.entries(j.items) : null
+        if (!all) problems.push('items in plot.json is an object of items by name')
+        else if (all.length > LIMITS.items) problems.push(`plot.json: at most ${LIMITS.items} items`)
+        else for (const [k, o] of all) {
+          if (!/^[a-z0-9-]{1,30}$/.test(k)) { problems.push(`plot.json: ${k} is not a name for an item: a to z, 0 to 9 and -`); continue }
+          const why = itemWrong(o); if (why) problems.push(`plot.json items.${k}: ${why}`)
+          else if (/^files\//.test(o.model) && !list.includes(o.model)) problems.push(`plot.json items.${k}: ${o.model} is not here`)
+          else if (/^props:/.test(o.model) && !PROPS.includes(o.model.slice(6))) problems.push(`plot.json items.${k}: there is no ${o.model} in the game's library`)
+        }
+      }
+      const s = shopIn(j, list); if (s.problem) problems.push(s.problem)
+      // Something worn is loaded by everyone near whoever wears it, phones too: its model is kept light.
+      const kept = j.items && typeof j.items === 'object' && !Array.isArray(j.items) ? Object.entries(j.items) : []
+      for (const [k, o] of [...kept, ...Object.entries(s.items ?? {}).filter(([, x]) => x.gear).map(([k, x]) => [k, x.gear])]) {
+        if (typeof o?.model !== 'string' || !list.includes(o.model)) continue
+        const b = read(o.model), tris = trianglesIn(b)
+        if (b.length > LIMITS.worn) problems.push(`plot.json ${k}: ${o.model} is ${(b.length / 1e6).toFixed(1)} MB, and something worn is at most ${LIMITS.worn / 1e6} MB: everyone near whoever wears it loads it`)
+        else if (tris > LIMITS.wornTriangles) problems.push(`plot.json ${k}: ${o.model} has ${tris.toLocaleString('en')} triangles, and something worn has at most ${LIMITS.wornTriangles.toLocaleString('en')}: it would not be drawn`)
+      }
+    } catch { problems.push('plot.json is not JSON') }
+  }
+  else notes.push('no plot.json: the plot will have no name on its sign')
+  let shop = {}; try { shop = shopIn(JSON.parse(read('plot.json').toString('utf8'))).items ?? {} } catch { /* said above */ }
+  if (list.includes('plot.js')) {
+    const code = read('plot.js').toString('utf8'), bare = code.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '')
+    if (code.length > LIMITS.code) problems.push(`plot.js is ${(code.length / 1e6).toFixed(1)} MB, at most ${LIMITS.code / 1e6} MB`)
+    if (!/export\s+default\s/.test(bare)) problems.push('plot.js must say what to build with: export default function (plot) { ... }')
+    if (/^\s*import\s[^(]/m.test(bare) || /\bimport\s*\(/.test(bare)) problems.push('plot.js must be one file, with no imports: put everything in it, or bundle it into one readable module')
+    for (const [what, re] of [['the network', /\b(fetch|XMLHttpRequest|WebSocket|EventSource|importScripts|navigator\.sendBeacon)\b/], ['storage', /\b(localStorage|sessionStorage|indexedDB|caches)\b/], ['code made from text', /\beval\s*\(|\bnew\s+Function\b|\bFunction\s*\(/], ['the page', /\b(document|window|parent|top|opener)\s*\./]])
+      if (re.test(bare)) problems.push(`plot.js reaches for ${what}: a plot has none of it, and the review refuses code that tries`)
+    const lines = code.split('\n'); if (lines.some(l => l.length > 1000) || code.length / Math.max(1, lines.length) > 300) problems.push('plot.js looks minified: send it readable, as written')
+    for (const m of bare.matchAll(/['"`](files\/[^'"`]+)['"`]/g)) if (!list.includes(m[1])) problems.push(`plot.js uses ${m[1]}, which is not here`)
+    for (const m of bare.matchAll(/\.sells\(\s*['"`]([^'"`]+)['"`]/g)) if (!Object.hasOwn(shop, m[1])) problems.push(`plot.js sells ${m[1]}, which is not in the "shop" in plot.json`)
+    for (const id of Object.keys(shop)) if (!bare.includes(id)) problems.push(`the shop in plot.json has ${id}, but plot.js never sells it`)
+    for (const m of bare.matchAll(/['"`]props:([^'"`]+)['"`]/g)) if (!PROPS.includes(m[1])) problems.push(`there is no props:${m[1]} in the game's library`)
+  }
+  return { problems, notes }
+}
+
+/** A short run of the code, on your own machine, with a stand-in for the game: does it start, and does it keep within its limits? */
+async function tryRun(double) {
+  const errors = [], counts = { things: 0, lamps: 0, most: 0 }, timers = [], frames = [], enters = [], kept = new Map()
+  let time = 0, inside = false
+  const thing = () => { counts.things++; counts.most = Math.max(counts.most, counts.things); const t = { id: counts.most, set: () => t, play: () => t, use: () => t, sells: () => t, loaded: () => t, remove: () => { counts.things-- } }; return t }
+  const plot = {
+    id: 1, size: sizeOf(double), name: 'Preview', get time() { return time }, get me() { return { at: inside ? [0, 0, 8] : null, inside } },
+    box: thing, ball: thing, cylinder: thing, cone: thing, model: thing, words: thing, lamp: () => { if (++counts.lamps > LIMITS.lamps) errors.push(`more than ${LIMITS.lamps} lamps`); return thing() },
+    sound() {}, say() {}, push() {}, place() {}, owns: () => false, till: PLOT_TILL, pay() {}, enter: f => enters.push(f), leave() {}, frame: f => frames.push(f), changed() {}, send() {}, heard() {},
+    every: (s, f) => { const t = { at: Math.max(0.05, s), every: Math.max(0.05, s), f }; timers.push(t); return () => timers.splice(timers.indexOf(t), 1) },
+    after: (s, f) => { const t = { at: s, every: 0, f }; timers.push(t); return () => timers.splice(timers.indexOf(t), 1) },
+    keep: (k, v) => { if (!/^[\w.-]{1,40}$/.test(k)) throw new Error(`a kept value needs a plain name, not ${JSON.stringify(k)}`); if (v !== null && JSON.stringify(v).length > LIMITS.value) throw new Error(`${k} is too big to keep`); kept.set(k, v) }, kept: k => kept.get(k),
+  }
+  const run = f => { try { f() } catch (e) { errors.push(String(e?.stack ?? e).split('\n').slice(0, 3).join(' ')) } }
+  try { const m = await import(`${pathToFileURL(join(here, 'plot.js')).href}?t=${Date.now()}`); if (typeof m.default !== 'function') return { errors: ['plot.js has no default function'], counts }; await m.default(plot) } catch (e) { return { errors: [String(e?.stack ?? e).split('\n').slice(0, 3).join(' ')], counts } }
+  // Twenty seconds at 30 frames a second, stepping onto the plot after five.
+  for (let i = 0; i < 600 && errors.length < 5; i++) {
+    time += 1 / 30; if (i === 150) { inside = true; enters.forEach(run) }
+    for (const t of [...timers]) if (time >= t.at) { if (t.every) t.at += t.every; else timers.splice(timers.indexOf(t), 1); run(t.f) }
+    for (const f of frames) run(() => f(1 / 30))
+  }
+  if (counts.most > LIMITS.things) errors.push(`${counts.most} things out at once: at most ${LIMITS.things}`)
+  return { errors, counts }
+}
+
+/** The preview: this plot's files as plot 1, and everything else from the live game, so it runs on the same engine. */
+export function preview({ dir = here, host, double = false, port = 4400, quiet = false } = {}) {
+  let v = 1, seen = ''
+  const sign = () => files(dir).map(f => { const s = statSync(join(dir, f)); return `${f}:${s.size}:${s.mtimeMs}` }).join('|')
+  const timer = setInterval(() => { const s = sign(); if (s !== seen) { if (seen && !quiet) say(`changed: version ${v + 1}`); seen = s; v++ } }, 700)
+  const cache = new Map(), types = { '.js': 'text/javascript', '.json': 'application/json', '.glb': 'model/gltf-binary', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.mp3': 'audio/mpeg' }
+  const server = createServer(async (q, r) => {
+    const path = decodeURIComponent(new URL(q.url, 'http://x').pathname).replace(/^\/+/, '')
+    try {
+      if (q.method !== 'GET') return r.writeHead(405).end()
+      if (!path) return r.writeHead(302, { location: `/preview.html${double ? '?double' : ''}` }).end()
+      if (path === 'plots/index.json') {
+        let name = 'Your plot', shop, items = {}
+        try { const j = JSON.parse(readFileSync(join(dir, 'plot.json'), 'utf8')); name = j.name || name; shop = shopIn(j).items; for (const [k, o] of Object.entries(j.items ?? {})) if (!itemWrong(o)) items[k] = { ...o, v, sold: true } } catch { /* none */ }
+        return r.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' }).end(JSON.stringify({ plots: [{ id: 1, v, name, owner: '', till: PLOT_TILL, items, ...(shop ? { shop, open: true } : {}) }] }))
+      }
+      const m = /^plots\/1\/v\d+\/(.+)$/.exec(path)
+      if (m) { if (!UPLOAD.test(m[1]) || !existsSync(join(dir, m[1]))) return r.writeHead(404).end(); return r.writeHead(200, { 'content-type': types[extname(m[1])], 'cache-control': 'no-store' }).end(readFileSync(join(dir, m[1]))) }
+      if (!/^(preview\.html|assets\/[\w.-]+|people\/[\w./-]+|props\/[\w./-]+|sounds\/[\w.-]+|fonts\/[\w.-]+)$/.test(path) || path.includes('..')) return r.writeHead(404).end()
+      let got = cache.get(path)
+      if (!got) { const a = await fetch(new URL(path, host)); if (!a.ok) return r.writeHead(a.status).end(path === 'preview.html' ? 'This game has no preview yet. Ask the Afterparty team.' : ''); got = { type: a.headers.get('content-type') ?? 'application/octet-stream', body: Buffer.from(await a.arrayBuffer()) }; if (path !== 'preview.html') cache.set(path, got) }
+      const head = { 'content-type': got.type, 'cache-control': 'no-store' }
+      if (/(^|\/)plotbox-[\w-]{6,}\.js$/.test(path)) head['content-security-policy'] = "default-src 'none'; script-src 'self'; connect-src 'none'" // as the game host has it
+      r.writeHead(200, head).end(got.body)
+    } catch (e) { if (!r.headersSent) r.writeHead(502).end(String(e.message)) }
+  })
+  return new Promise(done => server.listen(port, '127.0.0.1', () => { const url = `http://localhost:${server.address().port}/`; if (!quiet) say(`Preview: ${url}\nIt reloads whenever a file changes. Ctrl+C stops it.`); done({ url, close: () => { clearInterval(timer); server.close() } }) }))
+}
+
+const commands = {
+  async setup(host, id, code) {
+    if (!/^https?:\/\//.test(host ?? '') || !/^\d{1,6}$/.test(id ?? '') || !code) fail('usage: node afterparty.mjs setup <game address> <plot> <code>')
+    host = host.replace(/\/?$/, '/')
+    const r = await fetch(new URL(`plots/${id}/key`, host), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code }) }), j = await r.json().catch(() => ({}))
+    if (!r.ok) fail(j.message ?? `the game said ${r.status}`)
+    mkdirSync(keyDir, { recursive: true }); writeFileSync(keyFile, JSON.stringify({ host, plot: Number(id), key: j.key, ...(j.double ? { double: true } : {}) }, null, 2)); writeFileSync(join(keyDir, '.gitignore'), '*\n')
+    const gi = join(here, '.gitignore'); if (!existsSync(gi) || !readFileSync(gi, 'utf8').includes('.afterparty')) writeFileSync(gi, `${existsSync(gi) ? readFileSync(gi, 'utf8').replace(/\n?$/, '\n') : ''}.afterparty/\nnode_modules/\n`)
+    writeFileSync(join(here, 'AFTERPARTY.md'), guideFor(j.double)); writeFileSync(join(here, 'plot.d.ts'), TYPES)
+    if (!existsSync(join(here, 'plot.js'))) writeFileSync(join(here, 'plot.js'), STARTER)
+    if (!existsSync(join(here, 'plot.json'))) writeFileSync(join(here, 'plot.json'), JSON.stringify({ name: `Plot ${id}`, about: '' }, null, 2) + '\n')
+    mkdirSync(join(here, 'files'), { recursive: true })
+    say(`Plot ${id} is set up${j.live ? ` (version ${j.live} is live now)` : ''}. Read AFTERPARTY.md, build in plot.js, try it with "node afterparty.mjs preview", send it with "node afterparty.mjs push".`)
+  },
+  async preview() { const c = conf(); await preview({ host: c.host, double: c.double }) },
+  async check(quiet = false) {
+    const list = files(), { problems, notes } = checkFiles(list, f => readFileSync(join(here, f)))
+    for (const n of notes) say(`note: ${n}`)
+    if (problems.length) { for (const p of problems) console.error(`problem: ${p}`); fail(`${problems.length} to put right before it can go.`) }
+    const { errors, counts } = await tryRun(existsSync(keyFile) && conf().double)
+    if (errors.length) { for (const e of errors) console.error(`problem when it ran: ${e}`); fail('Put that right before it can go.') }
+    if (!quiet) say(`Looks right: ${list.length} files, up to ${counts.most} things out in a 20 second run. The review still looks at how it plays and what is in it.`)
+    return list
+  },
+  async push(...note) {
+    const c = conf(), list = await commands.check(true), { upload } = await call(c, `plots/${c.plot}/upload`, { method: 'POST' })
+    for (const f of list) await call(c, `plots/${c.plot}/upload/${upload}/${f}`, { method: 'PUT', raw: readFileSync(join(here, f)) })
+    const j = await call(c, `plots/${c.plot}/upload/${upload}/send`, { method: 'POST', body: { note: note.join(' ') } })
+    say(`Version ${j.version} sent. ${j.message}`)
+  },
+  async status() {
+    const c = conf(), j = await call(c, `plots/${c.plot}/status`)
+    say(`Plot ${j.plot}${j.name ? `, ${j.name}` : ''}: ${j.live ? `version ${j.live} is live` : 'nothing live yet'}.`)
+    for (const v of j.versions.slice(-10)) say(`  v${v.n} ${v.state}${v.note ? ` (${v.note})` : ''}${v.why ? `: ${v.why}` : ''}`)
+    if (typeof j.guide === 'string' && j.guide > GUIDE_DATE) say(`\nThe guide is newer on the game. ${typeof j.news === 'string' ? j.news.replace('<game address>', c.host) : ''}`)
+  },
+  /** Write the guide and plot.d.ts again, from this kit: after downloading a newer one. */
+  async guide() {
+    const c = conf(); writeFileSync(join(here, 'AFTERPARTY.md'), guideFor(c.double)); writeFileSync(join(here, 'plot.d.ts'), TYPES)
+    say(`AFTERPARTY.md and plot.d.ts are up to date (${GUIDE_DATE}). Read "Things to keep" for what is new.`)
+  },
+}
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const [cmd, ...args] = process.argv.slice(2)
+  if (!Object.hasOwn(commands, cmd ?? '')) fail('usage: node afterparty.mjs setup <game address> <plot> <code> | preview | check | push ["what changed"] | status | guide')
+  await commands[cmd](...args)
+}
