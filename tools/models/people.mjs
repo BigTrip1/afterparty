@@ -1,0 +1,177 @@
+// People who stand on the plot: door bodyguards, and guests in swimwear round the roof pool.
+// Each is made about its own feet, facing +z. They are adult figures, clothed for a pool or for the door, and not sexual.
+import { add, mul, sub, cross, norm, len } from '../lib/mesh.mjs'
+
+const oval = (y, rx, rz, cx = 0, cz = 0, n = 8) => Array.from({ length: n }, (_, i) => {
+  const a = i * 2 * Math.PI / n
+  return [cx + Math.cos(a) * rx, y, cz + Math.sin(a) * rz]
+})
+
+/** A limb from a to b, r0 at a and r1 at b. */
+function bone(m, mat, a, b, r0, r1, col) {
+  const d = sub(b, a), L = len(d) || 1, dir = mul(d, 1 / L)
+  const side = Math.abs(dir[1]) < 0.92 ? norm(cross(dir, [0, 1, 0])) : norm(cross(dir, [1, 0, 0]))
+  const up = norm(cross(side, dir))
+  const ring = (p, r) => oval(0, r, r, 0, 0, 8).map(([x, , z]) => add(p, add(mul(side, x), mul(up, z))))
+  m.loft(mat, [ring(a, r0), ring(b, r1)], col)
+}
+
+/** A pistol-calibre rifle held across the chest, muzzle down and away from the door, as a game prop. */
+function rifle(m) {
+  m.group({ at: [0.16, 1.18, 0.2], ry: 18, rx: 18, rz: -6 }, () => {
+    m.box('paint', [-0.035, -0.03, -0.16], [0.035, 0.045, 0.2], '#1b1c22')
+    m.cyl('paint', [0, 0.005, 0.2], 0.011, 0.36, '#2a2c34', { axis: 'z', seg: 6, caps: 'top' })
+    m.box('paint', [-0.022, -0.09, -0.06], [0.018, 0.0, 0.05], '#1b1c22')
+    m.box('paint', [-0.028, -0.02, -0.36], [0.028, 0.038, -0.16], '#1b1c22')
+    m.box('paint', [-0.012, -0.13, -0.02], [0.012, -0.03, 0.1], '#1b1c22')
+    m.box('chrome', [-0.006, 0.045, 0.08], [0.006, 0.058, 0.16], '#9aa0a8')
+  })
+}
+
+/**
+ * One adult figure. o.kind is 'guard' (black suit and a rifle) or 'guest' (two-piece swimwear).
+ * o.pose is 'stand', 'sit' (on a lounger, head towards +z), or 'wade'.
+ */
+function figure(m, o) {
+  const skin = o.skin, hair = o.hair, hipY = o.pose === 'sit' ? 0.46 : 0.92
+  const hipZ = o.pose === 'sit' ? 0.12 : 0
+  const chestY = o.pose === 'sit' ? 0.92 : 1.32
+  const neckY = o.pose === 'sit' ? 1.18 : 1.5
+  const headY = o.pose === 'sit' ? 1.32 : 1.64
+  const lean = o.pose === 'sit' ? 0.22 : 0
+
+  const hips = [0, hipY, hipZ]
+  const neck = [0, neckY, hipZ + lean]
+  const head = [0, headY, hipZ + lean + 0.02]
+
+  if (o.pose === 'sit') {
+    bone(m, 'satin', [0.09, hipY, hipZ], [0.11, 0.4, -0.38], 0.07, 0.055, skin)
+    bone(m, 'satin', [-0.09, hipY, hipZ], [-0.11, 0.4, -0.38], 0.07, 0.055, skin)
+    bone(m, 'satin', [0.11, 0.4, -0.38], [0.1, 0.08, -0.72], 0.05, 0.045, skin)
+    bone(m, 'satin', [-0.11, 0.4, -0.38], [-0.1, 0.08, -0.72], 0.05, 0.045, skin)
+    m.box('gloss', [0.07, 0, -0.82], [0.16, 0.07, -0.58], '#1a1a1e')
+    m.box('gloss', [-0.16, 0, -0.82], [-0.07, 0.07, -0.58], '#1a1a1e')
+  } else {
+    const footZ = o.kind === 'guard' ? 0.04 : 0.02
+    for (const s of [-1, 1]) {
+      bone(m, 'satin', [s * 0.09, hipY, hipZ], [s * 0.1, 0.48, footZ], 0.075, 0.055, skin)
+      bone(m, 'satin', [s * 0.1, 0.48, footZ], [s * 0.09, 0.07, footZ + 0.02], 0.05, 0.042, skin)
+      if (o.kind === 'guard') m.box('gloss', [s * 0.09 - 0.05, 0, -0.08], [s * 0.09 + 0.05, 0.08, 0.16], '#0c0c10')
+      else m.box('gloss', [s * 0.09 - 0.045, 0, -0.06], [s * 0.09 + 0.045, 0.05, 0.14], o.slides ?? '#f4e6c8')
+    }
+  }
+
+  m.loft('satin', [oval(hipY, 0.16, 0.11, 0, hipZ), oval(hipY + 0.16, 0.15, 0.1, 0, hipZ + lean * 0.3), oval(chestY, 0.17, 0.1, 0, hipZ + lean * 0.7), oval(neckY, 0.07, 0.06, 0, hipZ + lean)], skin)
+  m.cyl('satin', neck, 0.045, 0.07, skin, { seg: 8 })
+  m.ball('satin', head, [0.095, 0.118, 0.1], skin, { seg: 10, rings: 7 })
+
+  if (o.pose === 'sit') {
+    bone(m, 'satin', [0.17, chestY - 0.04, hipZ + lean * 0.6], [0.28, 0.72, 0.28], 0.045, 0.038, skin)
+    bone(m, 'satin', [0.28, 0.72, 0.28], [0.22, 0.52, 0.02], 0.036, 0.03, skin)
+    bone(m, 'satin', [-0.17, chestY - 0.04, hipZ + lean * 0.6], [-0.32, 0.78, 0.18], 0.045, 0.038, skin)
+    bone(m, 'satin', [-0.32, 0.78, 0.18], [-0.2, 0.58, -0.05], 0.036, 0.03, skin)
+    m.ball('satin', [0.22, 0.5, 0.0], 0.032, skin, { seg: 6, rings: 4 })
+    m.ball('satin', [-0.2, 0.56, -0.05], 0.032, skin, { seg: 6, rings: 4 })
+  } else if (o.kind === 'guard') {
+    bone(m, 'satin', [0.18, 1.36, 0.02], [0.28, 1.18, 0.16], 0.05, 0.042, skin)
+    bone(m, 'satin', [0.28, 1.18, 0.16], [0.16, 1.12, 0.22], 0.04, 0.032, skin)
+    bone(m, 'satin', [-0.18, 1.36, 0.02], [-0.22, 1.08, 0.12], 0.05, 0.042, skin)
+    bone(m, 'satin', [-0.22, 1.08, 0.12], [-0.08, 1.02, 0.2], 0.04, 0.032, skin)
+    m.ball('satin', [0.16, 1.1, 0.24], 0.034, skin, { seg: 6, rings: 4 })
+    m.ball('satin', [-0.08, 1.0, 0.22], 0.034, skin, { seg: 6, rings: 4 })
+  } else if (o.pose === 'wade') {
+    bone(m, 'satin', [0.18, 1.34, 0.02], [0.42, 1.55, 0.08], 0.045, 0.038, skin)
+    bone(m, 'satin', [0.42, 1.55, 0.08], [0.52, 1.72, 0.12], 0.036, 0.03, skin)
+    bone(m, 'satin', [-0.18, 1.34, 0.02], [-0.22, 1.05, 0.06], 0.045, 0.038, skin)
+    bone(m, 'satin', [-0.22, 1.05, 0.06], [-0.18, 0.82, 0.1], 0.036, 0.03, skin)
+    m.ball('satin', [0.52, 1.74, 0.12], 0.032, skin, { seg: 6, rings: 4 })
+    m.ball('satin', [-0.18, 0.8, 0.1], 0.032, skin, { seg: 6, rings: 4 })
+  } else {
+    const hip = o.handOnHip
+    bone(m, 'satin', [0.18, 1.34, 0.02], [0.32, hip ? 1.12 : 1.08, hip ? 0.04 : 0.08], 0.045, 0.038, skin)
+    bone(m, 'satin', [0.32, hip ? 1.12 : 1.08, hip ? 0.04 : 0.08], [0.22, hip ? 0.98 : 0.86, hip ? 0.1 : 0.06], 0.036, 0.03, skin)
+    bone(m, 'satin', [-0.18, 1.34, 0.02], [-0.28, 1.1, 0.1], 0.045, 0.038, skin)
+    bone(m, 'satin', [-0.28, 1.1, 0.1], [-0.16, hip ? 1.22 : 0.9, hip ? 0.16 : 0.12], 0.036, 0.03, skin)
+    m.ball('satin', [0.22, hip ? 0.96 : 0.84, hip ? 0.1 : 0.06], 0.032, skin, { seg: 6, rings: 4 })
+    m.ball('satin', [-0.16, hip ? 1.2 : 0.88, hip ? 0.16 : 0.12], 0.032, skin, { seg: 6, rings: 4 })
+  }
+
+  // Face: eyes and a mouth. Sunglasses cover the eyes on a guard.
+  const faceZ = hipZ + lean + 0.1
+  if (o.kind === 'guard') {
+    m.box('paint', [-0.09, headY - 0.01, faceZ - 0.02], [0.09, headY + 0.04, faceZ + 0.03], '#111114')
+    m.box('chrome', [-0.092, headY + 0.008, faceZ - 0.005], [0.092, headY + 0.02, faceZ + 0.01], '#4a4e56')
+  } else {
+    for (const s of [-1, 1]) m.box('paint', [s * 0.038 - 0.014, headY + 0.01, faceZ], [s * 0.038 + 0.014, headY + 0.028, faceZ + 0.012], '#2a1c14')
+    m.box('satin', [-0.02, headY - 0.04, faceZ], [0.02, headY - 0.028, faceZ + 0.008], '#c45a6a')
+  }
+
+  if (o.kind === 'guard') {
+    const suit = '#12131a', shirt = '#e8e6e2'
+    m.loft('gloss', [oval(hipY - 0.02, 0.175, 0.125, 0, hipZ), oval(1.08, 0.2, 0.13), oval(1.38, 0.2, 0.12), oval(1.48, 0.09, 0.08)], suit)
+    m.box('satin', [-0.05, 1.12, 0.1], [0.05, 1.44, 0.14], shirt)
+    m.box('gloss', [-0.018, 1.14, 0.135], [0.018, 1.4, 0.145], '#6e1018')
+    m.cyl('chrome', [0, 1.4, 0.02], 0.07, 0.012, '#c9a24a', { seg: 10, caps: 'none' })
+    m.loft('paint', [oval(headY + 0.04, 0.1, 0.09, 0, 0.01), oval(headY + 0.14, 0.09, 0.08, 0, 0.0), oval(headY + 0.16, 0.02, 0.02)], hair)
+    m.ball('chrome', [0.09, 1.58, -0.02], 0.016, '#c9a24a', { seg: 6, rings: 4 })
+    m.box('paint', [0.09, 1.5, -0.025], [0.1, 1.58, -0.018], '#222')
+    rifle(m)
+    return
+  }
+
+  // Swimwear: a two-piece that covers the chest and the hips, as at a pool, not as a show.
+  const top = o.top, bottom = o.bottom
+  m.loft('gloss', [oval(hipY - 0.04, 0.165, 0.12, 0, hipZ), oval(hipY + 0.02, 0.17, 0.115, 0, hipZ), oval(hipY + 0.12, 0.15, 0.1, 0, hipZ + lean * 0.2)], bottom)
+  const bandY = chestY - 0.04
+  m.loft('gloss', [oval(bandY - 0.03, 0.155, 0.09, 0, hipZ + lean * 0.65), oval(bandY + 0.05, 0.16, 0.095, 0, hipZ + lean * 0.7)], top)
+  for (const s of [-1, 1]) {
+    m.ball('gloss', [s * 0.07, bandY + 0.04, hipZ + lean * 0.7 + 0.07], [0.07, 0.055, 0.05], top, { seg: 8, rings: 5 })
+    m.cyl('gloss', [s * 0.04, bandY + 0.08, hipZ + lean * 0.55], 0.012, 0.16, top, { seg: 5, r2: 0.01 })
+  }
+  m.cyl('gloss', [0, neckY - 0.02, hipZ + lean + 0.01], 0.012, 0.08, top, { axis: 'z', seg: 5 })
+
+  if (o.hair === 'long' || o.style === 'long') {
+    m.ball('satin', [0, headY + 0.04, hipZ + lean - 0.02], [0.11, 0.12, 0.12], hair, { seg: 10, rings: 6, from: -20 })
+    m.loft('satin', [oval(headY + 0.02, 0.1, 0.05, 0, hipZ + lean - 0.08), oval(headY - 0.25, 0.11, 0.05, 0, hipZ + lean - 0.1), oval(headY - 0.55, 0.09, 0.04, 0, hipZ + lean - 0.08)], hair)
+  } else if (o.style === 'bun') {
+    m.ball('satin', [0, headY + 0.05, hipZ + lean - 0.02], [0.11, 0.1, 0.11], hair, { seg: 10, rings: 6, from: -15 })
+    m.ball('satin', [0, headY + 0.14, hipZ + lean - 0.06], 0.07, hair, { seg: 8, rings: 5 })
+  } else if (o.style === 'short') {
+    m.ball('satin', [0, headY + 0.05, hipZ + lean - 0.01], [0.108, 0.1, 0.11], hair, { seg: 10, rings: 6, from: -25 })
+  } else {
+    m.ball('satin', [0, headY + 0.04, hipZ + lean - 0.02], [0.112, 0.12, 0.118], hair, { seg: 10, rings: 6, from: -18 })
+    m.loft('satin', [oval(headY, 0.1, 0.06, 0.04, hipZ + lean - 0.04), oval(headY - 0.2, 0.08, 0.05, 0.12, hipZ + lean), oval(headY - 0.35, 0.05, 0.04, 0.14, hipZ + lean + 0.04)], hair)
+  }
+}
+
+export const guard = m => figure(m, { kind: 'guard', pose: 'stand', skin: '#c4a07a', hair: '#1a1512' })
+
+export const guestSit = m => figure(m, {
+  kind: 'guest', pose: 'sit', skin: '#e0b08a', hair: '#3a1e10', style: 'long',
+  top: '#ff4fa8', bottom: '#ff4fa8', slides: '#ffffff',
+})
+
+export const guestSit2 = m => figure(m, {
+  kind: 'guest', pose: 'sit', skin: '#c6865a', hair: '#111114', style: 'bun',
+  top: '#19e6d8', bottom: '#19e6d8', slides: '#111114',
+})
+
+export const guestStand = m => figure(m, {
+  kind: 'guest', pose: 'stand', skin: '#e8b796', hair: '#f0d28a', style: 'wave', handOnHip: true,
+  top: '#ffffff', bottom: '#ff4fa8', slides: '#ff4fa8',
+})
+
+export const guestStand2 = m => figure(m, {
+  kind: 'guest', pose: 'stand', skin: '#d9a078', hair: '#2a1208', style: 'long',
+  top: '#9b5cff', bottom: '#9b5cff', slides: '#f4e6c8',
+})
+
+export const guestWade = m => figure(m, {
+  kind: 'guest', pose: 'wade', skin: '#e8b796', hair: '#4a2214', style: 'long',
+  top: '#ffc24a', bottom: '#ffc24a', slides: '#ffffff',
+})
+
+export const guestBar = m => figure(m, {
+  kind: 'guest', pose: 'stand', skin: '#c6865a', hair: '#f4c4a0', style: 'bun', handOnHip: true,
+  top: '#c4122a', bottom: '#c4122a', slides: '#c4122a',
+})

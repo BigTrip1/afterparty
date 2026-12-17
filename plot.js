@@ -215,6 +215,21 @@ export default function (plot) {
   model('files/roof.glb')
   model('files/host.glb', [0, 0, -9.3])
   for (const [x, y, z, turn, scale] of [[-5.3, 0.2, 8.2, 20, 1], [-0.7, 0.2, 8.2, 200, 0.95], [7.4, LEVEL.deck, -6.6, 120, 0.55], [-8, LEVEL.deck, -7.6, 300, 0.5]]) model('files/palm.glb', [x, y, z], { turn, scale })
+  // Two bodyguards at the door, and guests in swimwear in and around the roof pool.
+  const doorLeft = model('files/guard.glb', [-2.55, 0, 3.15], { turn: 10 })
+  const doorRight = model('files/guard.glb', [2.55, 0, 3.15], { turn: -10 })
+  pad(-2.55, 0, 3.15, 0.9, 1.8, 0.9).use('speak to the door', () => { plot.say('You are on the list. The house is open. Enjoy your night.', 4); sound('tick', [-2.55, 1.4, 3.15], 0.35) }, { reach: 1.5 })
+  pad(2.55, 0, 3.15, 0.9, 1.8, 0.9).use('speak to the door', () => { plot.say('Keep it civil. The roof pool is up the elevator.', 4); sound('tick', [2.55, 1.4, 3.15], 0.35) }, { reach: 1.5 })
+  const guests = [
+    { file: 'files/guest-sit.glb', at: [-6.6, LEVEL.deck, -4.55], turn: 180, sway: 0 },
+    { file: 'files/guest-sit2.glb', at: [0.8, LEVEL.deck, -4.55], turn: 180, sway: 0 },
+    { file: 'files/guest-stand.glb', at: [-7.2, LEVEL.deck, -0.35], turn: 80, sway: 8 },
+    { file: 'files/guest-stand2.glb', at: [6.4, LEVEL.deck, 0.9], turn: -85, sway: 10 },
+    { file: 'files/guest-wade.glb', at: [-2.15, 24.2, 0.35], turn: 25, sway: 6 },
+    { file: 'files/guest-bar.glb', at: [-6.85, LEVEL.deck, -8.72], turn: 165, sway: 5 },
+  ].map(g => ({ ...g, thing: model(g.file, g.at, { turn: g.turn }) }))
+  pad(-7.2, LEVEL.deck, -0.35, 0.8, 1.6, 0.8).use('say hello', () => plot.say('The water is perfect up here. Come in!', 3), { reach: 1.4 })
+  pad(-6.85, LEVEL.deck, -8.72, 0.8, 1.6, 0.8).use('say hello', () => plot.say('Get a poolside spritz at the bar. Cheers!', 3), { reach: 1.4 })
   words('The House Of Passion', [0, 8.85, 2.36], { size: 0.9, color: PINK })
   words('The House Of Passion', [-1.75, LEVEL.deck + 3.2, -11.3], { size: 0.9, color: PINK })
   words('BEACH BAR', [10, 2.25, 7.4], { size: 0.3, color: TEAL, turn: -90 })
@@ -905,6 +920,12 @@ export default function (plot) {
     const p = here(), t = plot.time
     for (const r of rounds) { r.left -= dt; if (r.left <= 0) { r.left = r.seconds; r.fn() } }
     drive()
+    doorLeft.set({ turn: [0, 10 + quarter + 5 * Math.sin(t * 0.35), 0] })
+    doorRight.set({ turn: [0, -10 + quarter + 5 * Math.sin(t * 0.4 + 1.2), 0] })
+    for (const g of guests) {
+      if (!g.sway) continue
+      g.thing.set({ turn: [0, g.turn + quarter + g.sway * Math.sin(t * 0.55 + g.at[0]), 0] })
+    }
     for (const g of glasses) {
       if (!g.until) continue
       const u = (t - g.from) / (g.until - g.from)
