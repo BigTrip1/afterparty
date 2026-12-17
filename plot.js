@@ -593,7 +593,7 @@ export default function (plot) {
   const coinsFx = Array.from({ length: 8 }, () => plot.ball({ size: [0.09, 0.09, 0.09], color: GOLD, glow: 2.4, visible: false }))
   let burstAt = null, burstFrom = 0
   const burst = at => { burstAt = at; burstFrom = plot.time; sound('coins', at, 0.55) }
-  const award = (_coins, _why, at) => burst(at)
+  const award = (coins, why, at) => { pay(coins, why); burst(at) }
 
   // ---------------------------------------------------------------- Dance floor: free. Coins for hitting the beat, a multiplier for a run.
   const onDance = p => !!p && p[1] > LEVEL.club - 0.2 && p[1] < LEVEL.club + 2 && p[0] > -4.2 && p[0] < 4.2 && p[2] > -2.4 && p[2] < 1.15
@@ -657,12 +657,32 @@ export default function (plot) {
   const SLOT_X = [2.45, 3.95, 5.45]
   const slotReels = SLOT_X.map(x => [-0.24, 0, 0.24].map(dx => box(x + dx - 0.09, LEVEL.club + 1.0, -10.51, x + dx + 0.09, LEVEL.club + 1.64, -10.47, { color: GOLD, glow: 1.8 })))
   const slotShown = label([3.95, LEVEL.club + 0.68, -10.28], { size: 0.11, color: GOLD })
-  slotShown('Cabinets light the wall. Not on sale.')
-  SLOT_X.forEach(x => {
+  slotShown('E to spin. Jackpot 100 coins.')
+  SLOT_X.forEach((x, i) => {
     model('files/slot.glb', [x, LEVEL.club, -10.85])
-    pad(x, LEVEL.club, -10.28, 0.95, 1.5, 0.8).use('look at the neon cabinet', () => plot.say('Scenery. Not on sale.', 2), { reach: 1.6 })
+    pad(x, LEVEL.club, -10.28, 0.95, 1.5, 0.8).sells('slot-spin', prize => {
+      const id = SYMBOL[prize] ? prize : 'slot-play'
+      slotSpin.until = plot.time + 1.7
+      slotSpin.prize = id
+      slotSpin.machine = i
+      slotShown('The reels turn...')
+      sound('reel', [x, LEVEL.club + 1.2, -10.7], 0.65)
+      plot.after(1.65, () => {
+        const n = SLOT_PAY[id] || 0, look = SYMBOL[id]
+        slotReels[i].forEach((r, k) => r.set({ color: look.col[k], glow: look.glow }))
+        sound(n >= 50 ? 'level-up' : n ? 'coins' : 'reel-stop', [x, LEVEL.club + 1.2, -10.7], 0.75)
+        if (n) {
+          award(n, look.line, [x, LEVEL.club + 1.15, -10.35])
+          slotShown(`${look.line}  ${n} coins`)
+          plot.say(`${look.line}: ${n} gold coins from the till.`, 5)
+        } else {
+          slotShown('The reels turn. Spin again.')
+          plot.say('The reels turn. No extra coins this spin.', 4)
+        }
+      })
+    }, { reach: 1.6 })
   })
-  words('NEON CABINETS   scenery   not on sale', [3.95, LEVEL.club + 2.28, -10.48], { size: 0.11, color: GOLD, glow: 1.8 })
+  words('NEON SLOTS   JACKPOT 100   bars 50   7s 25   cherries 8', [3.95, LEVEL.club + 2.28, -10.48], { size: 0.11, color: GOLD, glow: 1.8 })
 
   // ---------------------------------------------------------------- A match for a stake, between two players
   // The stake is coins, never $PARTY, and the match itself costs nothing more. One player opens a challenge; another takes it by paying
