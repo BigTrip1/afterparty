@@ -90,9 +90,77 @@ function dartboard(u, v) {
   return ring ? (slot % 2 ? green : red) : slot % 2 ? cream : black
 }
 
+// homes:textures:begin (added by the helper "homes": the apartments' floors, stone and pictures)
+/** Oak laid in chevrons: four columns of slanted planks a repeat. */
+function homesParquet(u, v) {
+  const c = Math.floor(u * 4), fu = u * 4 - c, t = (v * 4 + (c % 2 ? fu : -fu)) * 3, p = Math.floor(t), ft = t - p
+  const tone = 0.8 + 0.2 * hash(((p % 12) + 12) % 12, c, 91), grain = 0.88 + 0.12 * fbm(u, v, 24, 24, 93, 2)
+  return grey(tone * grain * (ft < 0.07 || fu < 0.035 ? 0.62 : 1))
+}
+/** Black marble with pale gold veins. */
+function homesMarbleDark(u, v) {
+  const w = fbm(u, v, 3, 3, 111, 5)
+  const vein = Math.pow(1 - Math.abs(Math.sin(Math.PI * (2 * u + v) + 7 * w)), 14)
+  const fine = Math.pow(1 - Math.abs(Math.sin(Math.PI * (u - 3 * v) + 9 * fbm(u, v, 4, 4, 123, 4))), 24)
+  const b = 0.075 + 0.06 * fbm(u, v, 6, 6, 105), g = 0.8 * vein + 0.45 * fine
+  return [b + g, b + g * 0.86, b * 1.1 + g * 0.6]
+}
+/** Four pictures in one: a striped sun going down behind palms, a marbled swirl, a fan of rays, and a skyline at night. None is anybody's. */
+function homesArt(u, v) {
+  const cu = (u * 2) % 1, cv = (v * 2) % 1, which = (u < 0.5 ? 0 : 1) + (v < 0.5 ? 0 : 2)
+  const mix = (a, b, t) => { t = Math.max(0, Math.min(1, t)); return a.map((x, i) => x + (b[i] - x) * t) }
+  if (which === 0) {
+    const horizon = 0.64
+    let c
+    if (cv < horizon) {
+      const t = cv / horizon
+      c = t < 0.55 ? mix([0.17, 0.05, 0.38], [0.86, 0.17, 0.56], t / 0.55) : mix([0.86, 0.17, 0.56], [1, 0.66, 0.3], (t - 0.55) / 0.45)
+      if (Math.hypot(cu - 0.5, cv - 0.42) < 0.235 && !(cv > 0.43 && ((cv - 0.43) * 24) % 1 < 0.3 + (cv - 0.43))) c = mix([1, 0.94, 0.5], [1, 0.28, 0.55], (cv - 0.19) / 0.46)
+    } else {
+      const t = (cv - horizon) / (1 - horizon)
+      c = mix([0.42, 0.09, 0.42], [0.07, 0.03, 0.18], t)
+      if (Math.abs(cu - 0.5) < 0.22 * (1 - t) + 0.02 && ((cv - horizon) * 38) % 1 < 0.42) c = mix(c, [1, 0.62, 0.5], 0.75)
+    }
+    for (const [px, top, lean, long] of [[0.15, 0.2, 0.07, 0.17], [0.87, 0.31, -0.05, 0.14]]) {
+      const ty = (cv - top) / (1 - top), hx = px + lean
+      if (ty > 0 && Math.abs(cu - (px + lean * (1 - ty) * (1 - ty))) < 0.008 + 0.008 * ty) return [0.05, 0.02, 0.1]
+      if (Math.hypot(cu - hx, cv - top) > long * 1.1) continue
+      for (let k = 0; k < 7; k++) {
+        const a = Math.PI * (1.08 + k * 0.14), dx = Math.cos(a), dy = Math.sin(a)
+        for (let s = 0; s <= 1; s += 0.08) if (Math.hypot(cu - hx - dx * long * s, cv - top - dy * long * s - 0.11 * s * s) < 0.006 + 0.018 * Math.sin(Math.PI * Math.min(1, s + 0.12))) return [0.05, 0.02, 0.1]
+      }
+    }
+    return c
+  }
+  if (which === 1) {
+    const w = fbm(cu, cv, 3, 3, 131, 4), band = Math.sin(9 * Math.PI * w + 5 * cu + 2 * cv), line = Math.abs(band)
+    if (line < 0.07) return [0.93, 0.76, 0.42]
+    const t = band * 0.5 + 0.5
+    return t < 0.5 ? mix([0.05, 0.16, 0.3], [0.1, 0.62, 0.66], t * 2) : mix([0.1, 0.62, 0.66], [0.96, 0.95, 0.9], t * 2 - 1)
+  }
+  if (which === 2) {
+    const x = cu - 0.5, y = 1.04 - cv, r = Math.hypot(x, y), a = Math.atan2(x, y), ray = Math.floor((a / Math.PI + 0.5) * 22), ring = Math.floor(r * 7)
+    if (Math.abs(r * 7 - Math.round(r * 7)) < 0.045 || Math.abs((a / Math.PI + 0.5) * 22 - Math.round((a / Math.PI + 0.5) * 22)) * r < 0.012) return [0.95, 0.78, 0.4]
+    return (ray + ring) % 2 ? [0.07, 0.07, 0.09] : ring % 3 === 0 ? [0.85, 0.3, 0.5] : [0.94, 0.9, 0.82]
+  }
+  let c = cv < 0.72 ? mix([0.04, 0.03, 0.16], [0.75, 0.2, 0.55], Math.pow(cv / 0.72, 2.2)) : mix([0.2, 0.06, 0.3], [0.03, 0.02, 0.1], (cv - 0.72) / 0.28)
+  if (hash(Math.floor(cu * 64), Math.floor(cv * 64), 141) > 0.985 && cv < 0.5) c = [1, 1, 0.9]
+  if (Math.hypot(cu - 0.78, cv - 0.2) < 0.07) c = [1, 0.95, 0.8]
+  const col = Math.floor(cu * 18), high = 0.16 + 0.34 * hash(col, 0, 143) * (0.5 + 0.5 * Math.sin(col * 0.7) ** 2), top = 0.72 - high
+  if (cv > top && cv < 0.72) {
+    const wx = Math.floor(cu * 18 * 4) % 4, wy = Math.floor((cv - top) * 60)
+    c = wx > 0 && wx < 3 && wy % 2 && hash(Math.floor(cu * 72), wy, 145) > 0.45 ? (hash(col, wy, 147) > 0.7 ? [0.3, 0.95, 0.9] : [1, 0.8, 0.45]) : [0.06, 0.05, 0.13]
+  } else if (cv >= 0.72 && ((cv - 0.72) * 40) % 1 < 0.5 && hash(Math.floor(cu * 36), Math.floor((cv - 0.72) * 40), 149) > 0.6) c = mix(c, [1, 0.5, 0.7], 0.5)
+  return c
+}
+// homes:textures:end
+
 /** Every texture, as { name: { png } }. */
 export function makeTextures() {
   const all = {
+    // homes:all:begin
+    homesParquet: [128, homesParquet], homesMarbleDark: [256, homesMarbleDark], homesArt: [256, homesArt],
+    // homes:all:end
     stucco: [128, stucco], marble: [256, marble], wood: [128, wood], concrete: [128, concrete], asphalt: [128, asphalt], tile: [64, tile],
     fabric: [64, fabric], grille: [32, grille], brushed: [64, brushed], thatch: [64, thatch], dartboard: [256, dartboard],
   }
@@ -101,6 +169,12 @@ export function makeTextures() {
 
 /** The materials. tile: metres one repeat of the texture covers. glow: lit from within, in that colour. alpha: see-through. */
 export const MATERIALS = {
+  // homes:materials:begin
+  homesParquet: { tex: 'homesParquet', rough: 0.32, tile: 1.6 },
+  homesMarbleDark: { tex: 'homesMarbleDark', rough: 0.1, tile: 3 },
+  homesArt: { tex: 'homesArt', color: '#ffffff', glow: '#3a3632', rough: 0.3 },
+  homesGlowSoft: { glow: '#ffd9a8', strength: 0.85 },
+  // homes:materials:end
   paint: { rough: 0.85 },
   satin: { rough: 0.5 },
   gloss: { rough: 0.16, metal: 0.3 },

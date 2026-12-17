@@ -1,37 +1,58 @@
 // A hi-tech casino slot cabinet and a black-and-gold chair for the games room. Origin at the feet, facing +z.
-const GOLD = '#e6bd5e', BLACK = '#0c0d12', PINK = '#ff4fa8', WHITE = '#ffffff'
+const GOLD = '#e6bd5e', BLACK = '#08090e', PINK = '#ff4fa8', WHITE = '#ffffff', RED = '#ff2d2d', TEAL = '#19e6d8'
 
-/** One cabinet: gold frame, dark body, three reel windows, a coin tray and a lever. The reels themselves are drawn in plot.js. */
+/** One cabinet: gold frame, dark body, three reel windows, a coin tray, a lever and a lit jackpot marquee. Reels in plot.js. */
 export function slot(m) {
-  m.box('gloss', [-0.42, 0.08, -0.28], [0.42, 1.82, 0.26], BLACK)
-  m.box('chrome', [-0.45, 0, -0.31], [0.45, 0.09, 0.32], GOLD)
-  m.box('chrome', [-0.45, 1.78, -0.31], [0.45, 1.86, 0.32], GOLD)
+  m.box('chrome', [-0.5, 0, -0.36], [0.5, 0.1, 0.38], GOLD)
+  m.box('gloss', [-0.46, 0.1, -0.32], [0.46, 1.9, 0.3], BLACK)
   for (const s of [-1, 1]) {
-    m.box('glowGold', [s * 0.435, 0.1, -0.29], [s * 0.45, 1.78, 0.27], WHITE)
-    m.box('chrome', [s * 0.34 - 0.05, 0, -0.24], [s * 0.34 + 0.05, 0.1, 0.24], GOLD)
+    m.box('chrome', [s * 0.46, 0.1, -0.34], [s * 0.5, 1.9, 0.32], GOLD)
+    m.box('glowGold', [s * 0.498, 0.16, -0.28], [s * 0.508, 1.84, 0.26], WHITE)
+    m.box('chrome', [s * 0.38 - 0.05, 0, -0.28], [s * 0.38 + 0.05, 0.1, 0.3], GOLD)
   }
-  m.box('glowGold', [-0.4, 1.86, -0.2], [0.4, 2.18, 0.2], GOLD)
-  m.box('glowPink', [-0.42, 1.9, 0.2], [0.42, 2.14, 0.24], WHITE)
-  m.box('glowTeal', [-0.38, 1.86, -0.22], [0.38, 1.89, 0.18], WHITE)
-  m.box('chrome', [-0.36, 0.86, 0.24], [0.36, 1.58, 0.33], GOLD)
-  m.box('paint', [-0.32, 0.9, 0.27], [0.32, 1.54, 0.325], '#050508')
-  for (const x of [-0.2, 0, 0.2]) {
-    m.box('glowGold', [x - 0.09, 0.92, 0.32], [x + 0.09, 1.52, 0.335], WHITE)
+  m.box('chrome', [-0.52, 1.9, -0.38], [0.52, 2.4, 0.38], GOLD)
+  m.box('glowRed', [-0.48, 1.94, 0.34], [0.48, 2.36, 0.4], RED)
+  m.box('glowGold', [-0.44, 1.96, -0.32], [0.44, 2.34, 0.34], GOLD)
+  for (const x of [-0.28, 0, 0.28]) {
+    m.box('glowRed', [x - 0.09, 2.04, 0.35], [x + 0.09, 2.28, 0.39], RED)
+    m.box('glowGold', [x - 0.03, 2.08, 0.388], [x + 0.03, 2.24, 0.4], WHITE)
   }
-  m.box('glowTeal', [-0.3, 0.52, 0.26], [0.3, 0.8, 0.3], WHITE)
-  m.box('chrome', [-0.3, 0.16, 0.26], [0.3, 0.3, 0.52], GOLD)
-  m.box('glowGold', [-0.24, 0.22, 0.3], [0.24, 0.26, 0.48], WHITE)
-  m.cyl('chrome', [0.48, 0.85, 0], 0.028, 0.58, GOLD, { seg: 8 })
-  m.ball('glowPink', [0.48, 1.48, 0], 0.07, WHITE, { seg: 8, rings: 5 })
-  m.box('glowPink', [-0.42, 0.32, 0.26], [0.42, 0.36, 0.28], WHITE)
+  for (const x of [-0.4, -0.2, 0, 0.2, 0.4]) {
+    m.ball('glowGold', [x, 2.42, 0.05], 0.035, GOLD, { seg: 6, rings: 4 })
+  }
+  m.box('chrome', [-0.4, 0.94, 0.28], [0.4, 1.72, 0.36], GOLD)
+  m.box('paint', [-0.36, 0.98, 0.32], [0.36, 1.68, 0.35], '#050508')
+  for (const x of [-0.24, 0, 0.24]) {
+    m.box('glowGold', [x - 0.1, 1.0, 0.348], [x + 0.1, 1.66, 0.362], WHITE)
+  }
+  for (const x of [-0.12, 0.12]) {
+    m.box('chrome', [x - 0.016, 0.98, 0.34], [x + 0.016, 1.68, 0.36], GOLD)
+  }
+  m.box('glowTeal', [-0.34, 0.5, 0.28], [0.34, 0.88, 0.34], TEAL)
+  m.box('paint', [-0.3, 0.54, 0.335], [0.3, 0.84, 0.348], '#0a1018')
+  m.box('chrome', [-0.08, 0.34, 0.3], [0.08, 0.4, 0.44], GOLD)
+  m.cyl('glowPink', [0, 0.4, 0.38], 0.055, 0.05, PINK, { seg: 10 })
+  m.box('chrome', [-0.34, 0.1, 0.3], [0.34, 0.24, 0.62], GOLD)
+  m.box('paint', [-0.3, 0.22, 0.34], [0.3, 0.235, 0.58], '#1a1408')
+  for (const x of [-0.18, -0.06, 0.06, 0.18]) {
+    m.cyl('glowGold', [x, 0.235, 0.44], 0.042, 0.016, GOLD, { seg: 8 })
+  }
+  m.box('paint', [0.3, 0.62, 0.3], [0.44, 0.74, 0.34], '#111114')
+  m.box('chrome', [0.32, 0.65, 0.338], [0.42, 0.71, 0.35], GOLD)
+  m.box('chrome', [0.48, 0.64, -0.05], [0.58, 0.76, 0.05], GOLD)
+  m.cyl('chrome', [0.53, 0.76, 0], 0.028, 0.72, GOLD, { seg: 8 })
+  m.ball('glowPink', [0.53, 1.52, 0], 0.08, PINK, { seg: 8, rings: 5 })
+  m.box('glowPink', [-0.46, 0.28, 0.3], [0.46, 0.32, 0.32], WHITE)
 }
 
-/** A low casino chair: black cushion, gold legs, a back you can sit against. */
+/** A low casino chair: black cushion, gold legs, a back behind the sitter (facing +z). */
 export function chair(m) {
   m.box('satin', [-0.28, 0.42, -0.28], [0.28, 0.5, 0.28], BLACK)
-  m.box('fabric', [-0.26, 0.5, -0.26], [0.26, 0.56, 0.22], '#1a1a22')
-  m.box('satin', [-0.28, 0.5, 0.18], [0.28, 1.05, 0.28], BLACK)
-  m.box('glowGold', [-0.29, 0.92, 0.18], [0.29, 0.96, 0.29], WHITE)
+  m.box('fabric', [-0.26, 0.5, -0.24], [0.26, 0.56, 0.24], '#1a1a22')
+  m.box('satin', [-0.28, 0.5, -0.28], [0.28, 1.08, -0.16], BLACK)
+  m.box('glowGold', [-0.29, 0.94, -0.29], [0.29, 0.98, -0.15], WHITE)
+  m.box('chrome', [-0.28, 0.48, -0.04], [-0.24, 0.7, 0.04], GOLD)
+  m.box('chrome', [0.24, 0.48, -0.04], [0.28, 0.7, 0.04], GOLD)
   for (const x of [-0.22, 0.22]) for (const z of [-0.22, 0.22]) {
     m.box('chrome', [x - 0.03, 0, z - 0.03], [x + 0.03, 0.42, z + 0.03], GOLD)
   }
