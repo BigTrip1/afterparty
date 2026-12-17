@@ -204,7 +204,7 @@ export default function (plot) {
 
   // ---------------------------------------------------------------- The building
   // Where feet stand on each floor: the same numbers as tools/models/layout.mjs. The pool's floor is a metre under the deck.
-  const LEVEL = { club: 7.2, a: 12.2, b: 16.2, ph: 20.2, deck: 25.2 }
+  const LEVEL = { club: 7.2, a: 12.2, b: 16.2, ph: 20.2, pool: 24.2, deck: 25.2 }
   model('files/tower.glb')
   model('files/front.glb')
   model('files/lobby.glb')
@@ -237,7 +237,14 @@ export default function (plot) {
     { file: 'files/guest-stand.glb', at: [-2.8, LEVEL.club, -4.1], turn: 25, sway: 8 },
     { file: 'files/guest-stand2.glb', at: [1.6, LEVEL.club, -1.8], turn: -40, sway: 9 },
     { file: 'files/guest-bar.glb', at: [-7.35, LEVEL.club, -7.15], turn: 95, sway: 6 },
+    { file: 'files/lounge.glb', at: [7.05, LEVEL.club, -5.35], turn: -90, sway: 0 },
+    { file: 'files/lounge2.glb', at: [6.85, LEVEL.club, -2.05], turn: -90, sway: 0 },
+    { file: 'files/lounge.glb', at: [3.35, LEVEL.club, -8.55], turn: 10, sway: 0 },
+    { file: 'files/lounge2.glb', at: [4.55, LEVEL.club, -5.55], turn: 40, sway: 0 },
   ].map(g => ({ ...g, thing: model(g.file, g.at, { turn: g.turn }) }))
+  for (const [x, z, turn] of [[7.05, -5.35, -90], [6.85, -2.05, -90], [3.35, -8.55, 10], [4.55, -5.55, 40]]) {
+    model('files/chair.glb', [x, LEVEL.club, z], { turn })
+  }
   pad(-7.2, LEVEL.deck, -0.35, 0.8, 1.6, 0.8).use('say hello', () => plot.say('The water is perfect up here. Come in!', 3), { reach: 1.4 })
   pad(-6.85, LEVEL.deck, -8.72, 0.8, 1.6, 0.8).use('say hello', () => plot.say('Get a poolside spritz at the bar. Cheers!', 3), { reach: 1.4 })
   pad(9.35, 0, 7.35, 0.8, 1.6, 0.8).use('say hello', () => plot.say('Mint cooler or sunset punch: the beach bar is open.', 3), { reach: 1.4 })
@@ -438,11 +445,22 @@ export default function (plot) {
   }
 
   // ---------------------------------------------------------------- The roof: the pool and the spring board
-  let wet = false
+  let wet = false, dived = -100, swimCombo = 1, swimUntil = 0, lastShore = 0, crossed = false
   const inPool = p => !!p && p[0] > -7.5 && p[0] < 2.5 && p[2] > -3 && p[2] < 1.9 && p[1] > LEVEL.deck - 1.5 && p[1] < LEVEL.deck - 0.1
-  pad(-2.6, LEVEL.deck + 0.3, -1.7, 0.6, 0.3, 0.6).use('spring off the board, into the pool', () => { plot.push(spot([0, 8.5, 2.1])); sound('spring', [-2.6, LEVEL.deck + 0.5, -1.7]) }, { reach: 0.8 })
+  pad(-2.6, LEVEL.deck + 0.3, -1.7, 0.6, 0.3, 0.6).use('spring off the board, into the pool', () => {
+    dived = plot.time
+    plot.push(spot([0, 8.5, 2.1]))
+    sound('spring', [-2.6, LEVEL.deck + 0.5, -1.7])
+  }, { reach: 0.8 })
   words('SPRING BOARD: E at the pink end', [-2.6, LEVEL.deck + 0.05, -5.35], { size: 0.12, color: PINK })
   words('ROOF BAR', [-6.4, LEVEL.deck + 2.7, -8.5], { size: 0.22, color: TEAL })
+  words('VOLLEY: E to hit. Free. Coins for points.', [-2.5, LEVEL.deck + 2.15, 1.7], { size: 0.12, color: GOLD })
+  words('Dives, laps and tricks pay a combo.', [-2.5, LEVEL.deck + 1.95, 1.7], { size: 0.11, color: WHITE })
+  // A net across the pool and a ball for free volleyball.
+  box(-2.62, LEVEL.pool + 0.85, -2.95, -2.38, LEVEL.deck + 1.35, 1.85, { color: WHITE, opacity: 0.55, glow: 0.6 })
+  for (const z of [-2.9, -0.5, 1.8]) box(-2.7, LEVEL.pool, z - 0.04, -2.3, LEVEL.deck + 1.4, z + 0.04, { color: GOLD, glow: 1.2 })
+  const vball = plot.ball({ size: [0.28, 0.28, 0.28], color: '#fff6c2', glow: 1.4 })
+  const volley = { x: -4.8, y: LEVEL.pool + 1.15, z: -0.5, vx: 0, vz: 0, air: false, a: 0, b: 0, last: 0, combo: 1 }
 
   // ---------------------------------------------------------------- The club: the screen and the DJ
   const CHANNELS = [['Channel 1: sunset over the bay', '#ff5a3c', '#ffb347'], ['Channel 2: the reef, live', '#0a7fd6', '#19e6d8'], ['Channel 3: neon nights', '#ff2d95', '#9b5cff'], ['Channel 4: static', '#8a8f98', '#e8ecf2']]
@@ -506,6 +524,96 @@ export default function (plot) {
   })
   cashier.set({ visible: false })
   cashier.use('collect the coins you are owed', () => { const n = Math.min(owed, 100); if (!n) return; owed -= n; cashier.set({ visible: owed > 0 }); pay(n, 'coins you were owed') }, { reach: 1 })
+  const coinsFx = Array.from({ length: 8 }, () => plot.ball({ size: [0.09, 0.09, 0.09], color: GOLD, glow: 2.4, visible: false }))
+  let burstAt = null, burstFrom = 0
+  const burst = at => { burstAt = at; burstFrom = plot.time; sound('coins', at, 0.55) }
+  const award = (coins, why, at) => { pay(coins, why); burst(at) }
+
+  // ---------------------------------------------------------------- Dance floor: free, coins for hitting the beat, a multiplier for a run
+  const onDance = p => !!p && p[1] > LEVEL.club - 0.2 && p[1] < LEVEL.club + 2 && p[0] > -4.2 && p[0] < 4.2 && p[2] > -2.4 && p[2] < 1.15
+  let danceCombo = 1, danceWait = 0
+  words('DANCE FLOOR: E on the beat. Coins.', [0, LEVEL.club + 0.12, -2.55], { size: 0.13, color: PINK })
+  pad(0, LEVEL.club, -0.6, 8, 0.2, 3.4).use('dance to the beat', () => {
+    const p = here()
+    if (!onDance(p) || plot.time < danceWait) return
+    danceWait = plot.time + 0.45
+    const beat = (plot.time * 2) % 1
+    const hit = beat < 0.22 || beat > 0.82
+    if (!hit) { danceCombo = 1; plot.say('Off the beat. Combo lost.', 2); sound('tick', p, 0.3); return }
+    danceCombo = Math.min(8, danceCombo + 1)
+    const n = Math.min(100, 5 * danceCombo)
+    award(n, `dancing, x${danceCombo}`, p)
+    plot.say(danceCombo > 4 ? `On fire: x${danceCombo}. ${n} coins.` : `On beat. x${danceCombo}, ${n} coins.`, 2)
+    sound(danceCombo > 4 ? 'level-up' : 'hit', [0, LEVEL.club + 1.2, 0], 0.45)
+  }, { reach: 4 })
+
+  // ---------------------------------------------------------------- Roof volleyball and swim tricks (free; coins from the till)
+  const volleyLabel = label([-2.5, LEVEL.deck + 1.55, -0.5], { size: 0.14, color: GOLD })
+  const showVolley = () => volleyLabel(`Volley ${volley.a} – ${volley.b}   x${volley.combo}`)
+  showVolley()
+  const volleyReset = () => { Object.assign(volley, { x: -4.8, y: LEVEL.pool + 1.15, z: -0.5, vx: 0, vz: 0, air: false }) }
+  volleyReset()
+  pad(-2.5, LEVEL.pool + 0.9, -0.5, 9.6, 1.2, 4.6).use('hit the volleyball', () => {
+    const p = here()
+    if (!p || !(inPool(p) || (p[1] > LEVEL.deck - 0.2 && p[1] < LEVEL.deck + 1.6 && p[0] > -7.6 && p[0] < 2.6 && p[2] > -3.1 && p[2] < 2))) return
+    const dx = volley.x - p[0], dz = volley.z - p[2]
+    if (Math.hypot(dx, dz, volley.y - (p[1] + 0.8)) > 2.2) return plot.say('Get closer to the ball.', 2)
+    const left = p[0] < -2.5
+    volley.hit = left ? 'a' : 'b'
+    volley.vx = (left ? 4.6 : -4.6) + dx * -0.4
+    volley.vz = (volley.z > p[2] ? 1.4 : -1.4)
+    volley.y = Math.max(volley.y, p[1] + 1.1)
+    volley.air = true
+    volley.last = plot.time
+    plot.send({ k: 'volley', x: volley.x, z: volley.z, vx: volley.vx, vz: volley.vz })
+    sound('hit', [volley.x, volley.y, volley.z], 0.5)
+  }, { reach: 2.4 })
+  const trick = (why, at) => {
+    if (plot.time < swimUntil) return
+    swimCombo = swimUntil && plot.time < swimUntil + 8 ? Math.min(6, swimCombo + 1) : 1
+    swimUntil = plot.time + 2.5
+    const n = Math.min(100, 6 * swimCombo)
+    award(n, why, at)
+    plot.say(`${why}. Combo x${swimCombo}: ${n} coins.`, 3)
+  }
+
+  // ---------------------------------------------------------------- Neon slots: $PARTY buys a spin; the game rolls the prize; coins come from the till
+  const SYMBOL = {
+    'slot-jackpot': { col: ['#ff2d2d', '#ff2d2d', '#ff2d2d'], glow: 3, line: 'JACKPOT' },
+    'slot-major': { col: [GOLD, GOLD, GOLD], glow: 2.6, line: 'TRIPLE BAR' },
+    'slot-sevens': { col: ['#ff2d2d', '#ff2d2d', GOLD], glow: 2.2, line: 'SEVENS' },
+    'slot-bars': { col: [GOLD, GOLD, TEAL], glow: 1.8, line: 'DOUBLE BAR' },
+    'slot-cherries': { col: [PINK, PINK, '#445'], glow: 1.6, line: 'CHERRIES' },
+    'slot-play': { col: [TEAL, PINK, GOLD], glow: 1.2, line: 'the reels turn' },
+  }
+  const SLOT_PAY = { 'slot-jackpot': 100, 'slot-major': 50, 'slot-sevens': 25, 'slot-bars': 15, 'slot-cherries': 8, 'slot-play': 0 }
+  const slotSpin = { until: 0, at: 0, prize: 'slot-play', machine: 0 }
+  const SLOT_X = [2.45, 3.95, 5.45]
+  const slotReels = SLOT_X.map(x => [-0.2, 0, 0.2].map(dx => box(x + dx - 0.07, LEVEL.club + 0.95, -10.52, x + dx + 0.07, LEVEL.club + 1.5, -10.48, { color: GOLD, glow: 1.6 })))
+  SLOT_X.forEach((x, i) => {
+    model('files/slot.glb', [x, LEVEL.club, -10.85])
+    words('NEON SLOTS', [x, LEVEL.club + 2.08, -10.62], { size: 0.1, color: GOLD })
+    pad(x, LEVEL.club, -10.35, 0.9, 1.4, 0.7).sells('slot-spin', prize => {
+      const id = SYMBOL[prize] ? prize : 'slot-play'
+      slotSpin.until = plot.time + 1.6
+      slotSpin.at = plot.time
+      slotSpin.prize = id
+      slotSpin.machine = i
+      sound('reel', [x, LEVEL.club + 1.2, -10.7], 0.6)
+      plot.after(1.55, () => {
+        const n = SLOT_PAY[id] || 0, look = SYMBOL[id]
+        slotReels[i].forEach((r, k) => r.set({ color: look.col[k], glow: look.glow }))
+        sound(n >= 50 ? 'level-up' : n ? 'coins' : 'reel-stop', [x, LEVEL.club + 1.2, -10.7], 0.7)
+        if (n) {
+          award(n, look.line, [x, LEVEL.club + 1.1, -10.4])
+          plot.say(`${look.line}: ${n} coins from the till.`, 5)
+        } else plot.say('The reels turn. No extra coins this spin.', 4)
+      })
+    }, { reach: 1.5 })
+  })
+  words('Jackpot 100 coins. Triple bar 50. Sevens 25.', [3.95, LEVEL.club + 1.72, -10.5], { size: 0.11, color: GOLD })
+  words('Double bar 15. Cherries 8. A spin is a spin.', [3.95, LEVEL.club + 1.58, -10.5], { size: 0.11, color: WHITE })
+  words('Pays from the till. At most 100 coins a prize.', [3.95, LEVEL.club + 0.42, -10.35], { size: 0.1, color: TEAL })
 
   // ---------------------------------------------------------------- A match for a stake, between two players
   // The stake is coins, never $PARTY, and the match itself costs nothing more. One player opens a challenge; another takes it by paying
@@ -918,6 +1026,10 @@ export default function (plot) {
     drop: () => drop(),
     darts: m => dartDuel.hear(m),
     pool: m => poolDuel.hear(m),
+    volley: m => {
+      const x = Number(m.x), z = Number(m.z), vx = Number(m.vx), vz = Number(m.vz)
+      if ([x, z, vx, vz].every(Number.isFinite)) Object.assign(volley, { x, z, vx, vz, y: LEVEL.pool + 1.4, air: true, last: plot.time })
+    },
   }
   plot.heard(m => { if (m && typeof m === 'object' && Object.hasOwn(ears, m.k)) ears[m.k](m) })
   plot.changed(key => { if (key === 'darts.best') dartShow(); else if (key === 'pool.best') poolShow() })
@@ -954,11 +1066,64 @@ export default function (plot) {
       const u = (t * 0.55 + i / 6) % 1, a = i * TAU / 6 + 0.4
       d.set({ at: spot([-3 + Math.cos(a) * (0.25 + 0.7 * u), 1.5 + 2.3 * u - 3.2 * u * u, 8.2 + Math.sin(a) * (0.25 + 0.7 * u)]) })
     })
+    if (burstAt && t < burstFrom + 1.1) {
+      coinsFx.forEach((c, i) => {
+        const u = (t - burstFrom) / 1.1, a = i * TAU / 8
+        c.set({ visible: true, at: spot([burstAt[0] + Math.cos(a) * 0.35 * u, burstAt[1] + 0.2 + 1.4 * u, burstAt[2] + Math.sin(a) * 0.35 * u]) })
+      })
+    } else if (burstAt) { burstAt = null; coinsFx.forEach(c => c.set({ visible: false })) }
+    if (slotSpin.until && t < slotSpin.until) {
+      const flash = ['#ff2d2d', GOLD, PINK, TEAL, WHITE]
+      slotReels[slotSpin.machine].forEach((r, k) => r.set({ color: flash[(Math.floor(t * 18) + k * 2) % flash.length], glow: 2.4 }))
+    }
+    vball.set({ at: spot([volley.x, volley.y, volley.z]) })
+    if (volley.air) {
+      volley.x += volley.vx * dt
+      volley.z += volley.vz * dt
+      volley.y += (2.4 - (t - volley.last) * 7) * dt
+      if (volley.x < -7.4 || volley.x > 2.4) { volley.vx *= -0.4; volley.x = Math.max(-7.35, Math.min(2.35, volley.x)) }
+      if (volley.z < -2.95 || volley.z > 1.85) { volley.vz *= -0.4; volley.z = Math.max(-2.9, Math.min(1.8, volley.z)) }
+      if (volley.y <= LEVEL.pool + 0.95) {
+        volley.air = false
+        volley.y = LEVEL.pool + 0.95
+        const land = volley.x < -2.5 ? 'a' : 'b'
+        if (t - volley.last < 8 && volley.hit && land !== volley.hit && volley.x > -7.5 && volley.x < 2.5) {
+          volley[volley.hit] += 1
+          volley.combo = Math.min(6, volley.combo + 1)
+          const n = Math.min(100, 8 * volley.combo)
+          award(n, 'a volleyball point', [volley.x, volley.y, volley.z])
+          plot.say(`Point ${volley.hit === 'a' ? 'west' : 'east'}. x${volley.combo}: ${n} coins.`, 3)
+          if (volley.a >= 5 || volley.b >= 5) {
+            award(25, 'a volleyball game', [volley.x, volley.y, volley.z])
+            plot.say(`Game: ${volley.a} – ${volley.b}. 25 more coins.`, 5)
+            volley.a = volley.b = 0
+            volley.combo = 1
+          }
+          showVolley()
+        }
+        volley.vx = volley.vz = 0
+      }
+    } else {
+      volley.y = LEVEL.pool + 0.95 + 0.04 * Math.sin(t * 3)
+    }
     const swim = inPool(p)
-    if (swim !== wet) { wet = swim; sound(swim ? 'splash' : 'splash-small', p, 0.6) }
-    if (floor !== 0) return
-    lightShow()
-    if (myThrow()) { const [x, y] = sight(t); cross.set({ at: onBoard(x, y - 45, 0.02) }) }
-    playPool(dt)
+    if (swim !== wet) {
+      wet = swim
+      sound(swim ? 'splash' : 'splash-small', p, 0.6)
+      if (swim && t - dived < 2.5) trick('a dive off the board', p)
+      if (!swim) lastShore = p[0]
+    }
+    if (swim) {
+      if ((lastShore < -5 && p[0] > 0.5) || (lastShore > 0.5 && p[0] < -5)) {
+        lastShore = p[0]
+        trick('a lap of the pool', p)
+      }
+    }
+    if (floor !== 0 && floor !== 5) return
+    if (floor === 0) {
+      lightShow()
+      if (myThrow()) { const [x, y] = sight(t); cross.set({ at: onBoard(x, y - 45, 0.02) }) }
+      playPool(dt)
+    }
   })
 }

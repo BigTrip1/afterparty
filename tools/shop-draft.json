@@ -1,6 +1,6 @@
 {
   "name": "The House Of Passion",
-  "about": "A neon Miami highrise: bodyguards on the door, a red and black hall, a basement club, three apartments, a rooftop pool with guests, a beach bar and two cars.",
+  "about": "A neon Miami highrise: bodyguards, a club with neon slots, darts and pool, a rooftop pool with volleyball, three apartments and two cars.",
   "shop": {
     "mint-cooler": {
       "name": "Mint cooler at the beach bar",
@@ -82,6 +82,18 @@
       "model": "files/suit.glb",
       "wear": "body",
       "fit": 1.5
+    },
+    "slot-spin": {
+      "name": "A spin on the neon slots",
+      "party": 25,
+      "prizes": {
+        "slot-jackpot": { "name": "JACKPOT: 100 coins from the till", "chance": 1 },
+        "slot-major": { "name": "Triple bar: 50 coins from the till", "chance": 4 },
+        "slot-sevens": { "name": "Sevens: 25 coins from the till", "chance": 10 },
+        "slot-bars": { "name": "Double bar: 15 coins from the till", "chance": 15 },
+        "slot-cherries": { "name": "Cherries: 8 coins from the till", "chance": 25 },
+        "slot-play": { "name": "The reels turn. A spin.", "chance": 45 }
+      }
     }
   }
 }

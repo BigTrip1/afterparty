@@ -177,6 +177,55 @@ export const guestBar = m => figure(m, {
   top: '#c4122a', bottom: '#c4122a', slides: '#c4122a',
 })
 
+/** A woman in an evening dress, sat upright on a chair, facing +z. For the games room, not the pool. */
+export function lounge(m) {
+  const skin = '#e0b08a', dress = '#c4122a', hair = '#2a1208'
+  bone(m, 'satin', [0.1, 0.5, 0.04], [0.12, 0.28, 0.32], 0.055, 0.045, skin)
+  bone(m, 'satin', [-0.1, 0.5, 0.04], [-0.12, 0.28, 0.32], 0.055, 0.045, skin)
+  bone(m, 'satin', [0.12, 0.28, 0.32], [0.1, 0.07, 0.34], 0.042, 0.038, skin)
+  bone(m, 'satin', [-0.12, 0.28, 0.32], [-0.1, 0.07, 0.34], 0.042, 0.038, skin)
+  m.box('gloss', [0.06, 0, 0.26], [0.15, 0.07, 0.42], '#1a1a1e')
+  m.box('gloss', [-0.15, 0, 0.26], [-0.06, 0.07, 0.42], '#1a1a1e')
+  m.loft('gloss', [oval(0.48, 0.18, 0.14), oval(0.72, 0.16, 0.12), oval(1.05, 0.17, 0.11), oval(1.28, 0.14, 0.09), oval(1.42, 0.07, 0.06)], dress)
+  m.cyl('satin', [0, 1.42, 0], 0.045, 0.08, skin, { seg: 8 })
+  m.ball('satin', [0, 1.58, 0.02], [0.095, 0.116, 0.1], skin, { seg: 10, rings: 7 })
+  bone(m, 'satin', [0.18, 1.22, 0.02], [0.28, 0.92, 0.12], 0.042, 0.036, skin)
+  bone(m, 'satin', [0.28, 0.92, 0.12], [0.18, 0.62, 0.08], 0.034, 0.03, skin)
+  bone(m, 'satin', [-0.18, 1.22, 0.02], [-0.3, 0.95, 0.1], 0.042, 0.036, skin)
+  bone(m, 'satin', [-0.3, 0.95, 0.1], [-0.22, 0.7, 0.02], 0.034, 0.03, skin)
+  m.ball('satin', [0.18, 0.6, 0.08], 0.03, skin, { seg: 6, rings: 4 })
+  m.ball('satin', [-0.22, 0.68, 0.02], 0.03, skin, { seg: 6, rings: 4 })
+  for (const s of [-1, 1]) m.box('paint', [s * 0.038 - 0.014, 1.59, 0.11], [s * 0.038 + 0.014, 1.608, 0.122], '#2a1c14')
+  m.box('satin', [-0.02, 1.54, 0.11], [0.02, 1.552, 0.118], '#c45a6a')
+  m.ball('satin', [0, 1.62, -0.02], [0.11, 0.1, 0.11], hair, { seg: 10, rings: 6, from: -18 })
+  m.loft('satin', [oval(1.56, 0.1, 0.05, 0, -0.08), oval(1.28, 0.11, 0.05, 0, -0.1), oval(1.0, 0.08, 0.04, 0, -0.08)], hair)
+  m.cyl('chrome', [0, 1.38, 0.02], 0.08, 0.012, '#e6bd5e', { seg: 10, caps: 'none' })
+}
+
+export function lounge2(m) {
+  const skin = '#c6865a', dress = '#1a1a22', hair = '#f0d28a'
+  bone(m, 'satin', [0.1, 0.5, 0.04], [0.12, 0.28, 0.32], 0.055, 0.045, skin)
+  bone(m, 'satin', [-0.1, 0.5, 0.04], [-0.12, 0.28, 0.32], 0.055, 0.045, skin)
+  bone(m, 'satin', [0.12, 0.28, 0.32], [0.1, 0.07, 0.34], 0.042, 0.038, skin)
+  bone(m, 'satin', [-0.12, 0.28, 0.32], [-0.1, 0.07, 0.34], 0.042, 0.038, skin)
+  m.box('gloss', [0.06, 0, 0.26], [0.15, 0.07, 0.42], '#1a1a1e')
+  m.box('gloss', [-0.15, 0, 0.26], [-0.06, 0.07, 0.42], '#1a1a1e')
+  m.loft('gloss', [oval(0.48, 0.18, 0.14), oval(0.72, 0.16, 0.12), oval(1.05, 0.17, 0.11), oval(1.28, 0.14, 0.09), oval(1.42, 0.07, 0.06)], dress)
+  m.cyl('satin', [0, 1.42, 0], 0.045, 0.08, skin, { seg: 8 })
+  m.ball('satin', [0, 1.58, 0.02], [0.095, 0.116, 0.1], skin, { seg: 10, rings: 7 })
+  bone(m, 'satin', [0.18, 1.22, 0.02], [0.26, 0.88, 0.14], 0.042, 0.036, skin)
+  bone(m, 'satin', [0.26, 0.88, 0.14], [0.16, 0.58, 0.06], 0.034, 0.03, skin)
+  bone(m, 'satin', [-0.18, 1.22, 0.02], [-0.28, 0.9, 0.08], 0.042, 0.036, skin)
+  bone(m, 'satin', [-0.28, 0.9, 0.08], [-0.2, 0.62, 0.0], 0.034, 0.03, skin)
+  m.ball('satin', [0.16, 0.56, 0.06], 0.03, skin, { seg: 6, rings: 4 })
+  m.ball('satin', [-0.2, 0.6, 0.0], 0.03, skin, { seg: 6, rings: 4 })
+  for (const s of [-1, 1]) m.box('paint', [s * 0.038 - 0.014, 1.59, 0.11], [s * 0.038 + 0.014, 1.608, 0.122], '#2a1c14')
+  m.box('satin', [-0.02, 1.54, 0.11], [0.02, 1.552, 0.118], '#c45a6a')
+  m.ball('satin', [0, 1.64, -0.01], [0.11, 0.09, 0.11], hair, { seg: 10, rings: 6, from: -15 })
+  m.ball('satin', [0, 1.72, -0.05], 0.065, hair, { seg: 8, rings: 5 })
+  m.cyl('chrome', [0, 1.38, 0.02], 0.08, 0.012, '#e6bd5e', { seg: 10, caps: 'none' })
+}
+
 /** Shades worn on the head: origin at the bridge, facing +z. */
 export function shades(m) {
   for (const s of [-1, 1]) {
