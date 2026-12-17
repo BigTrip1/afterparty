@@ -730,37 +730,44 @@ export function apartment(m, solid, y, P) {
 
 /** The roof: the pool against its glass front, the sun deck, a diving board, a bar under a pergola, and the elevator's house. */
 export function roof(m, solid) {
-  const y = LEVEL.deck, k = kit(m, solid, 0), tile = '#f6e7d2', aqua = '#35c3d6', p = POOL
+  const y = LEVEL.deck, k = kit(m, solid, 0), sand = '#f3d7b0', aqua = '#2eb8cc', p = POOL
   const f = p.floor
-  m.box('tile', [IN.x0, f, IN.z0], [IN.x1, y, p.z0], tile, { skip: 'd' })
-  m.box('tile', [p.x1, f, p.z0], [IN.x1, y, IN.z1], tile, { skip: 'd' })
-  m.box('tile', [IN.x0, f, p.z0], [p.x0, y, IN.z1], tile, { skip: 'd' })
-  // The pool: blue tiles, water to the brim, and two steps out at its back corner.
+  m.box('tile', [IN.x0, f, IN.z0], [IN.x1, y, p.z0], sand, { skip: 'd' })
+  m.box('tile', [p.x1, f, p.z0], [IN.x1, y, IN.z1], sand, { skip: 'd' })
+  m.box('tile', [IN.x0, f, p.z0], [p.x0, y, IN.z1], sand, { skip: 'd' })
+  // The pool: mosaic floor, glass-front water, lit coping, two steps at the back corner.
   m.box('tile', [p.x0, f, p.z0], [p.x1, f + 0.02, p.z1], aqua, { skip: 'd' })
+  m.box('tile', [-2.52, f + 0.021, p.z0], [-2.48, f + 0.03, p.z1], WHITE, { skip: 'd' })
   m.box('tile', [p.x0, f, p.z0], [p.x1, y - 0.01, p.z0 + 0.02], aqua)
   m.box('tile', [p.x0, f, p.z0], [p.x0 + 0.02, y - 0.01, p.z1], aqua)
   m.box('tile', [p.x1 - 0.02, f, p.z0], [p.x1, y - 0.01, p.z1], aqua)
   m.box('water', [p.x0 + 0.02, f + 0.02, p.z0 + 0.02], [p.x1 - 0.02, p.water, 1.96], '#27d3e0')
   for (const [z0, z1, top] of [[-2.2, -1.4, f + 0.37], [-3, -2.2, f + 0.7]]) k.lump('tile', 1.7, f, z0, 2.5 - 0.03, top - g, z1, WHITE)
-  for (const x of [p.x0, p.x1]) m.box('glowTeal', [x - 0.03, y, p.z0], [x + 0.03, y + 0.02, p.z1], WHITE)
-  m.box('glowTeal', [p.x0, y, p.z0 - 0.03], [p.x1, y + 0.02, p.z0 + 0.03], WHITE)
+  for (const x of [p.x0, p.x1]) {
+    m.box('chrome', [x - 0.05, y - 0.01, p.z0], [x + 0.05, y + 0.025, p.z1], '#e8eef2')
+    m.box('glowTeal', [x - 0.03, y, p.z0], [x + 0.03, y + 0.03, p.z1], WHITE)
+  }
+  m.box('chrome', [p.x0, y - 0.01, p.z0 - 0.05], [p.x1, y + 0.025, p.z0 + 0.05], '#e8eef2')
+  m.box('glowTeal', [p.x0, y, p.z0 - 0.03], [p.x1, y + 0.03, p.z0 + 0.03], WHITE)
+  m.box('glowTeal', [p.x0 + 0.08, f + 0.04, 1.88], [p.x1 - 0.08, f + 0.08, 1.94], WHITE)
   // The diving board.
   k.lump('paint', -2.9, y, -5, -2.3, y + 0.28, -1.4, WHITE)
   for (const z of [-4.6, -3.8, -3, -2.2]) m.box('paint', [-2.93, y + 0.31, z], [-2.27, y + 0.315, z + 0.2], aqua, { skip: 'd' })
   m.box('glowPink', [-2.9, y + 0.31, -1.75], [-2.3, y + 0.32, -1.45], WHITE, { skip: 'd' })
   // Sun loungers along the back of the pool and down the right-hand deck, with two parasols.
   const lounger = (x, z, turn) => m.group({ at: [x, y, z], ry: turn }, () => {
-    m.box('paint', [-0.35, 0.2, -1], [0.35, 0.28, 0.5], WHITE)
-    m.face('paint', [[-0.35, 0.28, 0.5], [0.35, 0.28, 0.5], [0.35, 0.75, 1], [-0.35, 0.75, 1]], WHITE)
-    m.face('fabric', [[-0.3, 0.3, 0.5], [0.3, 0.3, 0.5], [0.3, 0.77, 0.98], [-0.3, 0.77, 0.98]], PINK, { normals: [0, 1, 2, 3].map(() => [0, 1, -1]) })
-    m.box('fabric', [-0.3, 0.28, -0.95], [0.3, 0.33, 0.5], PINK)
-    for (const lx of [-0.3, 0.3]) for (const lz of [-0.9, 0.4]) m.box('chrome', [lx - 0.02, 0, lz - 0.02], [lx + 0.02, 0.2, lz + 0.02], '#ccc')
+    m.box('wood', [-0.35, 0.18, -1], [0.35, 0.28, 0.5], '#e8c99a')
+    m.face('wood', [[-0.35, 0.28, 0.5], [0.35, 0.28, 0.5], [0.35, 0.75, 1], [-0.35, 0.75, 1]], '#e8c99a')
+    m.face('fabric', [[-0.3, 0.3, 0.5], [0.3, 0.3, 0.5], [0.3, 0.77, 0.98], [-0.3, 0.77, 0.98]], '#f4c4d4', { normals: [0, 1, 2, 3].map(() => [0, 1, -1]) })
+    m.box('fabric', [-0.3, 0.28, -0.95], [0.3, 0.33, 0.5], '#f7dde6')
+    m.box('fabric', [-0.12, 0.33, -0.9], [0.12, 0.4, -0.55], '#e8f6f4')
+    for (const lx of [-0.3, 0.3]) for (const lz of [-0.9, 0.4]) m.box('chrome', [lx - 0.02, 0, lz - 0.02], [lx + 0.02, 0.2, lz + 0.02], '#e8eef2')
   })
   for (const x of [-6.6, -5.2, -0.6, 0.8]) { lounger(x, -4.6, 180); solid(x - 0.35, y, -5.6, x + 0.35, y + 0.3, -3.6) }
   for (const z of [-1.6, 0.2]) { lounger(5.2, z, -90); solid(4.2, y, z - 0.35, 6.2, y + 0.3, z + 0.35) }
   for (const [x, z] of [[-5.9, -5.4], [6.9, -0.7]]) {
-    m.cyl('chrome', [x, y, z], 0.04, 2.3, '#ddd', { seg: 6 })
-    m.cyl('fabric', [x, y + 2.05, z], 1.3, 0.45, TEAL, { seg: 12, r2: 0.05, capMat: 'fabric' })
+    m.cyl('chrome', [x, y, z], 0.035, 2.28, '#e8eef2', { seg: 6 })
+    m.cyl('fabric', [x, y + 2.05, z], 1.3, 0.45, '#19c9bb', { seg: 12, r2: 0.05, capMat: 'fabric' })
   }
   // The roof bar: a white counter with a pink light, shelves on the back wall, a pergola over it.
   k.lump('stucco', -8.2, y, -10.1, -4.6, y + 1.05, -9.5, WHITE)
@@ -774,6 +781,9 @@ export function roof(m, solid) {
   for (let i = 0; i < 9; i++) m.box('paint', [-8.5 + i * 0.52, y + 2.5, -11.3], [-8.42 + i * 0.52, y + 2.6, -8.5], WHITE)
   m.box('glowTeal', [-8.5, y + 2.46, -8.56], [-4.3, y + 2.5, -8.52], WHITE)
 
-  // The elevator's house.
-  m.group({ at: [0, y, 0] }, () => kit(m, solid).lift(3, '#e9e2d6', WHITE))
+  // The elevator's house, with a neon crown (the House of Passion sign sits above on plot.js).
+  m.group({ at: [0, y, 0] }, () => {
+    kit(m, solid).lift(3, '#e9e2d6', WHITE)
+    m.box('glowPink', [LIFT.x0 - 0.3, 2.94, LIFT.z0], [LIFT.x1, 3.02, LIFT.z1], WHITE)
+  })
 }

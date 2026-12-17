@@ -9,15 +9,15 @@ const WHITE = '#ffffff', BLACK = '#111114', GOLD = '#e6bd5e', SILVER = '#dfe3e8'
 export function palm(m) {
   const high = 6.2, lean = 0.9, rings = []
   for (let k = 0; k <= 9; k++) {
-    const t = k / 9, y = high * t, r = 0.24 - 0.11 * t + (k === 0 ? 0.08 : 0), cx = lean * t * t
+    const t = k / 9, y = high * t, r = 0.24 - 0.11 * t + (k === 0 ? 0.08 : 0) + (k % 2 ? 0.02 : 0), cx = lean * t * t
     rings.push(Array.from({ length: 8 }, (_, i) => [cx + Math.cos(i * Math.PI / 4) * r, y, Math.sin(i * Math.PI / 4) * r]))
   }
   m.loft('paint', rings, '#8a6a4a', { colours: r => (r % 2 ? '#7a5c40' : '#96754f') })
   const top = [lean, high, 0]
   m.ball('paint', add(top, [0, 0.05, 0]), 0.24, '#5f7a3a', { seg: 8, rings: 5 })
   for (const [dx, dz] of [[0.2, 0.1], [-0.15, 0.18], [0, -0.22]]) m.ball('paint', add(top, [dx, -0.2, dz]), 0.13, '#5a3a22', { seg: 6, rings: 4 })
-  const frond = (angle, long, rise, droop, col) => {
-    const dir = [Math.cos(angle), 0, Math.sin(angle)], side = [-Math.sin(angle), 0, Math.cos(angle)], parts = 6
+  const frond = (angle, long, rise, droop, col, parts = 6) => {
+    const dir = [Math.cos(angle), 0, Math.sin(angle)], side = [-Math.sin(angle), 0, Math.cos(angle)]
     const at = t => {
       const spine = add(add(top, mul(dir, long * t)), [0, rise * t - droop * t * t, 0]), w = 0.55 * Math.sin(Math.PI * (0.12 + 0.88 * t)) + 0.02
       return { spine, a: add(add(spine, mul(side, w)), [0, -0.5 * w, 0]), b: add(add(spine, mul(side, -w)), [0, -0.5 * w, 0]) }
@@ -35,24 +35,34 @@ export function palm(m) {
 /** A ring of points round an oval, level at y. */
 const oval = (y, rx, rz, cx = 0, cz = 0, n = 10) => Array.from({ length: n }, (_, i) => [cx + Math.cos(i * 2 * Math.PI / n) * rx, y, cz + Math.sin(i * 2 * Math.PI / n) * rz])
 
-/** The receptionist: a red evening dress, gold at the neck and ears, long fair hair. About 1.75 m in her heels. */
+/** The receptionist: a floor-length crimson gown, gold jewellery, a fair updo. About 1.75 m in her heels. Fully clothed. */
 export function host(m) {
-  const skin = '#e8b796', dress = '#c4122a', hair = '#f0d28a'
+  const skin = '#e8b796', dress = '#9b1028', shine = '#d4183a', hair = '#f0d28a', lip = '#a01830'
   for (const s of [-1, 1]) {
-    m.box('gloss', [s * 0.09 - 0.045, 0, -0.07], [s * 0.09 + 0.045, 0.07, 0.15], BLACK)
-    m.loft('satin', [oval(0.07, 0.04, 0.04, s * 0.09), oval(0.45, 0.055, 0.055, s * 0.09), oval(0.7, 0.075, 0.075, s * 0.09)], skin)
-    m.loft('satin', [oval(1.4, 0.045, 0.045, s * 0.215), oval(1.14, 0.04, 0.04, s * 0.25), oval(0.9, 0.03, 0.03, s * 0.24, 0.06)], skin)
-    m.ball('satin', [s * 0.24, 0.86, 0.07], 0.042, skin, { seg: 8, rings: 5 })
-    m.ball('chrome', [s * 0.105, 1.63, 0.01], 0.018, GOLD, { seg: 6, rings: 4 })
-    m.box('paint', [s * 0.04 - 0.014, 1.675, 0.108], [s * 0.04 + 0.014, 1.688, 0.116], '#2a1c14')
+    m.box('gloss', [s * 0.09 - 0.04, 0, -0.06], [s * 0.09 + 0.04, 0.055, 0.15], BLACK)
+    m.box('chrome', [s * 0.09 - 0.038, 0.055, 0.08], [s * 0.09 + 0.038, 0.07, 0.15], GOLD)
+    m.loft('satin', [oval(0.07, 0.038, 0.038, s * 0.09), oval(0.42, 0.05, 0.05, s * 0.09), oval(0.72, 0.072, 0.07, s * 0.09)], skin)
+    m.loft('satin', [oval(1.4, 0.042, 0.042, s * 0.215), oval(1.16, 0.04, 0.04, s * 0.25), oval(0.92, 0.03, 0.03, s * 0.24, 0.05)], skin)
+    m.ball('satin', [s * 0.24, 0.88, 0.06], 0.038, skin, { seg: 8, rings: 5 })
+    m.ball('chrome', [s * 0.1, 1.628, 0.03], 0.016, GOLD, { seg: 6, rings: 4 })
+    m.box('paint', [s * 0.038 - 0.013, 1.672, 0.1], [s * 0.038 + 0.013, 1.686, 0.112], '#2a1c14')
+    m.box('satin', [s * 0.055 - 0.012, 1.668, 0.102], [s * 0.055 + 0.012, 1.675, 0.11], '#3a281c')
+    m.box('paint', [s * 0.034 - 0.012, 1.65, 0.11], [s * 0.034 + 0.012, 1.658, 0.118], '#f7f7f4')
+    m.box('paint', [s * 0.034 - 0.005, 1.651, 0.116], [s * 0.034 + 0.005, 1.656, 0.122], '#1a1210')
   }
-  m.loft('satin', [oval(0.6, 0.2, 0.15), oval(0.9, 0.2, 0.14), oval(1.08, 0.135, 0.105), oval(1.27, 0.175, 0.13), oval(1.4, 0.175, 0.105), oval(1.44, 0.19, 0.09)], dress)
-  m.loft('satin', [oval(1.44, 0.17, 0.08), oval(1.5, 0.055, 0.05), oval(1.57, 0.047, 0.047)], skin)
-  m.cyl('chrome', [0, 1.462, 0.005], 0.085, 0.014, GOLD, { seg: 12, caps: 'none' })
-  m.ball('satin', [0, 1.66, 0.01], [0.098, 0.122, 0.108], skin, { seg: 12, rings: 8 })
-  m.ball('satin', [0, 1.695, -0.03], [0.116, 0.125, 0.122], hair, { seg: 12, rings: 8, from: -25 })
-  m.loft('satin', [oval(1.68, 0.11, 0.05, 0, -0.085), oval(1.45, 0.125, 0.05, 0, -0.1), oval(1.2, 0.11, 0.035, 0, -0.105)], hair)
-  m.box('satin', [-0.022, 1.612, 0.106], [0.022, 1.624, 0.116], '#c4122a')
+  m.loft('satin', [
+    oval(0.07, 0.22, 0.148), oval(0.45, 0.24, 0.15), oval(0.85, 0.2, 0.14),
+    oval(1.08, 0.13, 0.1), oval(1.22, 0.16, 0.12), oval(1.38, 0.17, 0.108),
+    oval(1.46, 0.175, 0.088),
+  ], dress, { colours: r => (r === 4 || r === 5 ? shine : dress) })
+  m.loft('satin', [oval(1.46, 0.16, 0.078), oval(1.5, 0.055, 0.048), oval(1.57, 0.046, 0.046)], skin)
+  m.cyl('chrome', [0, 1.455, 0.02], 0.08, 0.012, GOLD, { seg: 12, caps: 'none' })
+  m.ball('chrome', [0, 1.45, 0.095], 0.012, GOLD, { seg: 6, rings: 4 })
+  m.ball('satin', [0, 1.658, 0.012], [0.095, 0.118, 0.105], skin, { seg: 12, rings: 8 })
+  m.ball('satin', [0, 1.612, 0.11], [0.018, 0.012, 0.012], lip, { seg: 6, rings: 4 })
+  m.box('satin', [-0.01, 1.635, 0.112], [0.01, 1.648, 0.122], skin)
+  m.ball('satin', [0, 1.72, -0.02], [0.11, 0.1, 0.118], hair, { seg: 10, rings: 6, from: -20 })
+  m.loft('satin', [oval(1.7, 0.1, 0.05, 0, -0.08), oval(1.5, 0.12, 0.048, 0, -0.1), oval(1.28, 0.1, 0.032, 0, -0.1)], hair)
 }
 
 /** The pool table: teal cloth, dark rails, six pockets, a white light under it. Its long side runs along z. */
@@ -64,6 +74,8 @@ export function poolTable(m) {
     m.box('fabric', [-hw, top - 0.02, s < 0 ? -hl - c : hl], [hw, top + 0.055, s < 0 ? -hl : hl + c], dark, { tile: 0.3 })
     m.box('wood', [s < 0 ? -W : hw + c, top - 0.16, -L], [s < 0 ? -hw - c : W, top + 0.065, L], wood)
     m.box('wood', [-hw - c, top - 0.16, s < 0 ? -L : hl + c], [hw + c, top + 0.065, s < 0 ? -hl - c : L], wood)
+    m.box('chrome', [s < 0 ? -W : hw + c, top + 0.065, -L], [s < 0 ? -hw - c : W, top + 0.068, L], GOLD)
+    m.box('chrome', [-hw - c, top + 0.065, s < 0 ? -L : hl + c], [hw + c, top + 0.068, s < 0 ? -hl - c : L], GOLD)
     for (const z of [-0.87, -0.43, 0.43, 0.87]) m.box('satin', [s * (hw + 0.125) - 0.015, top + 0.065, z - 0.015], [s * (hw + 0.125) + 0.015, top + 0.068, z + 0.015], WHITE, { skip: 'd' })
     m.box('glowWhite', [s * (W - 0.1) - 0.01, top - 0.42, -L + 0.2], [s * (W - 0.1) + 0.01, top - 0.38, L - 0.2], WHITE)
     for (const z of [-L + 0.25, L - 0.25]) m.box('paint', [s * (W - 0.25) - 0.11, 0, z - 0.11], [s * (W - 0.25) + 0.11, top - 0.36, z + 0.11], BLACK)
@@ -78,6 +90,7 @@ export function dartboard(m) {
   m.box('paint', [-edge, -edge, 0], [edge, edge, 0.06], '#0a0a0c')
   m.face('board', [[-s, -s, 0.065], [s, -s, 0.065], [s, s, 0.065], [-s, s, 0.065]], WHITE, { uvs: [[0, 1], [1, 1], [1, 0], [0, 0]] })
   for (const [x0, y0, x1, y1] of [[-edge, edge - 0.05, edge, edge], [-edge, -edge, edge, -edge + 0.05], [-edge, -edge, -edge + 0.05, edge], [edge - 0.05, -edge, edge, edge]]) m.box('glowWhite', [x0, y0, 0.06], [x1, y1, 0.085], WHITE)
+  for (const [x0, y0, x1, y1] of [[-edge, edge - 0.016, edge, edge], [-edge, -edge, edge, -edge + 0.016], [-edge, -edge, -edge + 0.016, edge], [edge - 0.016, -edge, edge, edge]]) m.box('chrome', [x0, y0, 0.07], [x1, y1, 0.084], GOLD)
 }
 
 // ---------------------------------------------------------------------------------------------------------------------

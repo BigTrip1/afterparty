@@ -593,6 +593,7 @@ export default function (plot) {
   const coinsFx = Array.from({ length: 8 }, () => plot.ball({ size: [0.09, 0.09, 0.09], color: GOLD, glow: 2.4, visible: false }))
   let burstAt = null, burstFrom = 0
   const burst = at => { burstAt = at; burstFrom = plot.time; sound('coins', at, 0.55) }
+  // Coins from the till for dance, swim, volleyball and slots. If the till is short, pay() parks them at the cashier. Keep paying.
   const award = (coins, why, at) => { pay(coins, why); burst(at) }
 
   // ---------------------------------------------------------------- Dance floor: free. Coins for hitting the beat, a multiplier for a run.
