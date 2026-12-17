@@ -33,7 +33,7 @@ export default function (plot) {
   const PINK = '#ff4fa8', TEAL = '#19e6d8', GOLD = '#ffc24a', WHITE = '#ffffff'
   // What is open. Anything still being tested is left shut: its stand is put away, it is not in the shop in plot.json, and nothing is
   // charged for it. tools/shop.mjs sets this line and the shop together. darts and pool are the solo games; matches are those for a stake.
-  const OPEN = { laps: false, darts: false, pool: false, matches: false }
+  const OPEN = { laps: true, darts: true, pool: true, matches: true }
   /** Stands in for thing.sells(id, fn, o) while that thing is not on sale: its stand is put away. */
   const soon = thing => thing.set({ visible: false })
 
@@ -215,21 +215,29 @@ export default function (plot) {
   model('files/roof.glb')
   model('files/host.glb', [0, 0, -9.3])
   for (const [x, y, z, turn, scale] of [[-5.3, 0.2, 8.2, 20, 1], [-0.7, 0.2, 8.2, 200, 0.95], [7.4, LEVEL.deck, -6.6, 120, 0.55], [-8, LEVEL.deck, -7.6, 300, 0.5]]) model('files/palm.glb', [x, y, z], { turn, scale })
-  // Two bodyguards at the door, and guests in swimwear in and around the roof pool.
-  const doorLeft = model('files/guard.glb', [-2.55, 0, 3.15], { turn: 10 })
-  const doorRight = model('files/guard.glb', [2.55, 0, 3.15], { turn: -10 })
+  // Bodyguards on the door, and guests in swimwear in and around the roof pool and the beach bar.
+  const doorLeft = model('files/guard.glb', [-2.55, 0, 3.15], { turn: 10, scale: 1.12 })
+  const doorRight = model('files/guard.glb', [2.55, 0, 3.15], { turn: -10, scale: 1.12 })
+  const doorYard = model('files/guard.glb', [-6.15, 0, 5.35], { turn: 40, scale: 1.1 })
   pad(-2.55, 0, 3.15, 0.9, 1.8, 0.9).use('speak to the door', () => { plot.say('You are on the list. The house is open. Enjoy your night.', 4); sound('tick', [-2.55, 1.4, 3.15], 0.35) }, { reach: 1.5 })
   pad(2.55, 0, 3.15, 0.9, 1.8, 0.9).use('speak to the door', () => { plot.say('Keep it civil. The roof pool is up the elevator.', 4); sound('tick', [2.55, 1.4, 3.15], 0.35) }, { reach: 1.5 })
+  pad(-6.15, 0, 5.35, 0.9, 1.8, 0.9).use('speak to the door', () => { plot.say('Cars stay on the loop. The door is open.', 4); sound('tick', [-6.15, 1.4, 5.35], 0.35) }, { reach: 1.5 })
   const guests = [
     { file: 'files/guest-sit.glb', at: [-6.6, LEVEL.deck, -4.55], turn: 180, sway: 0 },
-    { file: 'files/guest-sit2.glb', at: [0.8, LEVEL.deck, -4.55], turn: 180, sway: 0 },
+    { file: 'files/guest-sit2.glb', at: [-5.2, LEVEL.deck, -4.55], turn: 180, sway: 0 },
+    { file: 'files/guest-sit.glb', at: [0.8, LEVEL.deck, -4.55], turn: 180, sway: 0 },
+    { file: 'files/guest-sit2.glb', at: [5.2, LEVEL.deck, -1.6], turn: -90, sway: 0 },
     { file: 'files/guest-stand.glb', at: [-7.2, LEVEL.deck, -0.35], turn: 80, sway: 8 },
     { file: 'files/guest-stand2.glb', at: [6.4, LEVEL.deck, 0.9], turn: -85, sway: 10 },
     { file: 'files/guest-wade.glb', at: [-2.15, 24.2, 0.35], turn: 25, sway: 6 },
+    { file: 'files/guest-wade.glb', at: [0.55, 24.2, 0.85], turn: -50, sway: 7 },
+    { file: 'files/guest-stand.glb', at: [-4.4, 24.2, -1.15], turn: 15, sway: 5 },
     { file: 'files/guest-bar.glb', at: [-6.85, LEVEL.deck, -8.72], turn: 165, sway: 5 },
+    { file: 'files/guest-bar.glb', at: [9.35, 0, 7.35], turn: 90, sway: 6 },
   ].map(g => ({ ...g, thing: model(g.file, g.at, { turn: g.turn }) }))
   pad(-7.2, LEVEL.deck, -0.35, 0.8, 1.6, 0.8).use('say hello', () => plot.say('The water is perfect up here. Come in!', 3), { reach: 1.4 })
   pad(-6.85, LEVEL.deck, -8.72, 0.8, 1.6, 0.8).use('say hello', () => plot.say('Get a poolside spritz at the bar. Cheers!', 3), { reach: 1.4 })
+  pad(9.35, 0, 7.35, 0.8, 1.6, 0.8).use('say hello', () => plot.say('Mint cooler or sunset punch: the beach bar is open.', 3), { reach: 1.4 })
   words('The House Of Passion', [0, 8.85, 2.36], { size: 0.9, color: PINK })
   words('The House Of Passion', [-1.75, LEVEL.deck + 3.2, -11.3], { size: 0.9, color: PINK })
   words('BEACH BAR', [10, 2.25, 7.4], { size: 0.3, color: TEAL, turn: -90 })
@@ -392,8 +400,8 @@ export default function (plot) {
     plot.say(at > plot.time + 2 ? `Your lap in the ${cars[i].name} starts when the cars are back: you will be sat in it.` : `Hold on: one lap of the driveway in the ${cars[i].name}. You are let out where it stops.`, 5)
     sound('thrust', [LOOP.xa, 1, LOOP.z - LOOP.r], 0.5)
   }
-  soon(post(-0.9, 0, 4.6, PINK, 1.1), 'supercar-lap', () => takeLap(0), { reach: 1.3 })
-  soon(post(0.05, 0.2, 8.6, GOLD, 1.1), 'suv-lap', () => takeLap(1), { reach: 1.3 })
+  post(-0.9, 0, 4.6, PINK, 1.1).sells('supercar-lap', () => takeLap(0), { reach: 1.3 })
+  post(0.05, 0.2, 8.6, GOLD, 1.1).sells('suv-lap', () => takeLap(1), { reach: 1.3 })
   if (OPEN.laps) {
     words('Supercar lap', [-0.9, 1.2, 4.6], { size: 0.1 })
     words('SUV lap', [0.05, 1.4, 8.6], { size: 0.1 })
@@ -725,7 +733,7 @@ export default function (plot) {
     if (dg.mode === 'match') dartDuel.tell('dart', { n: dg.log.length, x, y })
     landed(x, y)
   }, { reach: 1.2 })
-  soon(dartStand, 'darts-game', soloDarts, { reach: 1 })
+  dartStand.sells('darts-game', soloDarts, { reach: 1 })
   if (OPEN.darts) words('Solo', [8.3, LEVEL.club + 1.05, -5.5], { size: 0.1, turn: -90 })
 
   // ---------------------------------------------------------------- Pool
@@ -871,7 +879,7 @@ export default function (plot) {
       else if (m.t === 'res' && validTable(m.b)) settled(m, id)
     },
   }
-  soon(poolStand, 'pool-game', soloPool, { reach: 1 })
+  poolStand.sells('pool-game', soloPool, { reach: 1 })
   if (OPEN.pool) words('Solo', [8.3, LEVEL.club + 1.05, -2.8], { size: 0.1, turn: -90 })
   rack()
   const playPool = dt => {
@@ -922,6 +930,7 @@ export default function (plot) {
     drive()
     doorLeft.set({ turn: [0, 10 + quarter + 5 * Math.sin(t * 0.35), 0] })
     doorRight.set({ turn: [0, -10 + quarter + 5 * Math.sin(t * 0.4 + 1.2), 0] })
+    doorYard.set({ turn: [0, 40 + quarter + 6 * Math.sin(t * 0.32 + 0.6), 0] })
     for (const g of guests) {
       if (!g.sway) continue
       g.thing.set({ turn: [0, g.turn + quarter + g.sway * Math.sin(t * 0.55 + g.at[0]), 0] })
