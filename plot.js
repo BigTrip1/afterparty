@@ -234,6 +234,9 @@ export default function (plot) {
     { file: 'files/guest-stand.glb', at: [-4.4, 24.2, -1.15], turn: 15, sway: 5 },
     { file: 'files/guest-bar.glb', at: [-6.85, LEVEL.deck, -8.72], turn: 165, sway: 5 },
     { file: 'files/guest-bar.glb', at: [9.35, 0, 7.35], turn: 90, sway: 6 },
+    { file: 'files/guest-stand.glb', at: [-2.8, LEVEL.club, -4.1], turn: 25, sway: 8 },
+    { file: 'files/guest-stand2.glb', at: [1.6, LEVEL.club, -1.8], turn: -40, sway: 9 },
+    { file: 'files/guest-bar.glb', at: [-7.35, LEVEL.club, -7.15], turn: 95, sway: 6 },
   ].map(g => ({ ...g, thing: model(g.file, g.at, { turn: g.turn }) }))
   pad(-7.2, LEVEL.deck, -0.35, 0.8, 1.6, 0.8).use('say hello', () => plot.say('The water is perfect up here. Come in!', 3), { reach: 1.4 })
   pad(-6.85, LEVEL.deck, -8.72, 0.8, 1.6, 0.8).use('say hello', () => plot.say('Get a poolside spritz at the bar. Cheers!', 3), { reach: 1.4 })
