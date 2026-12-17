@@ -2,6 +2,11 @@
   "name": "The House Of Passion",
   "about": "A neon Miami highrise: a red and black entrance hall, a basement club with a DJ, three apartments to stay in, a beach bar, two cars and a rooftop pool.",
   "shop": {
+    "mint-cooler": { "name": "Mint cooler at the beach bar", "party": 30 },
+    "sunset-punch": { "name": "Sunset punch at the beach bar", "party": 40 },
+    "neon-shot": { "name": "Neon shot at the club bar", "party": 25 },
+    "bubbly": { "name": "Bottle of bubbly at the club bar", "party": 120 },
+    "pool-spritz": { "name": "Poolside spritz at the roof bar", "party": 35 },
     "stay-a": { "name": "A night in Apartment A (this visit)", "party": 900 },
     "stay-b": { "name": "A night in Apartment B (this visit)", "party": 900 },
     "stay-ph": { "name": "A night in the Penthouse (this visit)", "party": 900 },
