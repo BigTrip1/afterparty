@@ -131,4 +131,18 @@ export const MATERIALS = {
   glowOrange: { glow: '#ff8a2a', strength: 2.6 },
   glowRed: { glow: '#ff2020', strength: 2.6 },
   glowBlue: { glow: '#2f7dff', strength: 2.6 },
+  // exterior:begin (the exterior helper's). Rooms seen lit through the drawn windows of the sides and the back, dark in themselves so
+  // that daylight does not wash them out; a window with its light off; the front's glass, clear from inside and warm from outside;
+  // a smooth gloss and a half-metal to tint, which stay bright where there is no sky to mirror.
+  exteriorRoomGold: { color: '#3a2a18', glow: '#ffae42', strength: 0.75 },
+  exteriorRoomAmber: { color: '#30200f', glow: '#f08a34', strength: 0.6 },
+  exteriorRoomDeep: { color: '#22140c', glow: '#b85c20', strength: 0.5 },
+  exteriorRoomRose: { color: '#30141f', glow: '#ee5a96', strength: 0.5 },
+  exteriorRoomAqua: { color: '#10282c', glow: '#39c4c4', strength: 0.45 },
+  exteriorGlassDark: { color: '#1c2c3e', rough: 0.1 },
+  exteriorGlassWarm: { color: '#3a2412', glow: '#ff9a44', strength: 0.55, alpha: 0.38, rough: 0.05 },
+  exteriorGlassClear: { rough: 0.04, alpha: 0.26 },
+  exteriorGloss: { rough: 0.12 },
+  exteriorMetal: { rough: 0.28, metal: 0.45 },
+  // exterior:end
 }

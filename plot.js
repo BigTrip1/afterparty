@@ -299,20 +299,25 @@ export default function (plot) {
     }
   }
   each(0.25, locks)
+  let debugN = 0 // DEBUG
+  each(0.3, () => { const p = here(); plot.say('@ ' + (p ? p.map(v => v.toFixed(2)).join(' ') : 'null') + ' #' + debugN++ + ' t' + plot.time.toFixed(1), 1) }) // DEBUG
 
   // ---------------------------------------------------------------- Drinks at the three bars
   // A drink is poured where its buyer can see it, and goes down as they stand there.
   const glasses = []
   const glassAt = (x, y, z) => {
     const g = {
-      at: [x, y, z], until: 0, from: 0,
+      at: [x, y, z], until: 0, from: 0, beside: [],
       glass: plot.cylinder({ at: spot([x, y, z]), size: [0.13, 0.22, 0.13], color: WHITE, opacity: 0.3, visible: false }),
       drink: plot.cylinder({ at: spot([x, y + 0.01, z]), size: [0.1, 0.19, 0.1], color: WHITE, glow: 1.2, visible: false }),
     }
     glasses.push(g)
     return g
   }
-  const serve = (g, color, line, pop = 'splash-small') => {
+  const serve = (g, color, line, pop = 'splash-small', beside = []) => {
+    g.beside.forEach(t => t.set({ visible: false }))
+    g.beside = beside
+    beside.forEach(t => t.set({ visible: true }))
     g.from = plot.time; g.until = plot.time + 8
     g.glass.set({ visible: true })
     g.drink.set({ visible: true, color, glow: 1.2, scale: [1, 1, 1] })
@@ -322,11 +327,16 @@ export default function (plot) {
   }
   const bottle = (x, y, z, color) => pad(x, y, z, 0.14, 0.34, 0.14, { opacity: 1, color, glow: 1.4 })
   const beach = glassAt(10.25, 1.12, 7.3), cellar = glassAt(-7.05, LEVEL.club + 1.15, -7.9), sky = glassAt(-5.6, LEVEL.deck + 1.12, -9.75)
-  soon(bottle(10.4, 1.12, 6.2, '#7dff9a'), 'mint-cooler', () => serve(beach, '#7dff9a', 'One mint cooler, ice cold. Cheers!'), { reach: 1.5 })
-  soon(bottle(10.4, 1.12, 8.4, '#ff8a2a'), 'sunset-punch', () => serve(beach, '#ff8a2a', 'A sunset punch, with the little umbrella. Cheers!'), { reach: 1.5 })
-  soon(bottle(-7.2, LEVEL.club + 1.15, -9, WHITE), 'neon-shot', () => serve(cellar, '#e8f6ff', 'One neon shot. Down it goes!'), { reach: 1.5 })
-  soon(bottle(-7.2, LEVEL.club + 1.15, -6.8, GOLD), 'bubbly', () => serve(cellar, GOLD, 'A bottle of bubbly for the table. Pop!', 'blast'), { reach: 1.5 })
-  soon(bottle(-6.4, LEVEL.deck + 1.12, -9.8, PINK), 'pool-spritz', () => serve(sky, PINK, 'A poolside spritz. Mind the edge!'), { reach: 1.5 })
+  // The bubbly is a bottle, stood by its glass on the counter.
+  const fizz = [
+    plot.cylinder({ at: spot([-7.05, LEVEL.club + 1.15, -7.55]), size: [0.12, 0.27, 0.12], color: '#1d5a3a', visible: false }),
+    plot.cylinder({ at: spot([-7.05, LEVEL.club + 1.42, -7.55]), size: [0.05, 0.15, 0.05], color: GOLD, glow: 0.8, visible: false }),
+  ]
+  bottle(10.4, 1.12, 6.2, '#7dff9a').sells('mint-cooler', () => serve(beach, '#7dff9a', 'One mint cooler, ice cold. Cheers!'), { reach: 1.5 })
+  bottle(10.4, 1.12, 8.4, '#ff8a2a').sells('sunset-punch', () => serve(beach, '#ff8a2a', 'One sunset punch, the colour of the sky. Cheers!'), { reach: 1.5 })
+  bottle(-7.2, LEVEL.club + 1.15, -9, WHITE).sells('neon-shot', () => serve(cellar, '#e8f6ff', 'One neon shot. Down it goes!'), { reach: 1.5 })
+  bottle(-7.2, LEVEL.club + 1.15, -6.8, GOLD).sells('bubbly', () => serve(cellar, GOLD, 'A bottle of bubbly, and the first glass poured. Pop!', 'blast', fizz), { reach: 1.5 })
+  bottle(-6.4, LEVEL.deck + 1.12, -9.8, PINK).sells('pool-spritz', () => serve(sky, PINK, 'A poolside spritz. Mind the edge!'), { reach: 1.5 })
 
   // ---------------------------------------------------------------- The fountain, the cars and the driveway
   const drops = Array.from({ length: 6 }, () => plot.ball({ size: [0.12, 0.12, 0.12], color: '#9ff4ff', glow: 2.2 }))
@@ -900,7 +910,7 @@ export default function (plot) {
     for (const g of glasses) {
       if (!g.until) continue
       const u = (t - g.from) / (g.until - g.from)
-      if (u >= 1) { g.until = 0; g.glass.set({ visible: false }); g.drink.set({ visible: false }) }
+      if (u >= 1 || u < 0) { g.until = 0; g.glass.set({ visible: false }); g.drink.set({ visible: false }); g.beside.forEach(b => b.set({ visible: false })) }
       else if (u > 0.3) g.drink.set({ scale: [1, Math.max(0.04, 1 - (u - 0.3) / 0.7), 1] })
     }
     if (!p) return
