@@ -217,32 +217,62 @@ export default function (plot) {
   model('files/roof.glb')
   model('files/host.glb', [0, 0, -9.3])
   for (const [x, y, z, turn, scale] of [[-5.3, 0.2, 8.2, 20, 1], [-0.7, 0.2, 8.2, 200, 0.95], [7.4, LEVEL.deck, -6.6, 120, 0.55], [-8, LEVEL.deck, -7.6, 300, 0.5]]) model('files/palm.glb', [x, y, z], { turn, scale })
-  // Bodyguards on the door, and guests in swimwear in and around the roof pool and the beach bar.
+  // Bodyguards on the door. They shoot anyone who tries to walk in with a tyre or a barrel.
   const doorLeft = model('files/guard.glb', [-2.55, 0, 3.15], { turn: 10, scale: 1.12 })
   const doorRight = model('files/guard.glb', [2.55, 0, 3.15], { turn: -10, scale: 1.12 })
   const doorYard = model('files/guard.glb', [-6.15, 0, 5.35], { turn: 40, scale: 1.1 })
-  pad(-2.55, 0, 3.15, 0.9, 1.8, 0.9).use('speak to the door', () => { plot.say('You are on the list. The house is open. Enjoy your night.', 4); sound('tick', [-2.55, 1.4, 3.15], 0.35) }, { reach: 1.5 })
-  pad(2.55, 0, 3.15, 0.9, 1.8, 0.9).use('speak to the door', () => { plot.say('Keep it civil. The roof pool is up the elevator.', 4); sound('tick', [2.55, 1.4, 3.15], 0.35) }, { reach: 1.5 })
-  pad(-6.15, 0, 5.35, 0.9, 1.8, 0.9).use('speak to the door', () => { plot.say('Cars stay on the loop. The door is open.', 4); sound('tick', [-6.15, 1.4, 5.35], 0.35) }, { reach: 1.5 })
+  const doorTalk = line => { plot.say(line, 4); sound('tick', [0, 1.4, 3.15], 0.35) }
+  pad(-2.55, 0, 3.15, 0.9, 1.8, 0.9).use('speak to the door', () => doorTalk('You are on the list. No tyres, no barrels. We will shoot.'), { reach: 1.5 })
+  pad(2.55, 0, 3.15, 0.9, 1.8, 0.9).use('speak to the door', () => doorTalk('Keep it civil. Drop any tyre or barrel before you walk in.'), { reach: 1.5 })
+  pad(-6.15, 0, 5.35, 0.9, 1.8, 0.9).use('speak to the door', () => doorTalk('Cars stay on the loop. Tyres and barrels stay off the plot.'), { reach: 1.5 })
+  // A tyre and a barrel left on the drive, so the door's rule can be tried on this plot. E picks one up.
+  let carrying = null, shotAt = -20, warnedAt = -20
+  const tyrePad = pad(7.15, 0, 5.35, 0.9, 0.28, 0.9, { opacity: 1, color: '#1a1b20' })
+  const barrelPad = pad(7.85, 0, 5.05, 0.55, 0.92, 0.55, { opacity: 1, color: '#6a4a24' })
+  const junk = [{ name: 'tyre', mesh: tyrePad }, { name: 'barrel', mesh: barrelPad }]
+  const grab = item => {
+    if (carrying) return plot.say('Hands are full. Drop that at the door, or walk in and the guards will shoot.', 4)
+    carrying = item
+    item.mesh.set({ visible: false })
+    plot.say(`You picked up the ${item.name}. The door will shoot if you walk in with it.`, 5)
+  }
+  tyrePad.use('pick up the tyre', () => grab(junk[0]), { reach: 1.4 })
+  barrelPad.use('pick up the barrel', () => grab(junk[1]), { reach: 1.4 })
+  const inDoor = p => p[1] < 2.4 && p[0] > -2.2 && p[0] < 2.2 && p[2] > 1.5 && p[2] < 3.55
+  const bang = () => {
+    shotAt = plot.time
+    doorLeft.set({ glow: 3.2 }); doorRight.set({ glow: 3.2 })
+    plot.after(0.12, () => { doorLeft.set({ glow: 0 }); doorRight.set({ glow: 0 }) })
+    sound('blast', [-2.55, 1.4, 3.15], 0.85)
+    sound('hit', [2.55, 1.4, 3.15], 0.7)
+    // Out the front, in the building's terms: +z. spot turns that into a push on the plot.
+    plot.push(spot([0, 7, 16]))
+    plot.say('The door does not take tyres or barrels. Out.', 4)
+    if (carrying) { carrying.mesh.set({ visible: true }); carrying = null }
+  }
+  // The game's people, from the People list. A few of each girl: more than this blows the triangle cap.
+  // The chef is the DJ, below. Four sit in the basement games room, on the black-and-gold chairs.
+  const person = (file, at, turn, clip) => {
+    const thing = model(file, at, { turn })
+    thing.loaded((_, anims) => { if (anims.includes(clip)) thing.play(clip) })
+    return thing
+  }
+  person('files/party-queen.glb', [-6.6, LEVEL.deck, -4.55], 180, 'Sit')
+  person('files/kat.glb', [-5.2, LEVEL.deck, -4.55], 180, 'Sit')
+  person('files/ivy.glb', [-0.6, LEVEL.deck, -4.55], 180, 'Sit')
+  person('files/lena.glb', [0.8, LEVEL.deck, -4.55], 180, 'Sit')
+  person('files/party-queen.glb', [5.2, LEVEL.deck, -1.6], -90, 'Sit')
+  person('files/rosa.glb', [0.55, 24.2, 0.85], -50, 'Cheer')
+  person('files/zoe.glb', [-6.85, LEVEL.deck, -8.72], 165, 'Dance')
+  person('files/kat.glb', [7.05, LEVEL.club, -5.35], -90, 'Sit')
+  person('files/lena.glb', [6.85, LEVEL.club, -2.05], -90, 'Sit')
+  person('files/ivy.glb', [4.55, LEVEL.club, -5.55], 40, 'Sit')
+  person('files/nina.glb', [2.05, LEVEL.club, -9.55], 15, 'Sit')
+  person('files/mia.glb', [-2.8, LEVEL.club, -4.1], 25, 'Dance')
+  person('files/party-queen.glb', [1.6, LEVEL.club, -1.8], -40, 'Dance')
+  person('files/zoe.glb', [-7.35, LEVEL.club, -7.15], 95, 'Wave')
   const guests = [
-    { file: 'files/guest-sit.glb', at: [-6.6, LEVEL.deck, -4.55], turn: 180, sway: 0 },
-    { file: 'files/guest-sit2.glb', at: [-5.2, LEVEL.deck, -4.55], turn: 180, sway: 0 },
-    { file: 'files/guest-sit.glb', at: [0.8, LEVEL.deck, -4.55], turn: 180, sway: 0 },
-    { file: 'files/guest-sit2.glb', at: [5.2, LEVEL.deck, -1.6], turn: -90, sway: 0 },
-    { file: 'files/guest-stand.glb', at: [-7.2, LEVEL.deck, -0.35], turn: 80, sway: 8 },
-    { file: 'files/guest-stand2.glb', at: [6.4, LEVEL.deck, 0.9], turn: -85, sway: 10 },
-    { file: 'files/guest-wade.glb', at: [-2.15, 24.2, 0.35], turn: 25, sway: 6 },
-    { file: 'files/guest-wade.glb', at: [0.55, 24.2, 0.85], turn: -50, sway: 7 },
-    { file: 'files/guest-stand.glb', at: [-4.4, 24.2, -1.15], turn: 15, sway: 5 },
-    { file: 'files/guest-bar.glb', at: [-6.85, LEVEL.deck, -8.72], turn: 165, sway: 5 },
     { file: 'files/guest-bar.glb', at: [9.35, 0, 7.35], turn: 90, sway: 6 },
-    { file: 'files/guest-stand.glb', at: [-2.8, LEVEL.club, -4.1], turn: 25, sway: 8 },
-    { file: 'files/guest-stand2.glb', at: [1.6, LEVEL.club, -1.8], turn: -40, sway: 9 },
-    { file: 'files/guest-bar.glb', at: [-7.35, LEVEL.club, -7.15], turn: 95, sway: 6 },
-    { file: 'files/lounge.glb', at: [7.05, LEVEL.club, -5.35], turn: -90, sway: 0 },
-    { file: 'files/lounge2.glb', at: [6.85, LEVEL.club, -2.05], turn: -90, sway: 0 },
-    { file: 'files/lounge.glb', at: [4.55, LEVEL.club, -5.55], turn: 40, sway: 0 },
-    { file: 'files/lounge2.glb', at: [2.05, LEVEL.club, -9.55], turn: 15, sway: 0 },
   ].map(g => ({ ...g, thing: model(g.file, g.at, { turn: g.turn }) }))
   for (const [x, z, turn] of [[7.05, -5.35, -90], [6.85, -2.05, -90], [4.55, -5.55, 40], [2.05, -9.55, 15], [6.55, -3.7, -90], [4.25, -3.7, 90]]) {
     model('files/chair.glb', [x, LEVEL.club, z], { turn })
@@ -553,6 +583,8 @@ export default function (plot) {
     sound('blast', [0, LEVEL.club + 1.5, 0.5], 0.85)
     for (let i = 1; i <= 10; i++) plot.after(i * 0.35, () => sound(i % 2 ? 'hit' : 'step', [0, LEVEL.club + 1.5, 0.5], 0.55))
   }
+  const djChef = model('files/chef.glb', [1.15, LEVEL.club, 1.18], { turn: 200 })
+  djChef.loaded((_, anims) => { if (anims.includes('Dance')) djChef.play('Dance') })
   pad(0, LEVEL.club + 0.3, 1.3, 2.4, 1, 0.7).use('drop the next track', () => {
     if (plot.time < dropWait) return plot.say('Let this one play a moment.', 2)
     dropWait = plot.time + 6
@@ -1140,6 +1172,13 @@ export default function (plot) {
     const blink = pulse > 4.82 || (pulse > 2.05 && pulse < 2.12)
     neonSign.set({ glow: blink ? 0.15 : 2.5, opacity: blink ? 0.25 : 1 })
     if (!p) return
+    if (p[1] < 2.5 && inDoor(p)) {
+      if (carrying && plot.time > shotAt + 1.8) bang()
+      else if (!carrying && plot.time > warnedAt + 10 && p[2] > 2.3) {
+        warnedAt = plot.time
+        plot.say('No tyres or barrels past this door. The guards will shoot.', 4)
+      }
+    }
     atFloor(floorAt(p[1]))
     drops.forEach((d, i) => {
       const ring = i < 6, u = (t * (ring ? 0.7 : 1.05) + i / 6) % 1, a = i * TAU / 6 + (ring ? 0.2 : 0.7)
