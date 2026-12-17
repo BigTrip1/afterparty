@@ -9,6 +9,11 @@ the solid boxes, the floor levels, and the place and size of everything `plot.js
 model source changes under you, that is them. If you change a model source yourself, they will see it and fold it into their work.
 Anything they think `plot.js` should change is written in `tools/handoff/<name>.md` for you to take or leave.
 
+**One exception, also for the main builder: the owner renamed the building at 05:13 UTC.** Their words: "I wanna change the
+name of the appartment to "The House Of Passion"". A fourth, short-lived agent is changing the name from "Neon Heights" to
+"The House Of Passion" in `plot.json`, `tools/shop-draft.json` and wherever `plot.js` shows it (signs made smaller if the
+longer name would not fit). Nothing else in those files is touched. Please keep the new name and do not put the old one back.
+
 ## Who owns what
 
 | Helper | Sources it may change | Models it may replace in `files/` |

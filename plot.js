@@ -1,4 +1,4 @@
-// Neon Heights: a Miami highrise. It runs in the browser of everyone who comes near: see AFTERPARTY.md.
+// The House Of Passion: a Miami highrise. It runs in the browser of everyone who comes near: see AFTERPARTY.md.
 // The models in files/ and the SOLIDS list below are made by tools/build-models.mjs, from the same measurements.
 // What costs $PARTY is listed, with its price, in the "shop" of plot.json. Coming in, the elevator, the roof, the screen and the DJ are free.
 /** @param {import('./plot').Plot} plot */
@@ -215,8 +215,8 @@ export default function (plot) {
   model('files/roof.glb')
   model('files/host.glb', [0, 0, -9.3])
   for (const [x, y, z, turn, scale] of [[-5.3, 0.2, 8.2, 20, 1], [-0.7, 0.2, 8.2, 200, 0.95], [7.4, LEVEL.deck, -6.6, 120, 0.55], [-8, LEVEL.deck, -7.6, 300, 0.5]]) model('files/palm.glb', [x, y, z], { turn, scale })
-  words('NEON HEIGHTS', [0, 8.85, 2.36], { size: 1.3, color: PINK })
-  words('NEON HEIGHTS', [-1.75, LEVEL.deck + 3.2, -11.3], { size: 1.3, color: PINK })
+  words('The House Of Passion', [0, 8.85, 2.36], { size: 0.9, color: PINK })
+  words('The House Of Passion', [-1.75, LEVEL.deck + 3.2, -11.3], { size: 0.9, color: PINK })
   words('BEACH BAR', [10, 2.25, 7.4], { size: 0.3, color: TEAL, turn: -90 })
   words('ELEVATOR', [6.35, 2.75, -8.36], { size: 0.3, color: GOLD })
   words('RECEPTION', [0, 0.4, -7.62], { size: 0.26, color: GOLD })
@@ -253,14 +253,14 @@ export default function (plot) {
 
   // ---------------------------------------------------------------- Reception
   const TIPS = [
-    'Welcome to Neon Heights. The elevator is under the stairs, on your right.',
+    'Welcome to The House Of Passion. The elevator is under the stairs, on your right.',
     'The basement club has the DJ, the bar, the pool table and the dartboard.',
     'Apartments are on A, B and the Penthouse. Look through the glass before you take one.',
     'The pool is on the roof, and the view costs nothing.',
   ]
   let tip = 0
   pad(0, 0, -7.3, 3, 1, 0.6).use('talk to reception', () => { plot.say(TIPS[tip++ % TIPS.length], 5); sound('bell', [0, 1.2, -8], 0.3) }, { reach: 1 })
-  plot.enter(() => plot.say('Neon Heights: walk in, the door is open.', 3))
+  plot.enter(() => plot.say('The House Of Passion: walk in, the door is open.', 3))
 
   // ---------------------------------------------------------------- Apartments: a night's stay, or the key for good
   // Each is locked to those with neither. The lock only keeps people out: nobody inside is ever shut in.
