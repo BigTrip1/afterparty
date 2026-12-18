@@ -1,22 +1,28 @@
 {
   "name": "The House Of Passion",
   "about": "A neon Miami highrise: bodyguards on the door, a red and black hall, a basement club, three apartments open to walk through, a rooftop pool, a beach bar and two supercars.",
+  "items": {
+    "neon-vape": { "name": "Neon vape", "kind": "puff", "model": "files/vape.glb", "price": 150, "color": "#ff4fa8", "fit": 0.12 },
+    "rocket-soda": { "name": "Rocket soda", "kind": "boost", "model": "files/soda.glb", "price": 400, "color": "#ff3b6b", "fit": 0.14 },
+    "roof-spring": { "name": "Roof spring", "kind": "spring", "model": "files/spring.glb", "price": 3000, "fit": 0.5 },
+    "valet-jet": { "name": "Valet jetpack", "kind": "jetpack", "model": "files/jetpack.glb", "price": 20000, "fit": 0.55 }
+  },
   "shop": {
     "mint-cooler": { "name": "Mint cooler at the beach bar", "party": 30 },
     "sunset-punch": { "name": "Sunset punch at the beach bar", "party": 40 },
     "neon-shot": { "name": "Neon shot at the club bar", "party": 25 },
     "bubbly": { "name": "Bottle of bubbly at the club bar", "party": 120 },
     "pool-spritz": { "name": "Poolside spritz at the roof bar", "party": 35 },
-    "darts-game": { "name": "Game of darts: pick 501 301 bull world", "party": 60 },
+    "darts-game": { "name": "Darts: 501, 301, bull or world", "party": 60 },
     "pool-game": { "name": "Game of 8-ball: one rack, solo", "party": 90 },
     "supercar-lap": { "name": "Lap of the driveway in the supercar", "party": 150 },
-    "suv-lap": { "name": "Lap of the driveway in the gold supercar", "party": 120 },
-    "stay-a": { "name": "A night in Apartment A (this visit)", "party": 900 },
-    "stay-b": { "name": "A night in Apartment B (this visit)", "party": 900 },
-    "stay-ph": { "name": "A night in the Penthouse (this visit)", "party": 900 },
-    "key-a": { "name": "Key to Apartment A, kept for good", "party": 100000, "keep": true },
-    "key-b": { "name": "Key to Apartment B, kept for good", "party": 200000, "keep": true },
-    "key-ph": { "name": "Key to the Penthouse, kept for good", "party": 300000, "keep": true },
+    "suv-lap": { "name": "Lap in the gold supercar", "party": 120 },
+    "stay-a": { "name": "A night in Flamingo suite (this visit)", "party": 900 },
+    "stay-b": { "name": "A night in Lagoon suite (this visit)", "party": 900 },
+    "stay-ph": { "name": "A night in Midnight Gold (this visit)", "party": 900 },
+    "key-a": { "name": "Key to Flamingo suite, kept for good", "party": 100000, "keep": true },
+    "key-b": { "name": "Key to Lagoon suite, kept for good", "party": 200000, "keep": true },
+    "key-ph": { "name": "Key to Midnight Gold, kept for good", "party": 300000, "keep": true },
     "shades": { "name": "Black shades, kept for good", "party": 250, "keep": true, "kind": "look", "model": "files/shades.glb", "wear": "head", "fit": 0.16 },
     "white-suit": { "name": "White suit, kept for good", "party": 800, "keep": true, "kind": "look", "model": "files/suit.glb", "wear": "body", "fit": 1.5 }
   }

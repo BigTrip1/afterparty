@@ -1,6 +1,6 @@
 // The ground in front of the tower: the driveway round its palm island, the pavement, and the outdoor bar on its terrace.
 import { OUT, LOOP } from './layout.mjs'
-import { WHITE, PINK, TEAL } from './tower.mjs'
+import { WHITE, PINK, TEAL, GOLD } from './tower.mjs'
 
 /** The outdoor bar's counter, along z. */
 export const BAR = { x0: 10.1, x1: 10.7, z0: 4.9, z1: 9.9, high: 1.1 }
@@ -10,7 +10,9 @@ export function front(m, solid) {
   m.box('tile', [-11.95, 0, OUT.z1], [11.95, 0.04, 4.4], '#f1dcc4', { skip: 'd' })
   m.box('marble', [-2, 0, OUT.z1], [2, 0.05, 4.4], '#ffc4dc', { skip: 'd' })
   for (const s of [-1, 1]) m.box('glowPink', [s * 1.92 - 0.03, 0.05, OUT.z1], [s * 1.92 + 0.03, 0.09, 4.35], PINK, { skip: 'd' })
+  for (const s of [-1, 1]) m.box('glowGold', [s * 2.18 - 0.04, 0.04, OUT.z1], [s * 2.18 + 0.04, 0.42, 4.38], GOLD, { skip: 'd' })
   for (let k = 0; k < 6; k++) m.box('glowTeal', [-1.7 + k * 0.68, 0.05, 4.15], [-1.5 + k * 0.68, 0.12, 4.32], TEAL, { skip: 'd' })
+  for (let k = 0; k < 5; k++) m.box('glowPink', [-1.6 + k * 0.8, 0.04, 3.05], [-1.4 + k * 0.8, 0.16, 3.22], PINK, { skip: 'd' })
   m.box('asphalt', [-11.95, 0, 4.4], [5.95, 0.035, 11.95], '#55565e', { skip: 'd' })
   for (let k = 0; k < 5; k++) m.box('paint', [-1.8 + k * 0.8, 0.035, 4.6], [-1.4 + k * 0.8, 0.042, 6.9], '#f4f4f4', { skip: 'd' })
   for (let k = 0; k < 9; k++) m.box('glowPink', [-11.4 + k * 2.1, 0, 11.7], [-11.25 + k * 2.1, 0.45, 11.85], PINK)

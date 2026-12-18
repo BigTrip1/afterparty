@@ -234,7 +234,7 @@ export class Mesh {
       if (def.tex) {
         if (!textureOf.has(def.tex)) {
           if (!textures[def.tex]) throw new Error(`no texture called ${def.tex}`)
-          images.push({ bufferView: view(textures[def.tex].png), mimeType: 'image/png', name: def.tex })
+          images.push({ bufferView: view(textures[def.tex].png), mimeType: textures[def.tex].mime ?? 'image/png', name: def.tex })
           gltfTextures.push({ sampler: 0, source: images.length - 1 })
           textureOf.set(def.tex, gltfTextures.length - 1)
         }
@@ -242,6 +242,8 @@ export class Mesh {
       }
       if (glow) {
         m.emissiveFactor = glow
+        const emTex = def.emissiveTex === true ? def.tex : def.emissiveTex
+        if (emTex && textureOf.has(emTex)) m.emissiveTexture = { index: textureOf.get(emTex) }
         if ((def.strength ?? 1) !== 1) { m.extensions = { KHR_materials_emissive_strength: { emissiveStrength: def.strength } }; used.add('KHR_materials_emissive_strength') }
       }
       if (def.alpha !== undefined) m.alphaMode = 'BLEND'

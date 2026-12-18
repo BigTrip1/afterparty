@@ -1,6 +1,6 @@
 // The inside of each level: the red and black entrance hall, the basement club, the apartments and the roof.
 // Each is made with its own floor at y = 0 and put at its level by plot.js; the solids are given where they really are.
-import { IN, LIFT, POOL, BUTTONS, STAIRS, TABLE, BOARD, LEVEL, HIGH, THICK, SKIN as g } from './layout.mjs'
+import { IN, LIFT, POOL, BUTTONS, STAIRS, TABLE, BOARD, LEVEL, HIGH, THICK, BACK_DOOR as GATE, SKIN as g } from './layout.mjs'
 
 const WHITE = '#ffffff', BLACK = '#17171c', COAL = '#26262d', RED = '#8f1220', GOLD = '#e6bd5e', PINK = '#f79ac0', TEAL = '#4fd2c6', GLASS = '#9fe6e6'
 
@@ -13,11 +13,18 @@ function kit(m, solid, dy = 0) {
     lump(mat, x0, y0, z0, x1, y1, z1, col, o) { S(x0, y0, z0, x1, y1, z1); m.box(mat, [x0 - g, y0, z0 - g], [x1 + g, y1 + g, z1 + g], col, o) },
     /** A sheet of glass you bump into. */
     pane(x0, y0, z0, x1, y1, z1, col = GLASS) { S(x0, y0, z0, x1, y1, z1, true); m.box('glass', [x0, y0, z0], [x1, y1, z1], col) },
-    /** Thin panels over the tower's inner walls: left, right, back, and the front too if asked. */
-    liner(mat, col, y0, y1, front = false, d = 0.06) {
+    /** Thin panels over the tower's inner walls: left, right, back, and the front too if asked. hole cuts the back. */
+    liner(mat, col, y0, y1, front = false, d = 0.06, hole = null) {
       m.box(mat, [IN.x0, y0, IN.z0], [IN.x0 + d, y1, IN.z1], col)
       m.box(mat, [IN.x1 - d, y0, IN.z0], [IN.x1, y1, IN.z1], col)
-      m.box(mat, [IN.x0, y0, IN.z0], [IN.x1, y1, IN.z0 + d], col)
+      if (!hole || y0 >= hole.y1) {
+        m.box(mat, [IN.x0, y0, IN.z0], [IN.x1, y1, IN.z0 + d], col)
+      } else {
+        const yA = Math.min(y1, hole.y1)
+        m.box(mat, [IN.x0, y0, IN.z0], [hole.x0, yA, IN.z0 + d], col)
+        m.box(mat, [hole.x1, y0, IN.z0], [IN.x1, yA, IN.z0 + d], col)
+        if (y1 > hole.y1) m.box(mat, [IN.x0, hole.y1, IN.z0], [IN.x1, y1, IN.z0 + d], col)
+      }
       if (front) m.box(mat, [IN.x0, y0, IN.z1 - d], [IN.x1, y1, IN.z1], col)
     },
     /** A sofa on the floor between two corners, its back along one side: 'f' +z, 'b' -z, 'l' -x, 'r' +x. */
@@ -67,9 +74,9 @@ function kit(m, solid, dy = 0) {
 /** The entrance hall: black marble and red walls, twin stairs up the sides to a gallery, the desk under a chandelier. */
 export function lobby(m, solid) {
   const k = kit(m, solid), H = HIGH.lobby, { steps, rise, tread, wide, from, top } = STAIRS, back = from - steps * tread, under = top - THICK
-  k.liner('marble', BLACK, 0, 1.1)
-  k.liner('stucco', RED, 1.1, H)
-  k.liner('chrome', GOLD, 1.08, 1.14, false, 0.08)
+  k.liner('marble', BLACK, 0, 1.1, false, 0.06, GATE)
+  k.liner('stucco', RED, 1.1, H, false, 0.06, GATE)
+  k.liner('chrome', GOLD, 1.08, 1.14, false, 0.08, GATE)
   m.box('gloss', [IN.x0, H - 0.06, IN.z0], [IN.x1, H - 0.02, IN.z1], BLACK, { skip: 'u' })
   m.box('glowPink', [IN.x0 + 0.08, H - 0.16, IN.z0 + 0.08], [IN.x1 - 0.08, H - 0.08, IN.z0 + 0.16], WHITE)
   m.box('glowGold', [IN.x0 + 0.08, H - 0.16, IN.z1 - 0.16], [IN.x1 - 0.08, H - 0.08, IN.z1 - 0.08], WHITE)
@@ -136,11 +143,32 @@ export function lobby(m, solid) {
   m.box('marble', [lift - g, under, LIFT.z0], [IN.x1, top - 0.2, LIFT.z1 + 0.1], BLACK)
   m.box('glowGold', [LIFT.x0, under + 0.04, LIFT.z1 + 0.11], [IN.x1 - wide, under + 0.1, LIFT.z1 + 0.13], WHITE)
 
-  // The wall behind the desk: red, framed in gold, with a setting sun in lights.
-  m.box('fabric', [-4.4, 0.15, IN.z0 + 0.06], [4.4, 2.05, IN.z0 + 0.09], RED)
-  for (const [x0, y0, x1, y1] of [[-4.5, 0.1, 4.5, 0.16], [-4.5, 2.04, 4.5, 2.1], [-4.5, 0.1, -4.44, 2.1], [4.44, 0.1, 4.5, 2.1]]) m.box('chrome', [x0, y0, IN.z0 + 0.06], [x1, y1, IN.z0 + 0.11], GOLD)
+  // The wall behind the desk: red, framed in gold, with a setting sun in lights. The back door cuts the left of the panel.
+  m.box('fabric', [GATE.x1 + 0.06, 0.15, IN.z0 + 0.06], [4.4, 2.05, IN.z0 + 0.09], RED)
+  for (const [x0, y0, x1, y1] of [[GATE.x1, 0.1, 4.5, 0.16], [GATE.x1, 2.04, 4.5, 2.1], [GATE.x1, 0.1, GATE.x1 + 0.06, 2.1], [4.44, 0.1, 4.5, 2.1]]) m.box('chrome', [x0, y0, IN.z0 + 0.06], [x1, y1, IN.z0 + 0.11], GOLD)
   m.cyl('glowGold', [0, 1.2, IN.z0 + 0.09], 0.62, 0.03, WHITE, { axis: 'z', seg: 20, arc: [180, 360] })
   for (let i = 0; i < 4; i++) m.box('glowPink', [-0.95 + i * 0.12, 0.62 - i * 0.14 + 0.42, IN.z0 + 0.09], [0.95 - i * 0.12, 0.68 - i * 0.14 + 0.42, IN.z0 + 0.12], WHITE)
+  // Gold portal on the back door, left of the desk, open door leaves, and a runner to it.
+  m.box('fabric', [GATE.x0, 0.03, IN.z0], [GATE.x1, 0.045, -7.5], RED, { skip: 'd' })
+  for (const s of [-1, 1]) m.box('chrome', [(s < 0 ? GATE.x0 : GATE.x1) - 0.03, 0.03, IN.z0], [(s < 0 ? GATE.x0 : GATE.x1) + 0.03, 0.05, -7.5], GOLD, { skip: 'd' })
+  m.box('chrome', [GATE.x0 - 0.08, 0, IN.z0], [GATE.x0, GATE.y1 + 0.08, IN.z0 + 0.08], GOLD)
+  m.box('chrome', [GATE.x1, 0, IN.z0], [GATE.x1 + 0.08, GATE.y1 + 0.08, IN.z0 + 0.08], GOLD)
+  m.box('chrome', [GATE.x0 - 0.08, GATE.y1, IN.z0], [GATE.x1 + 0.08, GATE.y1 + 0.08, IN.z0 + 0.08], GOLD)
+  m.box('glowGold', [GATE.x0 - 0.02, 0.1, IN.z0 + 0.08], [GATE.x0 + 0.02, GATE.y1, IN.z0 + 0.1], WHITE)
+  m.box('glowGold', [GATE.x1 - 0.02, 0.1, IN.z0 + 0.08], [GATE.x1 + 0.02, GATE.y1, IN.z0 + 0.1], WHITE)
+  m.box('glowPink', [GATE.x0, GATE.y1 + 0.02, IN.z0 + 0.08], [GATE.x1, GATE.y1 + 0.07, IN.z0 + 0.1], WHITE)
+  m.box('paint', [GATE.x0 + 0.2, GATE.y1 + 0.12, IN.z0 + 0.06], [GATE.x1 - 0.2, GATE.y1 + 0.48, IN.z0 + 0.1], BLACK)
+  m.box('glowGold', [GATE.x0 + 0.24, GATE.y1 + 0.16, IN.z0 + 0.1], [GATE.x1 - 0.24, GATE.y1 + 0.44, IN.z0 + 0.12], WHITE)
+  m.group({ at: [GATE.x0, 0, IN.z0 + 0.04], ry: -72 }, () => {
+    m.box('chrome', [0, 0, -0.03], [0.84, 2.46, 0.03], GOLD)
+    m.box('glass', [0.07, 0.1, -0.012], [0.77, 2.36, 0.012], '#4a2030')
+    m.box('chrome', [0.72, 1.05, 0.03], [0.8, 1.22, 0.07], GOLD)
+  })
+  m.group({ at: [GATE.x1, 0, IN.z0 + 0.04], ry: 72 }, () => {
+    m.box('chrome', [-0.84, 0, -0.03], [0, 2.46, 0.03], GOLD)
+    m.box('glass', [-0.77, 0.1, -0.012], [-0.07, 2.36, 0.012], '#4a2030')
+    m.box('chrome', [-0.8, 1.05, 0.03], [-0.72, 1.22, 0.07], GOLD)
+  })
   // The desk: black marble, a gold top, a red light beneath it.
   k.lump('marble', -2.6, 0, -8.5, 2.6, 1.08, -7.7, BLACK)
   m.box('chrome', [-2.7, 1.11, -8.6], [2.7, 1.15, -7.6], GOLD)
@@ -220,7 +248,11 @@ export function club(m, solid) {
   // The wall of light behind the booth, and a truss of white lamps over the stage.
   for (let i = 0; i < 7; i++) m.box('paint', [-2.1 + i * 0.7 - 0.2, 0.3, 1.78], [-2.1 + i * 0.7 + 0.2, 4.2, 1.83], '#0b0b0e')
   m.box('brushed', [-5, 4.15, -0.5], [5, 4.25, -0.4], '#9a9da3')
-  for (let i = 0; i < 6; i++) { m.cyl('paint', [-4.4 + i * 1.76, 3.95, -0.45], 0.13, 0.2, '#0b0b0e', { seg: 10 }); m.cyl('glowWhite', [-4.4 + i * 1.76, 3.93, -0.45], 0.1, 0.02, WHITE, { seg: 10 }) }
+  for (let i = 0; i < 6; i++) {
+    const glow = i % 2 ? 'glowPink' : 'glowTeal'
+    m.cyl('paint', [-4.4 + i * 1.76, 3.95, -0.45], 0.13, 0.2, '#0b0b0e', { seg: 10 })
+    m.cyl(glow, [-4.4 + i * 1.76, 3.93, -0.45], 0.1, 0.02, WHITE, { seg: 10 })
+  }
 
   // The bar along the left wall: a black counter lit white from below, shelves of bottles, stools.
   k.lump('paint', -7.5, 0, -10.6, -6.9, 1.08, -5.2, '#0b0b0e')
@@ -247,7 +279,7 @@ export function club(m, solid) {
   m.box('fabric', [2.2, 0.02, -8.3], [IN.x1 - 0.06, 0.03, -1.3], '#5a0f18', { skip: 'd' })
   solid(TABLE.x - TABLE.hw - 0.2, y, TABLE.z - TABLE.hl - 0.2, TABLE.x + TABLE.hw + 0.2, y + TABLE.top + 0.06, TABLE.z + TABLE.hl + 0.2)
   m.box('paint', [TABLE.x - 0.5, 2.5, TABLE.z - 1.1], [TABLE.x + 0.5, 2.62, TABLE.z + 1.1], '#0b0b0e')
-  m.box('glowWhite', [TABLE.x - 0.44, 2.48, TABLE.z - 1.04], [TABLE.x + 0.44, 2.5, TABLE.z + 1.04], WHITE, { skip: 'u' })
+  m.box('glowPurple', [TABLE.x - 0.44, 2.48, TABLE.z - 1.04], [TABLE.x + 0.44, 2.5, TABLE.z + 1.04], WHITE, { skip: 'u' })
   for (const z of [-0.8, 0.8]) m.box('chrome', [TABLE.x - 0.01, 2.62, TABLE.z + z - 0.01], [TABLE.x + 0.01, H - 0.06, TABLE.z + z + 0.01], '#999')
   m.box('glowWhite', [BOARD.x - 2.4, 0.03, BOARD.z - 0.5], [BOARD.x - 2.34, 0.036, BOARD.z + 0.5], WHITE, { skip: 'd' })
   m.box('glowPink', [2.3, H - 0.12, -8.25], [IN.x1 - 0.1, H - 0.05, -8.17], WHITE)

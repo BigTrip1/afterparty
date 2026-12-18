@@ -25,6 +25,8 @@ export const BALCONY = { x0: -8.4, x1: 8.4, z1: 3.5, door: [-7.5, -6] }
 /** The elevator's buttons, in the order they sit on the panel: the floor each goes to, and its light. plot.js has the same order. */
 export const BUTTONS = [['club', 'glowWhite'], ['lobby', 'glowGold'], ['a', 'glowPink'], ['b', 'glowTeal'], ['ph', 'glowPurple'], ['deck', 'glowBlue']]
 export const BUTTON_X = i => 6.3 + 0.36 * i
+/** Lobby back door, left of the desk: a hole in the rear wall so you can walk out of the building. */
+export const BACK_DOOR = { x0: -4.25, x1: -2.45, y1: 2.55 }
 /** The lobby's twin stairs and the gallery they climb to. */
 export const STAIRS = { steps: 12, rise: 0.3, tread: 0.45, wide: 1.6, from: -3.1, top: 3.6 }
 /** The pool table in the club: its middle, on the club's floor, long side along z. hw and hl are half the playing surface, r a ball. */

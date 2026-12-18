@@ -1,6 +1,6 @@
 // The tower's shell: outer walls, floors, the glass front, balconies, the entrance canopy and the roof's edge.
 // The sides and the back have no rooms behind them to see into, so their glass is drawn: bands of lit rooms between slab edges of neon.
-import { OUT, IN, LEVEL, APARTMENTS, HIGH, TOP, THICK, HOUSE, LIFT, POOL, BALCONY, SKIN as g } from './layout.mjs'
+import { OUT, IN, LEVEL, APARTMENTS, HIGH, TOP, THICK, HOUSE, LIFT, POOL, BALCONY, BACK_DOOR as GATE, SKIN as g } from './layout.mjs'
 
 export const CREAM = '#fff0dc', WHITE = '#ffffff', PINK = '#f79ac0', TEAL = '#4fd2c6', DARK = '#23252e', GOLD = '#e6bd5e'
 const GLASS = '#8fe6e0', BASE = '#4a4350'
@@ -24,7 +24,10 @@ export function tower(m, solid) {
   }
 
   // Outer walls, the whole height, and the two pylons that frame the balconies.
-  wall(OUT.x0, 0, OUT.z0, OUT.x1, TOP, IN.z0)
+  // Back wall leaves a lobby door so you can walk out behind reception.
+  wall(OUT.x0, 0, OUT.z0, GATE.x0, TOP, IN.z0)
+  wall(GATE.x1, 0, OUT.z0, OUT.x1, TOP, IN.z0)
+  wall(GATE.x0, GATE.y1, OUT.z0, GATE.x1, TOP, IN.z0)
   wall(OUT.x0, 0, IN.z0, IN.x0, TOP, OUT.z1)
   wall(IN.x1, 0, IN.z0, OUT.x1, TOP, OUT.z1)
   const front = BALCONY.z1 + g
@@ -60,6 +63,7 @@ export function tower(m, solid) {
   // The lobby's black marble floor, and its glass front in a gold frame, with the way in between x -2 and 2.
   const lobby = HIGH.lobby
   m.box('marble', [IN.x0, 0, IN.z0], [IN.x1, 0.03, OUT.z1], '#3a3238', { skip: 'dlrb' })
+  m.box('marble', [GATE.x0, 0, OUT.z0 - 0.02], [GATE.x1, 0.03, IN.z0 + 0.05], '#3a3238', { skip: 'd' })
   solid(IN.x0, 0, IN.z1, -2, lobby, OUT.z1, true)
   solid(2, 0, IN.z1, IN.x1, lobby, OUT.z1, true)
   solid(-2, 3.2, IN.z1, 2, lobby, OUT.z1, true)
@@ -80,11 +84,16 @@ export function tower(m, solid) {
   m.box('glowPink', [IN.x0, LEVEL.a - 0.36, face], [IN.x1, LEVEL.a - 0.28, face + 0.04], WHITE, { skip: 'b' })
   m.box('glowPink', [IN.x0, 0.08, face], [IN.x1, 0.22, face + 0.08], WHITE, { skip: 'b' })
   m.box('glowTeal', [IN.x0, 0.02, face + 0.02], [IN.x1, 0.08, face + 0.1], WHITE, { skip: 'b' })
-  // plot.js writes the name at z 2.36, from y 8.85, about 10 m wide: this stays behind it.
-  m.box('satin', [-6.3, 8.1, face], [6.3, 10.6, face + 0.05], '#0b0a12', { skip: 'b' })
-  m.box('glowTeal', [-6.4, 10.6, face], [6.4, 10.68, face + 0.09], WHITE, { skip: 'b' })
-  m.box('glowTeal', [-6.4, 8.02, face], [6.4, 8.1, face + 0.09], WHITE, { skip: 'b' })
-  for (const x of [-6.4, 6.32]) m.box('glowTeal', [x, 8.1, face], [x + 0.08, 10.6, face + 0.09], WHITE, { skip: 'b' })
+  // Marquee: one black board the wordmark fills, one gold frame, a pink hairline. No extra bulbs.
+  m.box('satin', [-5.72, 7.70, face], [5.72, 11.50, face + 0.1], '#050508', { skip: 'b' })
+  m.box('glowGold', [-5.90, 11.50, face], [5.90, 11.70, face + 0.18], WHITE, { skip: 'b' })
+  m.box('glowGold', [-5.90, 7.50, face], [5.90, 7.70, face + 0.18], WHITE, { skip: 'b' })
+  for (const x of [-5.90, 5.74]) m.box('glowGold', [x, 7.70, face], [x + 0.16, 11.50, face + 0.18], WHITE, { skip: 'b' })
+  m.box('glowPink', [-6.00, 11.70, face], [6.00, 11.78, face + 0.14], WHITE, { skip: 'b' })
+  m.box('glowPink', [-6.00, 7.42, face], [6.00, 7.50, face + 0.14], WHITE, { skip: 'b' })
+  for (const x of [-6.00, 5.90]) m.box('glowPink', [x, 7.50, face], [x + 0.10, 11.70, face + 0.14], WHITE, { skip: 'b' })
+  for (const x of [-1.6, -0.8, 0, 0.8, 1.6]) m.cyl('glowGold', [x, 3.06, 2.16], 0.04, 0.09, WHITE, { seg: 6 })
+  m.box('glowGold', [-2.12, 3.12, 2.12], [2.12, 3.24, 2.28], WHITE, { skip: 'b' })
   for (const s of [-1, 1]) for (let k = 0; k < 3; k++) {
     const x = s * (7.05 + k * 0.5)
     m.box('glowPurple', [x - 0.06, LEVEL.club + 0.5 + k * 0.45, face], [x + 0.06, LEVEL.a - 0.9 - k * 0.45, face + 0.05], WHITE, { skip: 'b' })
@@ -216,10 +225,18 @@ export function tower(m, solid) {
     put(F, 'satin', a0, a1, y0 + 1.02, y0 + 1.09, 0, t * 5.5, DARK, 'is')
   }
 
-  /** One whole face from a0 to a1, with glass from g0 to g1. core: the elevator's end is a pink pier, to the top of its house. */
-  const dress = (F, a0, a1, g0, g1, bays, seed, core, wrap = 0) => {
+  /** Split a span around a hole. */
+  const spans = (from, to, hole) => {
+    if (!hole || to <= hole.a0 || from >= hole.a1) return [[from, to]]
+    const out = []
+    if (from < hole.a0) out.push([from, Math.min(to, hole.a0)])
+    if (to > hole.a1) out.push([Math.max(from, hole.a1), to])
+    return out
+  }
+  /** One whole face from a0 to a1, with glass from g0 to g1. core: the elevator's end is a pink pier, to the top of its house. hole: skip lobby glass in that bay. */
+  const dress = (F, a0, a1, g0, g1, bays, seed, core, wrap = 0, hole = null) => {
     const { clad, edge, step: t } = F
-    put(F, 'marble', a0, a1, 0, 1, 0, clad * 0.7, BASE, 'id')
+    for (const [u, v] of spans(a0, a1, hole)) put(F, 'marble', u, v, 0, 1, 0, clad * 0.7, BASE, 'id')
     // The piers at the two ends.
     for (const [p0, p1, pink] of [[a0, g0, core === 'low'], [g1, a1, core === 'high']]) {
       put(F, 'satin', p0, p1, 1, pink ? HOUSE : TOP, 0, clad, pink ? PINK : BODY, 'id')
@@ -227,8 +244,17 @@ export function tower(m, solid) {
     }
     // The lobby: tall glass in gold frames, the hall's warm light behind it.
     const wide = (g1 - g0) / bays
-    lit(F, GOLD3, g0, g1, 1, HIGH.lobby, 2.3, 1.5)
-    for (let b = 0; b <= bays; b++) put(F, 'exteriorMetal', g0 + b * wide - 0.05, g0 + b * wide + 0.05, 1, HIGH.lobby, 0, t * 6, GOLD, 'idu')
+    if (hole) {
+      for (const [u, v] of spans(g0, g1, hole)) lit(F, GOLD3, u, v, 1, hole.y1, hole.y1 - 1.15, 0.2)
+      lit(F, GOLD3, g0, g1, hole.y1, HIGH.lobby, 2.3, 1.5)
+    } else {
+      lit(F, GOLD3, g0, g1, 1, HIGH.lobby, 2.3, 1.5)
+    }
+    for (let b = 0; b <= bays; b++) {
+      const mx = g0 + b * wide
+      if (hole && mx > hole.a0 + 0.02 && mx < hole.a1 - 0.02) continue
+      put(F, 'exteriorMetal', mx - 0.05, mx + 0.05, 1, HIGH.lobby, 0, t * 6, GOLD, 'idu')
+    }
     put(F, 'exteriorMetal', g0, g1, 3.24, 3.36, 0, t * 5.5, GOLD, 'is')
     // The club has no windows: a band of dark gloss with slits of purple light.
     put(F, 'exteriorGloss', g0, g1, LEVEL.club, LEVEL.a - 0.4, 0, clad, CHAR, 'id')
@@ -251,7 +277,20 @@ export function tower(m, solid) {
   const z0 = OUT.z0 - g, z1 = OUT.z1 - g
   dress(FACES.left, z0, z1, -11, 1.4, 8, 11)
   dress(FACES.right, z0, z1, -8.55, 1.4, 6, 23, 'low')
-  dress(FACES.back, OUT.x0 - g - 0.15, OUT.x1 + g + 0.15, -8.2, 5.25, 8, 37, 'high', 0.23)
+  dress(FACES.back, OUT.x0 - g - 0.15, OUT.x1 + g + 0.15, -8.2, 5.25, 8, 37, 'high', 0.23, { a0: GATE.x0, a1: GATE.x1, y1: GATE.y1 })
+  // Gold portal and a lit EXIT bar on the back door, so the way out reads from the alley.
+  {
+    const zOut = OUT.z0 - 0.04, zIn = IN.z0
+    m.box('exteriorGloss', [GATE.x0 - 0.16, 0, zOut], [GATE.x0, GATE.y1 + 0.18, zIn], CHAR)
+    m.box('exteriorGloss', [GATE.x1, 0, zOut], [GATE.x1 + 0.16, GATE.y1 + 0.18, zIn], CHAR)
+    m.box('exteriorGloss', [GATE.x0 - 0.16, GATE.y1, zOut], [GATE.x1 + 0.16, GATE.y1 + 0.18, zIn], CHAR)
+    m.box('glowGold', [GATE.x0 - 0.06, 0.08, zOut - 0.02], [GATE.x0 + 0.03, GATE.y1, zOut + 0.03], WHITE)
+    m.box('glowGold', [GATE.x1 - 0.03, 0.08, zOut - 0.02], [GATE.x1 + 0.06, GATE.y1, zOut + 0.03], WHITE)
+    m.box('glowPink', [GATE.x0 - 0.1, GATE.y1 + 0.02, zOut - 0.02], [GATE.x1 + 0.1, GATE.y1 + 0.1, zOut + 0.03], WHITE)
+    m.box('paint', [GATE.x0 + 0.12, GATE.y1 + 0.14, zOut - 0.05], [GATE.x1 - 0.12, GATE.y1 + 0.5, zOut + 0.02], CHAR)
+    m.box('glowGold', [GATE.x0 + 0.16, GATE.y1 + 0.18, zOut - 0.06], [GATE.x1 - 0.16, GATE.y1 + 0.46, zOut - 0.02], WHITE)
+    m.box('satin', [GATE.x0 - 0.35, GATE.y1 + 0.48, zOut - 0.55], [GATE.x1 + 0.35, GATE.y1 + 0.56, zOut + 0.12], CHAR)
+  }
   // The pylons' outer sides, and a line of pink light up each of the four corners.
   for (const F of [FACES.left, FACES.right]) {
     put(F, 'satin', z1, front, 0, TOP + 1.4, 0, 0.2, PINK, 'i')

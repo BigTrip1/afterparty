@@ -1,0 +1,39 @@
+#!/usr/bin/env node
+// Rebuild named GLBs without rewriting SOLIDS. node tools/rebuild-look.mjs tower front club
+import { writeFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { Mesh } from './lib/mesh.mjs'
+import { makeTextures, MATERIALS } from './lib/textures.mjs'
+import { APARTMENTS } from './models/layout.mjs'
+import { tower } from './models/tower.mjs'
+import { front } from './models/front.mjs'
+import { lobby, club, apartment, roof, HOMES } from './models/interiors.mjs'
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..')
+const textures = makeTextures()
+const solid = () => {}
+const models = {
+  tower: m => tower(m, solid),
+  front: m => front(m, solid),
+  lobby: m => lobby(m, solid),
+  club: m => club(m, solid),
+  'home-a': m => apartment(m, solid, APARTMENTS[0], HOMES.a),
+  'home-b': m => apartment(m, solid, APARTMENTS[1], HOMES.b),
+  'home-ph': m => apartment(m, solid, APARTMENTS[2], HOMES.ph),
+  roof: m => roof(m, solid),
+}
+const want = process.argv.slice(2)
+if (!want.length) {
+  console.error('usage: node tools/rebuild-look.mjs tower front club')
+  process.exit(1)
+}
+for (const name of want) {
+  const make = models[name]
+  if (!make) { console.error(`unknown model ${name}`); process.exit(1) }
+  const m = new Mesh(MATERIALS)
+  make(m)
+  const glb = m.glb(name, textures)
+  writeFileSync(join(root, 'files', `${name}.glb`), glb)
+  console.log(`${name} ${m.triangles} triangles  ${(glb.length / 1024).toFixed(0)} KB`)
+}

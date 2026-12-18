@@ -21,9 +21,9 @@ export function slot(m) {
     m.ball('glowGold', [x, 2.42, 0.05], 0.035, GOLD, { seg: 6, rings: 4 })
   }
   m.box('chrome', [-0.4, 0.94, 0.28], [0.4, 1.72, 0.36], GOLD)
-  m.box('paint', [-0.36, 0.98, 0.32], [0.36, 1.68, 0.35], '#050508')
+  m.box('paint', [-0.36, 0.98, 0.32], [0.36, 1.68, 0.35], '#f6f3ea')
   for (const x of [-0.24, 0, 0.24]) {
-    m.box('glowGold', [x - 0.1, 1.0, 0.348], [x + 0.1, 1.66, 0.362], WHITE)
+    m.box('paint', [x - 0.1, 1.02, 0.348], [x + 0.1, 1.64, 0.358], '#fff8ee')
   }
   for (const x of [-0.12, 0.12]) {
     m.box('chrome', [x - 0.016, 0.98, 0.34], [x + 0.016, 1.68, 0.36], GOLD)

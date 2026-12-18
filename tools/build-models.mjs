@@ -9,8 +9,8 @@ import { makeTextures, MATERIALS } from './lib/textures.mjs'
 import { solidList, APARTMENTS } from './models/layout.mjs'
 import { tower } from './models/tower.mjs'
 import { front } from './models/front.mjs'
-import { palm, host, poolTable, dartboard, supercar, suv } from './models/props.mjs'
-import { guard, guestSit, guestSit2, guestStand, guestStand2, guestWade, guestBar, shades, suit, lounge, lounge2 } from './models/people.mjs'
+import { palm, host, poolTable, dartboard, supercar } from './models/props.mjs'
+import { guard, shades, suit } from './models/people.mjs'
 import { slot, chair } from './models/casino.mjs'
 import { lobby, club, apartment, roof, HOMES } from './models/interiors.mjs'
 
@@ -27,10 +27,8 @@ const models = {
   'home-b': m => apartment(m, solid, APARTMENTS[1], HOMES.b),
   'home-ph': m => apartment(m, solid, APARTMENTS[2], HOMES.ph),
   roof: m => roof(m, solid),
-  palm, host, 'pool-table': poolTable, dartboard, supercar, suv,
-  guard, 'guest-sit': guestSit, 'guest-sit2': guestSit2, 'guest-stand': guestStand,
-  'guest-stand2': guestStand2, 'guest-wade': guestWade, 'guest-bar': guestBar,
-  shades, suit, lounge, lounge2, slot, chair,
+  palm, host, 'pool-table': poolTable, dartboard, supercar,
+  guard, shades, suit, slot, chair,
 }
 
 mkdirSync(join(root, 'files'), { recursive: true })
