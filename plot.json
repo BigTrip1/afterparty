@@ -7,8 +7,8 @@
     "neon-shot": { "name": "Neon shot at the club bar", "party": 25 },
     "bubbly": { "name": "Bottle of bubbly at the club bar", "party": 120 },
     "pool-spritz": { "name": "Poolside spritz at the roof bar", "party": 35 },
-    "darts-game": { "name": "Game of darts: 9 darts, solo", "party": 60 },
-    "pool-game": { "name": "Game of pool: one rack, solo", "party": 90 },
+    "darts-game": { "name": "Game of darts: pick 501 301 bull world", "party": 60 },
+    "pool-game": { "name": "Game of 8-ball: one rack, solo", "party": 90 },
     "supercar-lap": { "name": "Lap of the driveway in the supercar", "party": 150 },
     "suv-lap": { "name": "Lap of the driveway in the gold supercar", "party": 120 },
     "stay-a": { "name": "A night in Apartment A (this visit)", "party": 900 },
@@ -18,7 +18,6 @@
     "key-b": { "name": "Key to Apartment B, kept for good", "party": 200000, "keep": true },
     "key-ph": { "name": "Key to the Penthouse, kept for good", "party": 300000, "keep": true },
     "shades": { "name": "Black shades, kept for good", "party": 250, "keep": true, "kind": "look", "model": "files/shades.glb", "wear": "head", "fit": 0.16 },
-    "white-suit": { "name": "White suit, kept for good", "party": 800, "keep": true, "kind": "look", "model": "files/suit.glb", "wear": "body", "fit": 1.5 },
-    "slot-spin": { "name": "A spin on the neon slots", "party": 25, "prizes": {"slot-jackpot":{"name":"JACKPOT: 100 coins from the till","chance":5},"slot-major":{"name":"Triple bar: 50 coins from the till","chance":12},"slot-sevens":{"name":"Sevens: 25 coins from the till","chance":18},"slot-bars":{"name":"Double bar: 15 coins from the till","chance":22},"slot-cherries":{"name":"Cherries: 8 coins from the till","chance":28},"slot-play":{"name":"The reels turn. A spin.","chance":15}} }
+    "white-suit": { "name": "White suit, kept for good", "party": 800, "keep": true, "kind": "look", "model": "files/suit.glb", "wear": "body", "fit": 1.5 }
   }
 }

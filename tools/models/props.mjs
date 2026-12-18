@@ -65,13 +65,14 @@ export function host(m) {
   m.loft('satin', [oval(1.7, 0.1, 0.05, 0, -0.08), oval(1.5, 0.12, 0.048, 0, -0.1), oval(1.28, 0.1, 0.032, 0, -0.1)], hair)
 }
 
-/** The pool table: teal cloth, dark rails, six pockets, a white light under it. Its long side runs along z. */
+/** The pool table: purple cloth, gold rails, six pockets, a white light under it. Its long side runs along z. */
 export function poolTable(m) {
-  const { hw, hl, top } = TABLE, c = 0.05, W = hw + 0.2, L = hl + 0.2, wood = '#1a1020', cloth = '#5b1d8f', dark = '#3a1260'
-  m.box('fabric', [-hw, top - 0.04, -hl], [hw, top, hl], cloth, { skip: 'd', tile: 0.3 })
+  const { hw, hl, top } = TABLE, c = 0.05, W = hw + 0.2, L = hl + 0.2, wood = '#1a1020', cloth = '#3a0a68', dark = '#2a0a48'
+  m.box('paint', [-hw, top - 0.04, -hl], [hw, top - 0.004, hl], cloth, { skip: 'd' })
+  m.box('glowPurple', [-hw, top - 0.004, -hl], [hw, top, hl], '#6b2cff', { skip: 'd' })
   for (const s of [-1, 1]) {
-    m.box('fabric', [s < 0 ? -hw - c : hw, top - 0.02, -hl - c], [s < 0 ? -hw : hw + c, top + 0.055, hl + c], dark, { tile: 0.3 })
-    m.box('fabric', [-hw, top - 0.02, s < 0 ? -hl - c : hl], [hw, top + 0.055, s < 0 ? -hl : hl + c], dark, { tile: 0.3 })
+    m.box('satin', [s < 0 ? -hw - c : hw, top - 0.02, -hl - c], [s < 0 ? -hw : hw + c, top + 0.055, hl + c], dark)
+    m.box('satin', [-hw, top - 0.02, s < 0 ? -hl - c : hl], [hw, top + 0.055, s < 0 ? -hl : hl + c], dark)
     m.box('wood', [s < 0 ? -W : hw + c, top - 0.16, -L], [s < 0 ? -hw - c : W, top + 0.065, L], wood)
     m.box('wood', [-hw - c, top - 0.16, s < 0 ? -L : hl + c], [hw + c, top + 0.065, s < 0 ? -hl - c : L], wood)
     m.box('chrome', [s < 0 ? -W : hw + c, top + 0.065, -L], [s < 0 ? -hw - c : W, top + 0.068, L], GOLD)

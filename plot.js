@@ -223,7 +223,8 @@ export default function (plot) {
   model('files/tower.glb')
   model('files/front.glb')
   model('files/lobby.glb')
-  model('files/scareface.glb', [0, LEVEL.ph + 1.7, 2.28])
+  // Proud of the gallery lip so the full frame hangs above her head, not in the desk panel behind her.
+  model('files/scareface.glb', [0, 2.62, -9.52], { glow: 0.35 })
   model('files/club.glb', [0, LEVEL.club, 0])
   model('files/home-a.glb', [0, LEVEL.a, 0])
   model('files/home-b.glb', [0, LEVEL.b, 0])
@@ -235,15 +236,38 @@ export default function (plot) {
   for (const [x, y, z, turn, scale] of [[-4.45, 0, 3.45, -18, 1], [4.45, 0, 3.45, 18, 1], [8.05, LEVEL.deck, -9.15, 40, 0.5], [-8.05, LEVEL.deck, 1.55, 200, 0.5]]) model('files/palm.glb', [x, y, z], { turn, scale })
   box(-4.62, 0, 3.28, -4.28, 1.12, 3.62, { solid: true, opacity: 0 })
   box(4.28, 0, 3.28, 4.62, 1.12, 3.62, { solid: true, opacity: 0 })
-  // Bodyguards: the kit cannot read a player's bag. These two watch a tyre and a barrel on this plot; empty hands walk in.
+  // Bodyguards: same names the engine uses for world props (park + placed furniture). Local ones ride above the head like the engine.
   const doorLeft = model('files/guard.glb', [-2.55, 0, 3.15], { turn: 10, scale: 1.12 })
   const doorRight = model('files/guard.glb', [2.55, 0, 3.15], { turn: -10, scale: 1.12 })
   const GUARD = [[doorLeft, -2.55, 3.15, 10], [doorRight, 2.55, 3.15, -10]]
   const doorTalk = line => { plot.say(line, 4); sound('tick', [0, 1.4, 3.15], 0.35) }
   let carrying = null, shotAt = -20, warned = false, aimed = false
+  const isJunkName = s => {
+    const n = String(s || '').toLowerCase().replace(/[_-]+/g, ' ')
+    return n.includes('tyre') || n.includes('tire') || n.includes('barrel')
+  }
+  const readHeld = v => {
+    if (v == null || v === false) return []
+    if (typeof v === 'string' || typeof v === 'number') return [String(v)]
+    if (Array.isArray(v)) return v.length > 12 ? [] : v.flatMap(readHeld)
+    if (typeof v !== 'object') return []
+    return ['name', 'id', 'kind', 'item', 'prop', 'thing', 'holding', 'held', 'hands', 'carry']
+      .filter(k => k in v).flatMap(k => readHeld(v[k]))
+  }
+  const heldName = () => {
+    if (carrying) return carrying.name
+    const m = plot.me
+    if (!m || typeof m !== 'object') return null
+    const found = []
+    for (const k of ['holding', 'held', 'hands', 'hand', 'carry', 'carrying', 'item', 'thing', 'prop', 'holds']) found.push(...readHeld(m[k]))
+    try { for (const k of Object.keys(m)) if (k !== 'at' && k !== 'inside') found.push(...readHeld(m[k])) } catch {}
+    return found.find(isJunkName) || null
+  }
+  const hasJunk = () => !!heldName()
+  const parkItem = (mesh, home, turn, name, lift) => ({ name, mesh, home, turn, lift })
   const dropJunk = () => {
     if (!carrying) return
-    carrying.mesh.set({ visible: true })
+    carrying.mesh.set({ at: spot(carrying.home), turn: [0, carrying.turn, 0], visible: true })
     carrying = null
     aimed = false
     warned = false
@@ -251,19 +275,22 @@ export default function (plot) {
   }
   const speakDoor = line => {
     if (carrying) { dropJunk(); doorTalk('Good. Hands empty. You are on the list.'); return }
+    if (heldName()) { doorTalk('Throw it first. E dumps a tyre or barrel, then you can walk in.'); return }
     doorTalk(line)
   }
   pad(-2.55, 0, 3.15, 0.9, 1.8, 0.9).use('speak to the door', () => speakDoor('You are on the list. No tyres, no barrels past this door.'), { reach: 1.5 })
   pad(2.55, 0, 3.15, 0.9, 1.8, 0.9).use('speak to the door', () => speakDoor('Keep it civil. Drop any tyre or barrel before you walk in.'), { reach: 1.5 })
   const tyreM = plot.model('props:old-tyre', { at: spot([8.35, 0, 5.15]), fit: 0.9, turn: [0, quarter + 25, 0] })
   const barrelM = plot.model('props:barrel-01', { at: spot([8.95, 0, 4.85]), fit: 1.05, turn: [0, quarter, 0] })
-  const junk = [{ name: 'tyre', mesh: tyreM }, { name: 'barrel', mesh: barrelM }]
+  const junk = [
+    parkItem(tyreM, [8.35, 0, 5.15], quarter + 25, 'tyre', 0.4),
+    parkItem(barrelM, [8.95, 0, 4.85], quarter, 'barrel', 0.55),
+  ]
   const grab = item => {
-    if (carrying) return plot.say('Hands are full. Speak to a guard to put it down, or they will fire if you go in.', 4)
+    if (carrying || heldName()) return plot.say('Hands are full. Throw it or speak to a guard. They fire if you go in holding a tyre or barrel.', 4)
     carrying = item
     warned = false
-    item.mesh.set({ visible: false })
-    plot.say(`You picked up the ${item.name}. The door is live. Drop it, or they shoot if you step inside.`, 5)
+    plot.say(`You picked up the ${item.name}. Same rule as the rest of the world: drop it, or they shoot if you step inside.`, 5)
   }
   tyreM.use('pick up the tyre', () => grab(junk[0]), { reach: 1.5 })
   barrelM.use('pick up the barrel', () => grab(junk[1]), { reach: 1.5 })
@@ -278,14 +305,17 @@ export default function (plot) {
     plot.after(0.14, () => { doorLeft.set({ glow: 0 }); doorRight.set({ glow: 0 }) })
     sound('blast', [-2.55, 1.4, 3.15], 0.95)
     sound('hit', [2.55, 1.4, 3.15], 0.85)
-    plot.say('The door fired. You chose to walk in holding it. Down on the grass.', 5)
+    plot.say('The door fired. No tyres or barrels inside. Down on the grass.', 5)
     plot.push(spot([0, 12, 22]))
     plot.after(0.35, () => plot.place(spot([0, 0.12, 8.6])))
-    if (carrying) { carrying.mesh.set({ visible: true }); carrying = null }
+    if (carrying) {
+      carrying.mesh.set({ at: spot(carrying.home), turn: [0, carrying.turn, 0], visible: true })
+      carrying = null
+    }
   }
   const faceGuards = p => {
     for (const [g, gx, gz, rest] of GUARD) {
-      if (!carrying || !p) { g.set({ turn: [0, rest + quarter, 0], glow: 0 }); continue }
+      if (!hasJunk() || !p) { g.set({ turn: [0, rest + quarter, 0], glow: 0 }); continue }
       const yaw = Math.atan2(p[0] - gx, p[2] - gz) * 180 / Math.PI
       g.set({ turn: [22, yaw + quarter, 0], glow: 2.4 })
     }
@@ -303,8 +333,8 @@ export default function (plot) {
   for (const [x, z, turn] of [[7.05, -5.35, -90], [6.85, -2.05, -90], [4.55, -5.55, 40], [2.05, -9.55, 15], [6.55, -3.7, -90], [4.25, -3.7, 90]]) {
     model('files/chair.glb', [x, LEVEL.club, z], { turn })
   }
-  pad(6.55, LEVEL.club, -3.7, 0.55, 0.7, 0.55).use('sit by the pool table', () => { plot.place(spot([6.55, LEVEL.club + 0.52, -3.7])); plot.say('Front row for the table.', 2) }, { reach: 1.3 })
-  pad(4.25, LEVEL.club, -3.7, 0.55, 0.7, 0.55).use('sit by the pool table', () => { plot.place(spot([4.25, LEVEL.club + 0.52, -3.7])); plot.say('A seat by the felt.', 2) }, { reach: 1.3 })
+  pad(6.55, LEVEL.club, -3.7, 0.55, 0.7, 0.55).use('sit by the pool table', () => { plot.place(spot([6.55, LEVEL.club + 0.52, -3.7])); plot.say('Front row for the table.', 2) }, { reach: 0.65 })
+  pad(4.25, LEVEL.club, -3.7, 0.55, 0.7, 0.55).use('sit by the pool table', () => { plot.place(spot([4.25, LEVEL.club + 0.52, -3.7])); plot.say('A seat by the felt.', 2) }, { reach: 0.65 })
   pad(-7.2, LEVEL.deck, -0.35, 0.8, 1.6, 0.8).use('say hello', () => plot.say('The water is perfect up here. Come in!', 3), { reach: 1.4 })
   let barTalk = 0
   const barLine = () => {
@@ -324,12 +354,13 @@ export default function (plot) {
   const barPad = pad(9.35, 0, 7.35, 0.9, 1.6, 0.9)
   mixer.use('talk to the bartender', barLine, { reach: 1.6 })
   barPad.use('talk to the bartender', barLine, { reach: 1.5 })
-  const neonSign = words('The House Of Passion', [0, 8.85, 2.36], { size: 0.9, color: PINK, glow: 3.4 })
-  words('The House Of Passion', [-1.75, LEVEL.deck + 3.2, -11.3], { size: 0.9, color: PINK, glow: 3 })
-  words('The House Of Passion', [-4.6, 4.55, -9.85], { size: 0.28, color: PINK, glow: 2.4 })
-  words('BEACH BAR', [10, 2.25, 7.4], { size: 0.3, color: TEAL, glow: 2.2, turn: -90 })
-  words('ELEVATOR', [6.35, 2.85, -8.42], { size: 0.32, color: GOLD, glow: 2.4 })
-  words('RECEPTION', [0, 0.4, -7.62], { size: 0.26, color: GOLD, glow: 1.6 })
+  const neonSign = model('files/sign.glb', [0, 8.12, 2.42])
+  neonSign.set({ glow: 3.2 })
+  model('files/sign.glb', [-1.75, LEVEL.deck + 2.55, -11.28])
+  model('files/mark.glb', [0, 3.64, 2.5])
+  words('BEACH BAR', [10, 2.25, 7.4], { size: 0.28, color: TEAL, glow: 2.2, turn: -90 })
+  words('LIFT  club - homes - roof', [6.35, 2.68, -8.38], { size: 0.16, color: GOLD, glow: 2.5 })
+  words('RECEPTION', [0, 1.22, -7.58], { size: 0.16, color: GOLD, glow: 2 })
   // Six lamps is the most a plot may have: the hall, the door, three in the club and one over the pool.
   const lamp = (x, y, z, color, reach, strength) => plot.lamp({ at: spot([x, y, z]), color, reach, strength })
   lamp(0, 3.7, -3, '#ffd7a0', 15, 1.8)
@@ -346,10 +377,11 @@ export default function (plot) {
   ]
   /** Which of FLOORS someone whose feet are at y is on. The pool's floor counts as the roof. */
   const floorAt = y => (y < LEVEL.club - 0.3 ? 1 : y < LEVEL.a - 0.3 ? 0 : y < LEVEL.b - 0.3 ? 2 : y < LEVEL.ph - 0.3 ? 3 : y < LEVEL.deck - 1.3 ? 4 : 5)
-  const COL = [6.52, 7.15, 7.78], ROW = [1.42, 0.98]
   const CAB = { x: 7.15, z: -9.85 }
   const PANEL_Z = -11.18
-  const buttonAt = (i, y) => [COL[i % 3], y + ROW[Math.floor(i / 3)], PANEL_Z]
+  const BX = i => 6.15 + i * 0.4
+  const BUTTON_Y = 0.96, BUTTON_Z = PANEL_Z + 0.06
+  const buttonAt = (i, y) => [BX(i), y + BUTTON_Y, BUTTON_Z]
   const inCab = p => !!p && p[0] > 5.85 && p[0] < 8.55 && p[2] > -11.4 && p[2] < -8.52
   let liftRide = null, liftTick = 0
   const cabinLight = plot.ball({ at: spot([CAB.x, 2.35, CAB.z]), size: [0.42, 0.1, 0.42], color: PINK, glow: 3.6 })
@@ -387,19 +419,49 @@ export default function (plot) {
     plot.say(`Doors closing. Lift to ${to.name}.`, 2)
   }
   const BTN = [WHITE, GOLD, PINK, TEAL, '#9b5cff', '#2f7dff']
-  const TAG = ['CLUB', 'LOBBY', 'APT A', 'APT B', 'PENT', 'ROOF']
-  const buttons = FLOORS.map((f, i) => {
-    const [x, y] = buttonAt(i, 0)
-    return pad(x, y, PANEL_Z, 0.36, 0.26, 0.12, { opacity: 1, color: BTN[i], glow: 3 }).use(`go to ${TAG[i]}: ${f.name}`, () => goLift(i), { reach: 1.45 })
-  })
-  const tags = TAG.map((t, i) => {
-    const [x, y] = buttonAt(i, 0)
-    return words(t, [x, y + 0.07, PANEL_Z + 0.08], { size: 0.085, color: WHITE, glow: 3 })
-  })
-  const pickSign = words('PICK A FLOOR', [7.15, 1.82, PANEL_Z + 0.06], { size: 0.12, color: GOLD, glow: 2.2 })
-  let floor = -1
-  const DIR = ['CLUB', 'LOBBY', 'APT A', 'APT B', 'PENT', 'ROOF']
-  const LIST = 'CLUB  LOBBY  APT A  APT B  PENT  ROOF'
+  const TAG = ['CLUB', 'LOBBY', 'A', 'B', 'PENT', 'ROOF']
+  const buttons = FLOORS.map((f, i) => pad(BX(i), BUTTON_Y, BUTTON_Z, 0.38, 0.56, 0.14, { opacity: 1, color: BTN[i], glow: 3 }).use(`go to ${TAG[i]}: ${f.name}`, () => goLift(i), { reach: 1.35 }))
+  const tags = TAG.map((t, i) => words(t, [BX(i), BUTTON_Y + 0.24, BUTTON_Z + 0.1], { size: t.length > 4 ? 0.075 : 0.1, color: WHITE, glow: 3 }))
+  const pickSign = words('STAND BY A FLOOR', [CAB.x, 1.66, BUTTON_Z + 0.1], { size: 0.1, color: GOLD, glow: 2.4 })
+  const cabPad = pad(CAB.x, 0.15, CAB.z, 2.5, 2.05, 2.4)
+  let floor = -1, cabMenu = false, cabPick = 0
+  const DIR = ['CLUB', 'LOBBY', 'A', 'B', 'PENT', 'ROOF']
+  const LIST = 'CLUB  LOBBY  A  B  PENT  ROOF'
+  const nearestFloor = p => {
+    if (!p) return 0
+    let best = 0, bestD = 1e9
+    for (let i = 0; i < 6; i++) {
+      const d = Math.abs(p[0] - BX(i))
+      if (d < bestD) { bestD = d; best = i }
+    }
+    return best
+  }
+  const placeLiftUi = (y, open, pick) => {
+    buttons.forEach((b, i) => {
+      const lit = i === (open ? pick : floor)
+      b.set({ at: spot(buttonAt(i, y)), scale: 1, visible: true, glow: lit ? 5 : 1.7, opacity: 1 })
+    })
+    tags.forEach((w, i) => {
+      const [x, yy, z] = buttonAt(i, y)
+      w.set({ at: spot([x, yy + 0.24, z + 0.1]), scale: i === (open ? pick : floor) ? 1.2 : 1 })
+    })
+    pickSign.set({ at: spot([CAB.x, y + 1.66, BUTTON_Z + 0.1]), visible: true })
+  }
+  const bindFloors = (open, pick, y) => {
+    cabPad.set({ at: spot([CAB.x, y + 0.15, CAB.z]) })
+    if (open) cabPad.use(`go to ${TAG[pick]}: ${FLOORS[pick].name}`, () => goLift(pick), { reach: 2.6 })
+    else cabPad.use('step inside to pick a floor', () => {}, { reach: 0.05 })
+  }
+  const setCabMenu = (open, y, p) => {
+    const pick = open ? nearestFloor(p) : Math.max(0, floor)
+    const entered = open && !cabMenu
+    const changed = open !== cabMenu || pick !== cabPick
+    cabMenu = open
+    cabPick = pick
+    if (changed) bindFloors(open, pick, y)
+    if (entered) plot.say('Stand left or right under a floor. E takes you there.', 3)
+    placeLiftUi(y, open, pick)
+  }
   let floorSign = null, floorText = '', dirSign = null
   const floorShown = (text, y) => {
     if (text !== floorText) {
@@ -409,11 +471,6 @@ export default function (plot) {
     } else if (floorSign) floorSign.set({ at: spot([8.28, y + 1.92, CAB.z]) })
     if (!dirSign) dirSign = words(LIST, [8.28, y + 1.58, CAB.z], { size: 0.075, color: WHITE, glow: 1.2, turn: -90 })
     else dirSign.set({ at: spot([8.28, y + 1.58, CAB.z]) })
-    pickSign.set({ at: spot([7.15, y + 1.82, PANEL_Z + 0.06]) })
-    tags.forEach((w, i) => {
-      const [x, yy] = buttonAt(i, y)
-      w.set({ at: spot([x, yy + 0.07, PANEL_Z + 0.08]) })
-    })
   }
   const doorL = plot.box({ size: span([1.42, 2.25, 0.06]), color: GOLD, glow: 1.8, solid: false })
   const doorR = plot.box({ size: span([1.42, 2.25, 0.06]), color: GOLD, glow: 1.8, solid: false })
@@ -426,10 +483,11 @@ export default function (plot) {
   const atFloor = n => {
     if (n === floor) return
     floor = n
-    buttons.forEach((b, i) => b.set({ at: spot(buttonAt(i, FLOORS[n].y)), visible: true, glow: i === n ? 4.5 : 2.6, opacity: i === n ? 0.55 : 1 }))
-    floorShown(DIR[n], FLOORS[n].y)
-    setDoors(FLOORS[n].y, false)
-    setCabin(FLOORS[n].y)
+    const y = FLOORS[n].y
+    floorShown(DIR[n], y)
+    setDoors(y, false)
+    setCabin(y)
+    if (!cabMenu) placeLiftUi(y, false, n)
   }
 
   // ---------------------------------------------------------------- Reception: she welcomes you, then walks you through the house
@@ -487,7 +545,7 @@ export default function (plot) {
   pad(1.2, 0, -7.2, 0.5, 1.4, 0.5).sells('white-suit', () => { plot.say('Yours. Wear it from your bag, anywhere in the world.', 5); sound('coins', [1.2, 1, -7.2], 0.4) }, { reach: 1.3 })
   plot.enter(() => {
     locks()
-    plot.say(carrying ? 'The door sees what is in your hands. Drop the tyre or barrel, or they fire if you go in.' : 'The House Of Passion: walk in, the door is open.', 4)
+    plot.say(hasJunk() ? 'The door sees every tyre and barrel, from this lot or the rest of the world. Drop it, or they fire if you go in.' : 'The House Of Passion: walk in, the door is open.', 4)
   })
 
   // ---------------------------------------------------------------- Apartments: open to walk through. A night or a key is yours if you buy it.
@@ -602,11 +660,11 @@ export default function (plot) {
     plot.say(at > plot.time + 2 ? `Your lap in the ${cars[i].name} starts when the cars are back: you will be sat in it.` : `Hold on: one lap of the driveway in the ${cars[i].name}. You are let out where it stops.`, 5)
     sound('thrust', [LOOP.xa, 1, LOOP.z - LOOP.r], 0.5)
   }
-  post(-0.9, 0, 4.6, PINK, 1.1).sells('supercar-lap', () => takeLap(0), { reach: 1.3 })
-  post(0.05, 0.2, 8.6, GOLD, 1.1).sells('suv-lap', () => takeLap(1), { reach: 1.3 })
+  post(-4.15, 0, 6.2, PINK, 1.1).sells('supercar-lap', () => takeLap(0), { reach: 1.3 })
+  post(2.55, 0, 9.35, GOLD, 1.1).sells('suv-lap', () => takeLap(1), { reach: 1.3 })
   if (OPEN.laps) {
-    words('Pink supercar lap', [-0.9, 1.2, 4.6], { size: 0.1 })
-    words('Gold supercar lap', [0.05, 1.4, 8.6], { size: 0.1 })
+    words('Pink supercar lap', [-4.15, 1.2, 6.2], { size: 0.1 })
+    words('Gold supercar lap', [2.55, 1.4, 9.35], { size: 0.1 })
   }
   // Sitting in a parked car costs nothing. Solid cannot be toggled, so the block is parked underground while you sit.
   let sitting = -1
@@ -702,15 +760,18 @@ export default function (plot) {
     glow: 1.1,
   })
   plot.ball({ at: spot([CANNON.x, CANNON.y + 1.22, CANNON.z + 1.55]), size: [0.42, 0.42, 0.42], color: '#fff2a8', glow: 2.4 })
-  const chute = plot.cone({ size: [3.4, 2.4, 3.4], color: PINK, glow: 1.8, visible: false, turn: [180, quarter, 0] })
-  let inCannon = false, flight = { on: false, t: 0, peak: 0, lastLift: 0, lifts: 0 }
+  // Same drop as the game's rocket (features/rocket): sink 6, coast 4, open after 0.8 s. plot.push sets velocity, at most 25.
+  const ROCKET = { sink: 6, coast: 4, open: 0.8, sinkEase: 4, xzEase: 2.6, gravity: 26 }
+  const chute = plot.cone({ size: [4.4, 2.2, 4.4], color: '#fff4e4', glow: 1.4, visible: false, turn: [180, quarter, 0] })
+  let inCannon = false, flight = { on: false, t: 0, peak: 0, fallAt: 0, opened: false, sink: 0, vx: 0, vz: 0, prev: null }
   const fireCannon = () => {
     inCannon = false
-    flight = { on: true, t: plot.time, peak: 0, lastLift: 0, lifts: 0 }
-    plot.push(spot([0, 18, 14]))
+    const p = here()
+    flight = { on: true, t: plot.time, peak: p ? p[1] : LEVEL.deck, fallAt: 0, opened: false, sink: 0, vx: 0, vz: 8, prev: p ? [p[0], p[1], p[2]] : null }
+    plot.push(spot([0, 18, 8]))
     sound('blast', [CANNON.x, CANNON.y + 1, CANNON.z], 0.9)
     sound('thrust', [CANNON.x, CANNON.y + 1, CANNON.z], 0.7)
-    plot.say('Fired. Chute opening. You will land on this plot.', 5)
+    plot.say('Fired. Chute opens on the way down, same drop as the rocket.', 4)
   }
   pad(CANNON.x, CANNON.y, CANNON.z, 1.6, 1.4, 1.6).use('climb into the cannon, or fire', () => {
     const p = here()
@@ -819,7 +880,7 @@ export default function (plot) {
     award(n, `dancing, x${danceCombo}`, p)
     plot.say(danceCombo > 4 ? `On fire: x${danceCombo}. ${n} coins.` : `On beat. x${danceCombo}, ${n} coins.`, 2)
     sound(danceCombo > 4 ? 'level-up' : 'hit', [0, LEVEL.club + 1.2, 0], 0.45)
-  }, { reach: 4 })
+  }, { reach: 1.2 })
 
   // ---------------------------------------------------------------- Roof volleyball and swim tricks (free; coins from the till)
   const volleyLabel = label([-2.5, LEVEL.deck + 1.55, -0.5], { size: 0.14, color: GOLD })
@@ -855,12 +916,12 @@ export default function (plot) {
   const SLOT_COST = 10
   const SLOT_X = [2.45, 3.95, 5.45]
   const SLOT_PAYS = [
-    { face: ['7', '7', '7'], col: ['#ff2d2d', '#ff2d2d', '#ff2d2d'], glow: 3.6, pay: 100, line: 'JACKPOT 777', w: 1 },
-    { face: ['BAR', 'BAR', 'BAR'], col: [GOLD, GOLD, GOLD], glow: 3.0, pay: 50, line: 'TRIPLE BAR', w: 2 },
-    { face: ['7', '7', 'BAR'], col: ['#ff2d2d', '#ff2d2d', GOLD], glow: 2.5, pay: 25, line: 'SEVENS', w: 5 },
-    { face: ['BAR', 'BAR', '7'], col: [GOLD, GOLD, '#ff2d2d'], glow: 2.1, pay: 15, line: 'DOUBLE BAR', w: 8 },
-    { face: ['CH', 'CH', '7'], col: [PINK, PINK, '#ff2d2d'], glow: 1.9, pay: 8, line: 'CHERRIES', w: 14 },
-    { face: ['CH', 'BAR', '7'], col: [PINK, GOLD, '#445566'], glow: 1.2, pay: 0, line: 'No win', w: 70 },
+    { face: ['7', '7', '7'], col: ['#ff2d2d', '#ff2d2d', '#ff2d2d'], glow: 3.6, pay: 100, line: 'JACKPOT 777', w: 5 },
+    { face: ['BAR', 'BAR', 'BAR'], col: [GOLD, GOLD, GOLD], glow: 3.0, pay: 50, line: 'TRIPLE BAR', w: 12 },
+    { face: ['7', '7', 'BAR'], col: ['#ff2d2d', '#ff2d2d', GOLD], glow: 2.5, pay: 25, line: 'SEVENS', w: 18 },
+    { face: ['BAR', 'BAR', '7'], col: [GOLD, GOLD, '#ff2d2d'], glow: 2.1, pay: 15, line: 'DOUBLE BAR', w: 22 },
+    { face: ['CH', 'CH', '7'], col: [PINK, PINK, '#ff2d2d'], glow: 1.9, pay: 8, line: 'CHERRIES', w: 28 },
+    { face: ['CH', 'BAR', '7'], col: [PINK, GOLD, '#445566'], glow: 1.2, pay: 0, line: 'No win', w: 15 },
   ]
   const SLOT_COL = ['#ff2d2d', GOLD, PINK, TEAL, WHITE]
   const slot = { i: -1, until: 0, from: 0, row: SLOT_PAYS[5], faces: ['7', 'BAR', 'CH'] }
@@ -1062,22 +1123,24 @@ export default function (plot) {
   rule('The game burns a tenth of every stake paid.', 3)
   rule('A draw or a match not played returns 9, 22 or 45.', 4)
   rule('The game limits what one player can win here in an hour.', 5)
-  rule('DARTS match: 3 turns of 3 darts each, top score wins', 6.5, PINK)
-  rule('POOL match: take turns, first to pot 4 of the 7 wins', 7.5, TEAL)
+  rule('DARTS match: 501, three darts a turn, finish on a double', 6.5, PINK)
+  rule('POOL match: 8-ball. First pot is your group, then the 8.', 7.5, TEAL)
   rule('Leave, or take over 45 seconds on a turn, and you lose.', 8.5)
 
   // ---------------------------------------------------------------- Darts
   // The board is 1.2 m across. Positions on it are in millimetres of that, from its middle: x to the right, y up.
   const BOARD = { x: 8.62, y: LEVEL.club + 1.75, z: -7.1, order: [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5] }
   plot.model('files/dartboard.glb', { at: spot([8.685, BOARD.y, BOARD.z]), turn: [0, -90 + quarter, 0] })
-  /** What a dart at x, y scores, and what to call it: the rings of a real board, scaled up. */
-  const score = (x, y) => {
+  /** What a dart at x, y scores: the rings of a real board, scaled up. Inner bull is a double for a checkout. */
+  const hit = (x, y) => {
     const r = Math.hypot(x, y) * 0.375
-    if (r > 170) return [0, 'Off the board']
-    if (r <= 6.35) return [50, 'Bullseye']
-    if (r <= 15.9) return [25, 'Outer bull']
+    if (r > 170) return { pts: 0, name: 'Off the board', n: 0, dbl: false }
+    if (r <= 6.35) return { pts: 50, name: 'Bullseye', n: 25, dbl: true }
+    if (r <= 15.9) return { pts: 25, name: 'Outer bull', n: 25, dbl: false }
     const n = BOARD.order[Math.floor((Math.atan2(x, y) / TAU + 1) % 1 * 20 + 0.5) % 20]
-    return r >= 162 ? [n * 2, `Double ${n}`] : r >= 99 && r <= 107 ? [n * 3, `Treble ${n}`] : [n, `${n}`]
+    if (r >= 162) return { pts: n * 2, name: `Double ${n}`, n, dbl: true }
+    if (r >= 99 && r <= 107) return { pts: n * 3, name: `Treble ${n}`, n, dbl: false }
+    return { pts: n, name: `${n}`, n, dbl: false }
   }
   /** Where the sight is at time t: it wanders, slower up close so a throw can be timed. */
   const sight = t => [160 * Math.sin(1.05 * t) + 55 * Math.sin(2.7 * t + 1), 160 * Math.sin(1.35 * t + 0.7) + 55 * Math.cos(2.2 * t)]
@@ -1085,137 +1148,235 @@ export default function (plot) {
   const OCHE = [7.72, LEVEL.club + 0.12, BOARD.z]
   const dartEye = () => plot.place(spot([BOARD.x - 0.62, BOARD.y - 0.18, BOARD.z]))
   const cross = plot.ball({ size: [0.045, 0.045, 0.045], color: '#fff36b', glow: 4, visible: false })
-  const dartRing = plot.cylinder({ size: [0.16, 0.012, 0.16], color: PINK, glow: 2.4, opacity: 0.7, visible: false })
   let dartFly = null
-  const dartThings = Array.from({ length: 6 }, () => plot.cylinder({ size: [0.028, 0.22, 0.028], turn: [0, quarter, 90], color: WHITE, glow: 0.8, visible: false }))
+  const dartThings = Array.from({ length: 3 }, () => plot.cylinder({ size: [0.028, 0.22, 0.028], turn: [0, quarter, 90], color: WHITE, glow: 0.8, visible: false }))
   const dartLabel = label([8.5, LEVEL.club + 2.62, -7.1], { size: 0.15, turn: -90 })
   const dartRecord = label([8.48, LEVEL.club + 2.92, -7.1], { size: 0.11, color: GOLD, turn: -90 })
   const throwPad = pad(OCHE[0], LEVEL.club, BOARD.z, 1.4, 2.2, 1.6)
   const dartStand = post(6.9, LEVEL.club, -5.8, WHITE)
+  const GAMES = [
+    { id: '501', name: '501' },
+    { id: '301', name: '301' },
+    { id: 'bull', name: 'first to bullseye' },
+    { id: 'world', name: 'around the world' },
+  ]
+  const modePosts = [
+    post(6.35, LEVEL.club, -5.45, GOLD),
+    post(6.85, LEVEL.club, -5.45, PINK),
+    post(7.35, LEVEL.club, -5.45, TEAL),
+    post(7.85, LEVEL.club, -5.45, WHITE),
+  ]
+  modePosts.forEach(p => p.set({ visible: false }))
   const dartPosts = stakePosts(-5)
   const dartAction = post(8.3, LEVEL.club, -6, PINK, 1.2)
-  const dg = { mode: 'off', log: [], a: '', b: '', due: 0, queued: 0, until: 0 }
+  const dg = { mode: 'off', game: '501', log: [], a: '', b: '', turn: '', left: 0, leftA: 0, leftB: 0, visit: 0, visitStart: 0, target: 1, n: 0, done: false, due: 0, queued: 0, until: 0 }
   const dartDuel = duel('darts', 'darts', [6.6, -7.1], dartPosts, dartAction)
-  /** Whose dart number n is, in a match: three turns of three each, then one each until they differ. */
-  const thrower = n => (n < 18 ? (Math.floor(n / 3) % 2 ? dg.b : dg.a) : (n - 18) % 2 ? dg.b : dg.a)
-  const myThrow = () => (dg.mode === 'solo' ? dg.log.length < 9 : dg.mode === 'match' && dartDuel.d.phase === 'play' && thrower(dg.log.length) === me)
-  const totals = () => {
-    let a = 0, b = 0
-    dg.log.forEach(([x, y], n) => { if (dg.mode !== 'match' || thrower(n) === dg.a) a += score(x, y)[0]; else b += score(x, y)[0] })
-    return [a, b]
-  }
+  const whoTurn = () => dg.turn
+  const leftOf = who => (who === dg.a ? dg.leftA : dg.leftB)
+  const setLeft = (who, n) => { if (who === dg.a) dg.leftA = n; else dg.leftB = n }
+  const myThrow = () => !dg.done && dg.visit < 3 && (dg.mode === 'solo' || (dg.mode === 'match' && dartDuel.d.phase === 'play' && dg.turn === me))
   const best = key => Number(plot.kept(key)) || 0
+  const nextWorld = () => (dg.target > 20 ? 'bull' : String(dg.target))
   const dartShow = () => {
-    const d = dartDuel.d, mine = myThrow(), [a, b] = totals()
+    const d = dartDuel.d, mine = myThrow()
     throwPad.set({ visible: mine })
     cross.set({ visible: mine })
-    dartRing.set({ visible: mine })
     dartStand.set({ visible: OPEN.darts && !dartsTaken() })
-    dartRecord(`Darts best: ${best('darts.best') || '—'}`)
+    modePosts.forEach((p, i) => {
+      p.set({ visible: dg.mode === 'pick' })
+      if (dg.mode === 'pick') p.use(`play ${GAMES[i].name}`, () => beginSolo(GAMES[i]), { reach: 0.42 })
+    })
+    dartRecord(best('darts.501') ? `501 best: ${best('darts.501')} darts` : 'Darts best: —')
     if (!OPEN.darts && !OPEN.matches) return dartLabel('Darts: opening soon')
-    if (dg.mode === 'solo' || dg.mode === 'shown') dartLabel(`Solo: ${a} points, ${9 - dg.log.length} darts left`)
-    else if (dg.mode === 'match') {
-      const who = thrower(dg.log.length), turn = d.phase !== 'play' ? 'match over' : who === me ? 'your throw' : who === d.a ? 'pink to throw' : 'teal to throw'
-      dartLabel(`${d.a === me ? 'You' : 'Pink'} ${a} : ${b} ${d.b === me ? 'You' : 'Teal'}, ${turn}`)
-    } else dartLabel(d.phase === 'offer' ? `Challenge open: ${STAKES[d.stake]} coins each` : d.phase === 'pay' ? 'Match made: waiting for the stake' : d.phase === 'busy' ? 'A match is on' : `House record: ${best('darts.best')} from 9 darts`)
+    if (dg.mode === 'pick') dartLabel('Pick: 501 · 301 · bullseye · around the world')
+    else if (dg.mode === 'solo' || dg.mode === 'shown') {
+      const dart = `dart ${dg.visit + 1} of 3`
+      if (dg.game === 'bull') dartLabel(`Bullseye: first to the inner 50. ${dart}`)
+      else if (dg.game === 'world') dartLabel(`Around the world: on ${nextWorld()}. ${dart}`)
+      else dartLabel(`${dg.game}: ${dg.left} left. ${dart}`)
+    } else if (dg.mode === 'match') {
+      const turn = d.phase !== 'play' ? 'match over' : dg.turn === me ? 'your throw' : dg.turn === d.a ? 'pink to throw' : 'teal to throw'
+      dartLabel(`${d.a === me ? 'You' : 'Pink'} ${dg.leftA} : ${dg.leftB} ${d.b === me ? 'You' : 'Teal'}, ${turn}`)
+    } else dartLabel(d.phase === 'offer' ? `Challenge open: ${STAKES[d.stake]} coins each` : d.phase === 'pay' ? 'Match made: waiting for the stake' : d.phase === 'busy' ? 'A match is on' : best('darts.501') ? `House 501: ${best('darts.501')} darts` : '501, 301, bullseye or around the world')
   }
   const clearDarts = () => { dartFly = null; dartThings.forEach(t => t.set({ visible: false })) }
-  const landed = (x, y) => {
-    const n = dg.log.length, who = dg.mode === 'match' ? thrower(n) : me, [points, what] = score(x, y)
-    dg.log.push([x, y])
+  const beginVisit = () => {
+    dg.visit = 0
+    dg.visitStart = dg.mode === 'match' ? leftOf(dg.turn) : dg.left
+    clearDarts()
     dg.due = plot.time + 45
-    dartFly = { i: n % 6, x, y, t0: plot.time, color: dg.mode !== 'match' ? WHITE : who === dg.a ? PINK : TEAL }
+  }
+  const dartWin = (who, msg) => {
+    dg.done = true
+    if (dg.mode === 'match') return dartDuel.finish(who)
+    const key = dg.game === '301' ? 'darts.301' : dg.game === 'bull' ? 'darts.bull' : dg.game === 'world' ? 'darts.world' : 'darts.501'
+    const record = best(key)
+    if (!record || dg.n < record) {
+      plot.keep(key, dg.n)
+      if (dg.game === '501') plot.keep('darts.best', dg.n)
+      plot.say(`${msg} ${dg.n} darts: a new house record!`, 6)
+      sound('level-up', [BOARD.x, BOARD.y, BOARD.z])
+    } else plot.say(`${msg} ${dg.n} darts. The house record is ${record}.`, 6)
+    dg.mode = 'shown'; dg.until = plot.time + 6
+    dartShow()
+  }
+  const endVisit = () => {
+    if (dg.done) return
+    if (dg.mode === 'match') {
+      dg.turn = dg.turn === dg.a ? dg.b : dg.a
+      beginVisit()
+      if (dg.turn === me) plot.say('Your throw. Three darts.', 3)
+    } else beginVisit()
+    dartShow()
+  }
+  const landed = (x, y) => {
+    if (dg.done || dg.visit >= 3) return
+    const who = dg.mode === 'match' ? dg.turn : me, h = hit(x, y)
+    dg.log.push([x, y])
+    dg.n++
+    dg.visit++
+    dg.due = plot.time + 45
+    dartFly = { i: (dg.visit - 1) % 3, x, y, t0: plot.time, color: dg.mode !== 'match' ? WHITE : who === dg.a ? PINK : TEAL }
     dartThings[dartFly.i].set({ visible: true, color: dartFly.color, at: spot([OCHE[0] + 0.35, LEVEL.club + 1.48, BOARD.z]) })
     sound('tick', [OCHE[0], LEVEL.club + 1.4, BOARD.z], 0.4)
-    if (who === me) plot.say(`${what}: ${points}`, 2)
-    if (dg.mode === 'solo') {
-      if (dg.log.length === 9) {
-        const total = totals()[0], record = best('darts.best')
-        if (total > record) { plot.keep('darts.best', total); plot.say(`${total} points: a new house record!`, 5); sound('level-up', [BOARD.x, BOARD.y, BOARD.z]) }
-        else plot.say(`${total} points from nine darts. The house record is ${record}.`, 5)
-        dg.mode = 'shown'; dg.until = plot.time + 5
+    const countdown = dg.game === '501' || dg.game === '301' || dg.mode === 'match'
+    if (countdown) {
+      const now = (dg.mode === 'match' ? leftOf(who) : dg.left) - h.pts
+      if (now < 0 || now === 1 || (now === 0 && !h.dbl)) {
+        if (dg.mode === 'match') setLeft(who, dg.visitStart)
+        else dg.left = dg.visitStart
+        if (who === me) plot.say(`Bust! ${h.name}. Back to ${dg.visitStart}.`, 3)
+        return endVisit()
       }
+      if (dg.mode === 'match') setLeft(who, now)
+      else dg.left = now
+      if (who === me) plot.say(now === 0 ? `${h.name}: game shot!` : `${h.name}: ${h.pts}. ${now} left.`, 2)
+      if (now === 0) return dartWin(who, dg.mode === 'match' ? '' : `Game shot in ${dg.game}.`)
+    } else if (dg.game === 'bull') {
+      if (who === me) plot.say(h.pts === 50 ? 'Bullseye!' : `${h.name}. Inner bull to win.`, 2)
+      if (h.pts === 50) return dartWin(who, 'Inner bullseye.')
     } else {
-      const [a, b] = totals(), thrown = dg.log.length
-      if ((thrown === 18 || (thrown > 18 && thrown % 2 === 0)) && a !== b) dartDuel.finish(a > b ? dg.a : dg.b)
-      else if (thrown >= 30) dartDuel.finish('draw')
+      const want = dg.target, got = want <= 20 ? h.n === want : h.n === 25
+      if (got) {
+        dg.target++
+        if (who === me) plot.say(dg.target > 21 ? `Hit ${want === 21 ? 'bull' : want}. Around the world!` : `Hit ${want}. Next: ${nextWorld()}.`, 2)
+        if (dg.target > 21) return dartWin(who, 'Around the world.')
+      } else if (who === me) plot.say(`${h.name}. Still on ${nextWorld()}.`, 2)
     }
-    dartShow()
+    if (dg.visit >= 3) endVisit()
+    else dartShow()
   }
   /** Whether the board is in use, as this screen sees it: a solo game here, a match on, or this player about to start one. */
   const dartsTaken = () => { const d = dartDuel.d; return dg.mode !== 'off' || d.phase === 'play' || d.phase === 'busy' || (d.phase === 'pay' && (d.a === me || d.b === me)) }
+  const beginSolo = game => {
+    if (dg.mode !== 'pick') return
+    dartDuel.withdraw()
+    Object.assign(dg, { mode: 'solo', game: game.id, log: [], n: 0, done: false, target: 1, left: game.id === '301' ? 301 : game.id === '501' ? 501 : 0 })
+    beginVisit()
+    dartEye()
+    const line = game.id === '501' || game.id === '301'
+      ? `${game.name}: three darts a turn. Finish on a double. Bust if you go past or leave 1.`
+      : game.id === 'bull'
+        ? 'First to the inner bullseye. Three darts a turn. Outer bull does not win.'
+        : 'Around the world: 1 through 20, then bull. Three darts a turn. Single, double or treble all count.'
+    plot.say(line, 7)
+    dartShow()
+  }
   const soloDarts = () => {
     if (dartsTaken()) { dg.queued++; return plot.say('Your game of darts starts as soon as the board is free.', 4) }
     dartDuel.withdraw()
-    dg.mode = 'solo'; dg.log = []
-    clearDarts()
-    dartEye()
-    plot.say('Board fills the view. Press E as the yellow sight crosses your target.', 6)
+    dg.mode = 'pick'
+    dg.until = plot.time + 50
+    dartShow()
+    plot.say('Paid. Pick 501, 301, first to bullseye, or around the world. Three darts a turn.', 6)
     dartDuel.show()
   }
   const dartsFree = () => { if (!dartsTaken() && dg.queued > 0) { dg.queued--; soloDarts() } }
   dartDuel.d.game = {
-    busy: () => dg.mode === 'solo' || dg.mode === 'shown' || dg.queued > 0,
-    begin: (a, b) => { Object.assign(dg, { mode: 'match', log: [], a, b, due: plot.time + 45 }); clearDarts(); if (a === me || b === me) { dartEye(); plot.say(`The board is on you. ${a === me ? 'You throw first.' : 'Your rival throws first.'}`, 4) } },
-    clear: () => { if (dg.mode === 'match') { dg.mode = 'off'; dg.log = []; clearDarts() } plot.after(0.1, dartsFree) },
-    turn: () => thrower(dg.log.length),
+    busy: () => dg.mode === 'solo' || dg.mode === 'shown' || dg.mode === 'pick' || dg.queued > 0,
+    begin: (a, b) => {
+      Object.assign(dg, { mode: 'match', game: '501', log: [], a, b, turn: a, leftA: 501, leftB: 501, n: 0, done: false })
+      beginVisit()
+      if (a === me || b === me) { dartEye(); plot.say(`501. Three darts a turn, finish on a double. ${a === me ? 'You throw first.' : 'Your rival throws first.'}`, 5) }
+    },
+    clear: () => { if (dg.mode === 'match') { dg.mode = 'off'; dg.log = []; dg.done = false; clearDarts() } plot.after(0.1, dartsFree) },
+    turn: whoTurn,
     deadline: () => dg.due,
     show: dartShow,
     hear: (m, id) => {
       const x = Math.round(Number(m.x)), y = Math.round(Number(m.y))
-      if (m.t === 'dart' && dg.mode === 'match' && Number(m.n) === dg.log.length && id === thrower(dg.log.length) && Math.abs(x) <= 600 && Math.abs(y) <= 600) landed(x, y)
+      if (m.t === 'dart' && dg.mode === 'match' && Number(m.n) === dg.n && id === dg.turn && Math.abs(x) <= 600 && Math.abs(y) <= 600) landed(x, y)
     },
   }
   throwPad.use('throw a dart', () => {
     if (!myThrow()) return
     const [x, y] = sight(plot.time).map(Math.round)
-    if (dg.mode === 'match') dartDuel.tell('dart', { n: dg.log.length, x, y })
+    if (dg.mode === 'match') dartDuel.tell('dart', { n: dg.n, x, y })
     landed(x, y)
-  }, { reach: 2.4 })
+  }, { reach: 1.8 })
   dartStand.sells('darts-game', soloDarts, { reach: 1.6 })
-  if (OPEN.darts) words('DARTS  9 darts  E zooms the board', [6.9, LEVEL.club + 1.05, -5.8], { size: 0.1, turn: -90 })
+  if (OPEN.darts) words('DARTS  3 a turn  501  301  bull  world', [6.9, LEVEL.club + 1.05, -5.8], { size: 0.09, turn: -90 })
 
   // ---------------------------------------------------------------- Pool
-  // The table's own terms: x across, z along, metres from its middle. Ball 0 is the cue ball.
+  // The table's own terms: x across, z along, metres from its middle. Ball 0 is the cue ball. 1–7 solids, 8 black, 9–15 stripes.
   const T = { x: 5.4, z: -3.7, y: LEVEL.club + 0.82, hw: 0.65, hl: 1.3, r: 0.05 }
   plot.model('files/pool-table.glb', { at: spot([T.x, LEVEL.club, T.z]), turn: [0, quarter, 0] })
-  const RACK = [[0, -0.78], [0, 0.45], [-0.051, 0.538], [0.051, 0.538], [-0.102, 0.626], [0, 0.626], [0.102, 0.626], [0, 0.714]]
-  const COLOURS = [WHITE, PINK, TEAL, '#ffb347', '#9b5cff', '#15151a', '#ff5a3c', '#7dff9a']
+  const gap = T.r * 2 * 1.04
+  const TRI = []
+  for (let row = 0; row < 5; row++) {
+    const n = row + 1, z = 0.5 + row * gap * 0.866, x0 = -(n - 1) * gap / 2
+    for (let i = 0; i < n; i++) TRI.push([x0 + i * gap, z])
+  }
+  const ORDER = [1, 9, 12, 7, 8, 15, 14, 3, 10, 6, 11, 2, 13, 4, 5]
+  const RACK = [[0, -0.78], ...Array.from({ length: 15 }, (_, i) => {
+    const slot = ORDER.indexOf(i + 1)
+    return TRI[slot]
+  })]
+  const COLOURS = [WHITE, '#ffd54a', '#2d6bff', '#e53935', '#7b3cff', '#ff8c2a', '#2ecc55', '#8b1a2a', '#15151a', '#ffe082', '#7aa8ff', '#ff8a80', '#b388ff', '#ffb74d', '#81c784', '#c48b8b']
   const POCKETS = [[-T.hw, -T.hl], [T.hw, -T.hl], [-T.hw, 0], [T.hw, 0], [-T.hw, T.hl], [T.hw, T.hl]]
-  const ballThings = COLOURS.map(color => plot.ball({ size: [T.r * 2, T.r * 2, T.r * 2], color, glow: color === WHITE ? 0.3 : 0.1 }))
-  const cue = plot.box({ size: [0.02, 0.02, 1], color: '#fff36b', glow: 2.5, visible: false })
-  const ghost = plot.ball({ size: [0.1, 0.1, 0.1], color: WHITE, glow: 1.8, opacity: 0.4, visible: false })
-  const aimLine = plot.box({ size: [0.014, 0.014, 1], color: WHITE, glow: 2.2, opacity: 0.75, visible: false })
-  const powerRail = plot.box({ size: [0.09, 1.25, 0.09], color: '#120818', glow: 0.5, visible: false })
-  const powerFill = plot.box({ size: [0.07, 0.08, 0.07], color: GOLD, glow: 2.6, visible: false })
-  const ballNums = COLOURS.slice(1).map((_, i) => plot.words(String(i + 1), { at: spot([T.x, T.y, T.z]), size: 0.045, color: WHITE, glow: 0.6, visible: false }))
-  const SEAT_POOL = [T.x, T.y + 1.22, T.z + 0.08]
+  const ballThings = COLOURS.map(color => plot.ball({ size: [T.r * 2, T.r * 2, T.r * 2], color, glow: color === WHITE ? 0.35 : 0.12 }))
+  const cue = plot.box({ size: [0.018, 0.018, 1], color: '#fff36b', glow: 2.5, visible: false })
+  const ghost = plot.ball({ size: [0.1, 0.1, 0.1], color: '#ff8a3a', glow: 2.2, opacity: 0.55, visible: false })
+  const aimLine = plot.box({ size: [0.012, 0.012, 1], color: WHITE, glow: 2.4, opacity: 0.8, visible: false })
+  const powerRail = plot.box({ size: [0.1, 1.35, 0.1], color: '#0a0610', glow: 0.6, visible: false })
+  const powerFill = plot.box({ size: [0.078, 0.08, 0.078], color: GOLD, glow: 2.8, visible: false })
+  const SEAT_POOL = [T.x, T.y + 0.68, T.z + 0.28]
   const poolEye = () => plot.place(spot(SEAT_POOL))
-  const poolLabel = label([8.5, LEVEL.club + 1.62, -2.3], { size: 0.15, turn: -90 })
-  const poolRecord = label([8.48, LEVEL.club + 1.95, -2.3], { size: 0.11, color: GOLD, turn: -90 })
-  const shootPad = pad(T.x, LEVEL.club, T.z, 2.1, 2.4, 3.4)
+  const poolLabel = label([T.x, T.y + 0.62, T.z - T.hl - 0.08], { size: 0.1 })
+  const poolRecord = label([T.x, T.y + 0.78, T.z - T.hl - 0.08], { size: 0.08, color: GOLD })
+  const shootPad = pad(T.x, LEVEL.club, T.z, 1.4, 2.2, 2.65)
   const poolStand = post(6.9, LEVEL.club, -2.15, WHITE)
   const poolPosts = stakePosts(-2.3)
   const poolAction = post(8.3, LEVEL.club, -3.3, TEAL, 1.2)
-  const pg = { mode: 'off', balls: [], a: '', b: '', turn: '', pots: [0, 0], shots: 0, down: 0, step: 'aim', angle: 0, from: 0, due: 0, rolling: false, shooter: '', queued: 0, until: 0 }
+  const pg = { mode: 'off', balls: [], a: '', b: '', turn: '', group: 0, ga: 0, gb: 0, pots: [0, 0], shots: 0, down: 0, step: 'aim', angle: 0, from: 0, due: 0, rolling: false, shooter: '', queued: 0, until: 0, was: [] }
   const poolDuel = duel('pool', 'pool', [T.x, T.z], poolPosts, poolAction)
+  const groupOf = i => (i >= 1 && i <= 7 ? 1 : i >= 9 ? 2 : 0)
+  const gName = g => (g === 1 ? 'SOLIDS' : g === 2 ? 'STRIPES' : 'OPEN TABLE')
   const drawBalls = () => {
-    pg.balls.forEach((b, i) => ballThings[i].set({ at: spot([T.x + b.x, T.y, T.z + b.z]), visible: !b.in }))
-    ballNums.forEach((w, i) => {
-      const b = pg.balls[i + 1]
-      w.set({ at: spot([T.x + b.x, T.y + 0.055, T.z + b.z]), visible: !!(b && !b.in) })
+    let stack = 0
+    pg.balls.forEach((b, i) => {
+      if (!i) return ballThings[0].set({ at: spot([T.x + b.x, T.y, T.z + b.z]), visible: !b.in })
+      if (b.in) {
+        ballThings[i].set({ visible: true, at: spot([T.x + T.hw + 0.2, T.y + 0.02, T.z + 0.62 - stack * 0.11]) })
+        stack++
+      } else ballThings[i].set({ at: spot([T.x + b.x, T.y, T.z + b.z]), visible: true })
     })
   }
   const rack = () => {
     pg.balls = RACK.map(([x, z]) => ({ x, z, vx: 0, vz: 0, in: false }))
-    Object.assign(pg, { shots: 0, down: 0, pots: [0, 0], rolling: false, step: 'aim', angle: 0 })
+    Object.assign(pg, { shots: 0, down: 0, pots: [0, 0], group: 0, ga: 0, gb: 0, rolling: false, step: 'aim', angle: 0, was: [] })
     drawBalls()
   }
   const myShot = () => !pg.rolling && (pg.mode === 'solo' || (pg.mode === 'match' && poolDuel.d.phase === 'play' && pg.turn === me))
   const power = () => { const u = ((plot.time - pg.from) * 0.9) % 2; return Math.max(0.08, u < 1 ? u : 2 - u) }
+  const hudBalls = () => {
+    const sol = [1, 2, 3, 4, 5, 6, 7].filter(i => !pg.balls[i]?.in).join(' ') || '—'
+    const str = [9, 10, 11, 12, 13, 14, 15].filter(i => !pg.balls[i]?.in).join(' ') || '—'
+    return `SOLIDS ${sol}   STRIPES ${str}`
+  }
   const poolShow = () => {
     const d = poolDuel.d, mine = myShot()
-    if (mine) shootPad.use(pg.step === 'aim' ? 'fix your aim' : 'shoot', press, { reach: 2.8 })
+    if (mine) shootPad.use(pg.step === 'aim' ? 'fix your aim' : 'shoot', press, { reach: 1.55 })
     shootPad.set({ visible: mine })
     cue.set({ visible: mine })
     ghost.set({ visible: mine })
@@ -1223,13 +1384,13 @@ export default function (plot) {
     powerRail.set({ visible: mine })
     powerFill.set({ visible: mine })
     poolStand.set({ visible: OPEN.pool && !poolTaken() })
-    poolRecord(best('pool.best') ? `Pool best: ${best('pool.best')} shots` : 'Pool best: —')
+    poolRecord(best('pool.best') ? `8-ball best: ${best('pool.best')} shots` : '8-ball best: —')
     if (!OPEN.pool && !OPEN.matches) return poolLabel('Pool: opening soon')
-    if (pg.mode === 'solo' || pg.mode === 'shown') poolLabel(`Solo: ${pg.down} of 7 down in ${pg.shots} shots`)
+    if (pg.mode === 'solo' || pg.mode === 'shown') poolLabel(`${hudBalls()}  ·  you ${gName(pg.group)}  ·  ${pg.shots} shots`)
     else if (pg.mode === 'match') {
       const turn = d.phase !== 'play' ? 'match over' : pg.turn === me ? 'your shot' : pg.turn === d.a ? 'pink to shoot' : 'teal to shoot'
-      poolLabel(`${d.a === me ? 'You' : 'Pink'} ${pg.pots[0]} : ${pg.pots[1]} ${d.b === me ? 'You' : 'Teal'}, ${turn}`)
-    } else poolLabel(d.phase === 'offer' ? `Challenge open: ${STAKES[d.stake]} coins each` : d.phase === 'pay' ? 'Match made: waiting for the stake' : d.phase === 'busy' ? 'A match is on' : best('pool.best') ? `House record: cleared in ${best('pool.best')} shots` : 'No record yet: clear the rack')
+      poolLabel(`${d.a === me ? 'You' : 'Pink'} ${gName(pg.ga)}  ·  ${d.b === me ? 'You' : 'Teal'} ${gName(pg.gb)}  ·  ${turn}`)
+    } else poolLabel(d.phase === 'offer' ? `Challenge open: ${STAKES[d.stake]} coins each` : d.phase === 'pay' ? 'Match made: waiting for the stake' : d.phase === 'busy' ? 'A match is on' : best('pool.best') ? `House 8-ball: ${best('pool.best')} shots` : '8-ball: first pot is your group, then the 8')
   }
   const nextShot = () => { pg.step = 'aim'; pg.due = plot.time + 45; poolShow() }
   /** One step of the balls rolling. Returns whether any still moves. */
@@ -1251,21 +1412,22 @@ export default function (plot) {
       if (Math.abs(b.x) > T.hw - T.r && !mouthX) { b.x = Math.sign(b.x) * (T.hw - T.r); b.vx *= -0.8 }
       if (Math.abs(b.z) > T.hl - T.r && !mouthZ) { b.z = Math.sign(b.z) * (T.hl - T.r); b.vz *= -0.8 }
     })
-    for (let i = 0; i < 8; i++) for (let j = i + 1; j < 8; j++) {
+    const nBalls = pg.balls.length
+    for (let i = 0; i < nBalls; i++) for (let j = i + 1; j < nBalls; j++) {
       const a = pg.balls[i], b = pg.balls[j]
       if (a.in || b.in) continue
       const dx = b.x - a.x, dz = b.z - a.z, apart = Math.hypot(dx, dz)
       if (apart >= T.r * 2 || apart === 0) continue
       const nx = dx / apart, nz = dz / apart, closing = (a.vx - b.vx) * nx + (a.vz - b.vz) * nz, overlap = (T.r * 2 - apart) / 2
       a.x -= nx * overlap; a.z -= nz * overlap; b.x += nx * overlap; b.z += nz * overlap
-      if (closing > 0) { const hit = closing * 0.975; a.vx -= nx * hit; a.vz -= nz * hit; b.vx += nx * hit; b.vz += nz * hit }
+      if (closing > 0) { const bump = closing * 0.975; a.vx -= nx * bump; a.vz -= nz * bump; b.vx += nx * bump; b.vz += nz * bump }
     }
     return moving
   }
   const strike = (angle, strength, who) => {
     const speed = 1.2 + 4.3 * strength / 1000, c = pg.balls[0]
     c.vx = Math.sin(angle / 1000) * speed; c.vz = Math.cos(angle / 1000) * speed
-    Object.assign(pg, { rolling: true, shooter: who, step: 'roll' })
+    Object.assign(pg, { rolling: true, shooter: who, step: 'roll', was: pg.balls.map(b => b.in) })
     sound('hit', [T.x + c.x, T.y, T.z + c.z], 0.5)
     poolShow()
   }
@@ -1276,6 +1438,28 @@ export default function (plot) {
     if (pg.mode === 'match') poolDuel.tell('shot', { n: pg.shots, a: angle, p: strength })
     strike(angle, strength, me)
   }
+  const roomAt = (x, z, skip) => pg.balls.every((b, i) => i === skip || b.in || Math.hypot(b.x - x, b.z - z) > T.r * 2 + 0.005)
+  const respot = (i, z0) => {
+    const b = pg.balls[i], spots = i ? [[RACK[i][0], RACK[i][1]], [0, 0.5], [0, 0], [0.12, 0], [-0.12, 0]] : [[0, z0 ?? -0.78], [0.12, -0.78], [-0.12, -0.78], [0.24, -0.78], [-0.24, -0.78], [0.36, -0.78], [-0.36, -0.78]]
+    const at = spots.find(([x, z]) => roomAt(x, z, i)) || spots[0]
+    b.in = false; b.vx = b.vz = 0; b.x = at[0]; b.z = at[1]
+  }
+  const shooterGroup = who => (pg.mode === 'match' ? (who === pg.a ? pg.ga : pg.gb) : pg.group)
+  const assignGroup = (who, g) => {
+    if (pg.mode === 'match') {
+      if (who === pg.a) { pg.ga = g; pg.gb = g === 1 ? 2 : 1 }
+      else { pg.gb = g; pg.ga = g === 1 ? 2 : 1 }
+    } else pg.group = g
+  }
+  const endSoloRack = (ok, msg) => {
+    if (ok) {
+      const record = best('pool.best')
+      if (!record || pg.shots < record) { plot.keep('pool.best', pg.shots); plot.say(`${msg} ${pg.shots} shots: a new house record!`, 5); sound('level-up', [T.x, T.y, T.z]) }
+      else plot.say(`${msg} ${pg.shots} shots. The house record is ${record}.`, 5)
+    } else plot.say(msg, 5)
+    pg.mode = 'shown'; pg.until = plot.time + 5
+    return poolShow()
+  }
   /** The table after a shot, as its shooter saw it settle: every screen takes this as what happened. */
   const settled = (res, who) => {
     pg.rolling = false
@@ -1283,35 +1467,53 @@ export default function (plot) {
       b.vx = b.vz = 0; b.in = res.b[i * 2] === 9999
       if (!b.in) { b.x = res.b[i * 2] / 1000; b.z = res.b[i * 2 + 1] / 1000 }
     })
-    const down = pg.balls.filter((b, i) => i && b.in).length, got = Math.max(0, down - pg.down), foul = pg.balls[0].in
-    pg.down = down; pg.shots++
-    if (foul) {
-      // The cue ball went down: it comes back behind the line, wherever there is room.
-      const c = pg.balls[0]
-      c.in = false; c.z = -0.78
-      c.x = [0, 0.12, -0.12, 0.24, -0.24, 0.36, -0.36].find(x => pg.balls.every((b, i) => !i || b.in || Math.hypot(b.x - x, b.z - c.z) > T.r * 2 + 0.005)) ?? 0
-    }
+    const was = pg.was.length === pg.balls.length ? pg.was : pg.balls.map(() => false)
+    const fresh = i => !was[i] && pg.balls[i].in
+    const cueIn = fresh(0), eightIn = fresh(8)
+    const solids = [1, 2, 3, 4, 5, 6, 7].filter(fresh), stripes = [9, 10, 11, 12, 13, 14, 15].filter(fresh)
+    pg.down = pg.balls.filter((b, i) => i && b.in).length
+    pg.shots++
+    if (cueIn) respot(0)
+    if (eightIn && pg.shots === 1) respot(8)
     drawBalls()
+    const g = shooterGroup(who)
+    const mineIn = g === 1 ? solids.length : g === 2 ? stripes.length : solids.length + stripes.length
+    const clearBefore = g && [1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15].every(i => groupOf(i) !== g || was[i])
     if (pg.mode === 'solo') {
-      if (down === 7 || pg.shots >= 30) {
-        const record = best('pool.best')
-        if (down === 7 && (!record || pg.shots < record)) { plot.keep('pool.best', pg.shots); plot.say(`Cleared in ${pg.shots} shots: a new house record!`, 5); sound('level-up', [T.x, T.y, T.z]) }
-        else plot.say(down === 7 ? `Cleared in ${pg.shots} shots. The house record is ${record}.` : `That was your 30 shots: ${down} of 7 down.`, 5)
-        pg.mode = 'shown'; pg.until = plot.time + 5
-        return poolShow()
+      if (eightIn && pg.shots === 1) {
+        plot.say('The 8 went down on the break. It is back on the spot.', 4)
+        return nextShot()
       }
-      if (who === me && foul) plot.say('The cue ball went down. It is back behind the line.', 3)
+      if (eightIn) {
+        if (clearBefore && !cueIn) return endSoloRack(true, '8-ball. You win.')
+        return endSoloRack(false, cueIn ? 'Cue ball in on the 8. You lose.' : 'The 8 went down too soon. You lose.')
+      }
+      if (cueIn && who === me) plot.say('Cue ball in. It is back behind the line.', 3)
+      if (!pg.group && !cueIn) {
+        if (solids.length && !stripes.length) { assignGroup(who, 1); if (who === me) plot.say('You are SOLIDS. Clear 1 to 7, then the 8.', 4) }
+        else if (stripes.length && !solids.length) { assignGroup(who, 2); if (who === me) plot.say('You are STRIPES. Clear 9 to 15, then the 8.', 4) }
+      }
+      if (pg.shots >= 40) return endSoloRack(false, `That was 40 shots. ${pg.down} down.`)
       return nextShot()
     }
-    const d = poolDuel.d, side = who === d.a ? 0 : 1, other = who === d.a ? d.b : d.a
-    pg.pots[side] += got
-    if (pg.pots[side] >= 4) return poolDuel.finish(who)
-    if (pg.shots >= 60) return poolDuel.finish(pg.pots[0] === pg.pots[1] ? 'draw' : pg.pots[0] > pg.pots[1] ? d.a : d.b)
-    if (!got || foul) pg.turn = other
-    if (pg.turn === me) plot.say(foul ? 'Their cue ball went down. Your shot.' : got ? 'Potted! Shoot again.' : 'Your shot.', 3)
+    const d = poolDuel.d, other = who === d.a ? d.b : d.a
+    if (eightIn && pg.shots === 1) {
+      if (pg.turn === me) plot.say('The 8 went down on the break. It is back. Your shot.', 3)
+      return nextShot()
+    }
+    if (eightIn) {
+      return poolDuel.finish(clearBefore && !cueIn ? who : other)
+    }
+    if (!g && !cueIn) {
+      if (solids.length && !stripes.length) { assignGroup(who, 1); if (who === me) plot.say('You are SOLIDS. They are stripes.', 4) }
+      else if (stripes.length && !solids.length) { assignGroup(who, 2); if (who === me) plot.say('You are STRIPES. They are solids.', 4) }
+    }
+    if (pg.shots >= 60) return poolDuel.finish('draw')
+    if (!mineIn || cueIn) pg.turn = other
+    if (pg.turn === me) plot.say(cueIn ? 'Their cue ball went down. Your shot.' : mineIn ? 'Potted. Shoot again.' : 'Your shot.', 3)
     nextShot()
   }
-  const validTable = b => Array.isArray(b) && b.length === 16 && b.every(n => Number.isInteger(n) && Math.abs(n) <= 9999)
+  const validTable = b => Array.isArray(b) && b.length === 32 && b.every(n => Number.isInteger(n) && Math.abs(n) <= 9999)
   const poolTaken = () => { const d = poolDuel.d; return pg.mode !== 'off' || d.phase === 'play' || d.phase === 'busy' || (d.phase === 'pay' && (d.a === me || d.b === me)) }
   const soloPool = () => {
     if (poolTaken()) { pg.queued++; return plot.say('Your game of pool starts as soon as the table is free.', 4) }
@@ -1319,14 +1521,14 @@ export default function (plot) {
     pg.mode = 'solo'
     rack()
     poolEye()
-    plot.say('Table in front of you. E locks the guideline, E again shoots. The bar on your left is power.', 7)
+    plot.say('8-ball, table fills the view. E locks the guideline, E again shoots. Left bar is power. First pot is your group, then the 8.', 8)
     nextShot()
     poolDuel.show()
   }
   const poolFree = () => { if (!poolTaken() && pg.queued > 0) { pg.queued--; soloPool() } }
   poolDuel.d.game = {
     busy: () => pg.mode === 'solo' || pg.mode === 'shown' || pg.queued > 0,
-    begin: (a, b) => { Object.assign(pg, { mode: 'match', a, b, turn: a }); rack(); if (a === me || b === me) { poolEye(); plot.say(`The table is on you. First to pot 4. ${a === me ? 'You break.' : 'Your rival breaks.'}`, 5) } nextShot() },
+    begin: (a, b) => { Object.assign(pg, { mode: 'match', a, b, turn: a }); rack(); if (a === me || b === me) { poolEye(); plot.say(`8-ball. First pot is your group, then the 8. ${a === me ? 'You break.' : 'Your rival breaks.'}`, 5) } nextShot() },
     clear: () => { if (pg.mode === 'match') { pg.mode = 'off'; rack() } plot.after(0.1, poolFree) },
     turn: () => pg.turn,
     deadline: () => (pg.rolling ? Infinity : pg.due),
@@ -1339,7 +1541,7 @@ export default function (plot) {
     },
   }
   poolStand.sells('pool-game', soloPool, { reach: 1.6 })
-  if (OPEN.pool) words('POOL  one rack  guideline + power', [6.9, LEVEL.club + 1.05, -2.15], { size: 0.1, turn: -90 })
+  if (OPEN.pool) words('8-BALL  solids & stripes  then the 8', [6.9, LEVEL.club + 1.05, -2.15], { size: 0.09, turn: -90 })
   rack()
   const playPool = dt => {
     if (pg.rolling) {
@@ -1371,12 +1573,14 @@ export default function (plot) {
       const mid = reach / 2 + 0.04
       aimLine.set({ at: spot([T.x + c.x + dx * mid, T.y + 0.02, T.z + c.z + dz * mid]), turn: [0, pg.angle * 180 / Math.PI + quarter, 0], scale: [1, 1, Math.max(0.2, reach)] })
       const pwr = pg.step === 'power' ? power() : 0.12
-      powerRail.set({ at: spot([T.x - 0.95, T.y + 0.02, T.z]) })
-      powerFill.set({ at: spot([T.x - 0.95, T.y + 0.02, T.z - 0.52 + 0.52 * pwr]), scale: [1, 0.18 + 1.05 * pwr, 1], color: pwr > 0.75 ? '#ff2d2d' : pwr > 0.4 ? GOLD : TEAL, visible: true })
+      const railX = T.x - T.hw - 0.22
+      powerRail.set({ at: spot([railX, T.y + 0.02, T.z]) })
+      powerFill.set({ at: spot([railX, T.y + 0.02, T.z - 0.58 + 0.58 * pwr]), scale: [1, 0.2 + 1.15 * pwr, 1], color: pwr > 0.75 ? '#ff2d2d' : pwr > 0.4 ? GOLD : '#ffe082', visible: true })
+      ghost.set({ color: reach < 2.05 ? '#ff8a3a' : WHITE })
       const long = pg.step === 'power' ? 0.25 + 0.85 * pwr : 0.55, out = 0.1 + long / 2
       cue.set({ at: spot([T.x + c.x - dx * out, T.y + 0.04, T.z + c.z - dz * out]), turn: [0, pg.angle * 180 / Math.PI + quarter, 0], scale: [1, 1, long], color: pg.step === 'power' ? PINK : '#fff36b' })
     } else {
-      ghost.set({ visible: false }); aimLine.set({ visible: false }); powerFill.set({ visible: false }); powerRail.set({ visible: false })
+      ghost.set({ visible: false }); aimLine.set({ visible: false }); powerFill.set({ visible: false }); powerRail.set({ visible: false }); cue.set({ visible: false })
     }
   }
 
@@ -1395,6 +1599,7 @@ export default function (plot) {
   plot.changed(key => { if (key === 'darts.best') dartShow(); else if (key === 'pool.best') poolShow(); else if (key === 'book') showBook() })
   each(0.5, () => {
     dartDuel.tick(); poolDuel.tick()
+    if (dg.mode === 'pick' && plot.time > dg.until) beginSolo(GAMES[0])
     if (dg.mode === 'shown' && plot.time > dg.until) { dg.mode = 'off'; dg.log = []; clearDarts(); dartDuel.show(); dartsFree() }
     if (pg.mode === 'shown' && plot.time > pg.until) { pg.mode = 'off'; rack(); poolDuel.show(); poolFree() }
     const [name, from, to] = CHANNELS[channel()]
@@ -1407,7 +1612,10 @@ export default function (plot) {
     const p = here(), t = plot.time
     for (const r of rounds) { r.left -= dt; if (r.left <= 0) { r.left = r.seconds; r.fn() } }
     drive()
-    if (carrying && p) faceGuards(p)
+    if (carrying && p) {
+      carrying.mesh.set({ at: spot([p[0], p[1] + 2.05 + carrying.lift, p[2]]), visible: true })
+    }
+    if (hasJunk() && p) faceGuards(p)
     else {
       doorLeft.set({ turn: [0, 10 + quarter + 5 * Math.sin(t * 0.35), 0], glow: 0 })
       doorRight.set({ turn: [0, -10 + quarter + 5 * Math.sin(t * 0.4 + 1.2), 0], glow: 0 })
@@ -1421,7 +1629,7 @@ export default function (plot) {
       plot.place(spot([CAB.x, y + 0.12, -10.45]))
       setCabin(yMove)
       cabinLight.set({ glow: 0.6 + 2.4 * Math.abs(Math.sin(t * 8)) })
-      buttons.forEach((b, i) => b.set({ at: spot(buttonAt(i, y)) }))
+      setCabMenu(false, y)
       floorShown(DIR[liftRide.i], y)
       setDoors(y, u < 0.88)
       if (t > liftTick + 0.7) {
@@ -1448,8 +1656,12 @@ export default function (plot) {
     const pulse = (t * 0.55) % 5
     const blink = pulse > 4.82 || (pulse > 2.05 && pulse < 2.12)
     neonSign.set({ glow: blink ? 1.2 : 3.6 + Math.sin(t * 2.2) * 0.6, opacity: blink ? 0.7 : 1 })
-    if (!p) return
-    if (carrying) {
+    if (!p) {
+      if (cabMenu) setCabMenu(false, FLOORS[Math.max(0, floor)].y)
+      if (flight.on) { flight.on = false; chute.set({ visible: false }) }
+      return
+    }
+    if (hasJunk()) {
       if ((inHall(p) || inDoor(p)) && t > shotAt + 1.6) bang()
       else if (inYard(p) && !warned) {
         warned = true
@@ -1457,6 +1669,9 @@ export default function (plot) {
         plot.say('LEAVE. Drop the tyre or barrel. One step inside and they fire.', 4)
         sound('tick', [-2.55, 1.4, 3.15], 0.5)
       }
+    } else {
+      warned = false
+      aimed = false
     }
     if (!liftRide) {
       atFloor(floorAt(p[1]))
@@ -1465,24 +1680,51 @@ export default function (plot) {
         atFloor(1)
         plot.say('Lift reset. Lobby.', 3)
       }
+      const y = FLOORS[Math.max(0, floor)].y
+      setCabMenu(inCab(p), y, p)
     }
     if (flight.on) {
+      const step = Math.min(0.25, Math.max(0.016, dt))
       if (p[1] > flight.peak) flight.peak = p[1]
-      if (p[1] < flight.peak - 0.8 && p[1] > 2.2) {
-        chute.set({ visible: true, at: spot([p[0], p[1] + 2.1, p[2]]), turn: [180, quarter, 0], glow: 2.2 })
-        if (flight.lifts < 3 && t > flight.lastLift + 0.6) {
-          flight.lifts++
-          flight.lastLift = t
-          plot.push(spot([0, 3.5, 0.4]))
+      if (flight.prev) {
+        const inv = 1 / step
+        flight.vx = (p[0] - flight.prev[0]) * inv
+        flight.vz = (p[2] - flight.prev[2]) * inv
+        const vy = (p[1] - flight.prev[1]) * inv
+        if (!flight.fallAt && vy < -0.5 && p[1] < flight.peak - 0.8) {
+          flight.fallAt = t
+          flight.sink = Math.max(0, -vy)
         }
+      }
+      flight.prev = [p[0], p[1], p[2]]
+      const falling = flight.fallAt && t >= flight.fallAt + ROCKET.open
+      if (falling && !flight.opened) {
+        flight.opened = true
+        sound('spring-low', [p[0], p[1] + 2, p[2]], 0.5)
+        plot.say('Chute open.', 2)
+      }
+      if (falling && p[1] > 0.45) {
+        const kSink = 1 - Math.exp(-step * ROCKET.sinkEase)
+        const kXz = 1 - Math.exp(-step * ROCKET.xzEase)
+        flight.sink += (ROCKET.sink - flight.sink) * kSink
+        const hz = Math.hypot(flight.vx, flight.vz)
+        const coast = ROCKET.coast / Math.max(1, hz)
+        flight.vx += (flight.vx * coast - flight.vx) * kXz
+        flight.vz += (flight.vz * coast - flight.vz) * kXz
+        if (Math.abs(p[0]) > 10) flight.vx += -Math.sign(p[0]) * 6 * step
+        if (Math.abs(p[2]) > 10) flight.vz += -Math.sign(p[2]) * 6 * step
+        plot.push(spot([flight.vx, -flight.sink + ROCKET.gravity * step, flight.vz]))
+        chute.set({
+          visible: true,
+          at: spot([p[0], p[1] + 3.2, p[2]]),
+          turn: [180 + 5 * Math.sin(t * 1.3), quarter, 3 * Math.sin(t * 1.7)],
+          glow: 1.6,
+        })
       } else chute.set({ visible: false })
-      if (p[1] < 1.5 || t > flight.t + 6.5) {
+      if (p[1] < 0.4) {
         flight.on = false
         chute.set({ visible: false })
-        if (p[1] > 2.2) {
-          plot.place(spot([0, 0.12, 8.6]))
-          plot.say('Chute down. Driveway.', 3)
-        } else plot.say('Chute down.', 2)
+        plot.say('Chute down.', 2)
       }
     } else chute.set({ visible: false })
     drops.forEach((d, i) => {
@@ -1565,11 +1807,9 @@ export default function (plot) {
     if (floor === 0) {
       lightShow()
       if ((myThrow() || dartFly) && !liftRide) {
-        dartEye()
         const [x, y] = sight(t)
         const at = onBoard(x, y, 0.04)
         cross.set({ at })
-        dartRing.set({ at, turn: [0, -90 + quarter, 90] })
       }
       if (dartFly) {
         const u = Math.min(1, (t - dartFly.t0) / 0.32)
@@ -1577,7 +1817,6 @@ export default function (plot) {
         dartThings[dartFly.i].set({ at: [from[0] + (to[0] - from[0]) * u, from[1] + (to[1] - from[1]) * u, from[2] + (to[2] - from[2]) * u] })
         if (u >= 1) { dartFly = null; sound('hit', [BOARD.x, BOARD.y, BOARD.z], 0.55) }
       }
-      if (myShot() && !liftRide) poolEye()
       playPool(dt)
     }
   })
