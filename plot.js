@@ -314,7 +314,7 @@ export default function (plot) {
   }, { reach: 1.5 })
   const neonSign = words('The House Of Passion', [0, 8.85, 2.36], { size: 0.9, color: PINK, glow: 2.4 })
   words('The House Of Passion', [-1.75, LEVEL.deck + 3.2, -11.3], { size: 0.9, color: PINK, glow: 2 })
-  words('The House Of Passion', [0.2, 4.45, -7.48], { size: 0.28, color: PINK, glow: 1.8 })
+  words('The House Of Passion', [-4.6, 4.55, -9.85], { size: 0.28, color: PINK, glow: 1.8 })
   words('BEACH BAR', [10, 2.25, 7.4], { size: 0.3, color: TEAL, turn: -90 })
   words('ELEVATOR', [6.35, 2.75, -8.36], { size: 0.3, color: GOLD })
   words('RECEPTION', [0, 0.4, -7.62], { size: 0.26, color: GOLD })
@@ -385,8 +385,8 @@ export default function (plot) {
 
   // ---------------------------------------------------------------- Reception: she welcomes you, then walks you through the house
   const DESK = [
-    { does: 'talk to reception', line: 'Welcome to The House Of Passion. I am on the desk. Press E again: rent, buy, the games room, the apartments, or the roof bar and pool.' },
-    { does: 'ask about renting a night', line: 'To rent a night: take the lift to A, B or the Penthouse and press E at the pink post. One night, this visit. The doors are open if you only want to look.' },
+    { does: 'talk to reception', line: 'Welcome to The House Of Passion. Press E for rent, buy, games, apartments or the roof.' },
+    { does: 'ask about renting a night', line: 'To rent: lift to A, B or the Penthouse, then E at the pink post. Doors are open to look.' },
     { does: 'ask about buying a key', line: 'To buy: gold posts on those floors. A is 100,000 $PARTY, B 200,000, the Penthouse 300,000, kept for good.' },
     { does: 'ask about the games room', line: 'The basement has slots, pool, darts and the dance floor. Press E again and I will send you down.' },
     { does: 'go to the games room', line: 'The basement club. Enjoy the night.', go: 0 },
@@ -396,10 +396,10 @@ export default function (plot) {
     { does: 'go to the roof bar and pool', line: 'The roof. Bar on the left, pool ahead, cannon on the right. Watch the edge.', go: 5 },
   ]
   let deskStep = 0
-  const deskPad = pad(0, 0, -7.3, 3, 1, 0.6)
+  const deskPad = pad(0, 0, -6.95, 3.4, 1.6, 1.8)
   const deskShow = () => {
     const step = DESK[deskStep % DESK.length]
-    deskPad.use(step.does, () => {
+    const talk = () => {
       const s = DESK[deskStep % DESK.length]
       host.play('Wave')
       if (s.go !== undefined) {
@@ -411,7 +411,9 @@ export default function (plot) {
       }
       deskStep++
       deskShow()
-    }, { reach: 1.2 })
+    }
+    deskPad.use(step.does, talk, { reach: 2.4 })
+    host.use(step.does, talk, { reach: 2.6 })
   }
   deskShow()
   words('VISITOR BOOK', [-2.15, 1.22, -7.12], { size: 0.09, color: GOLD })
@@ -1261,10 +1263,10 @@ export default function (plot) {
       doorYard.set({ turn: [0, 40 + quarter + 6 * Math.sin(t * 0.32 + 0.6), 0], glow: 0 })
     }
     if (liftRide) {
-      const u = Math.min(1, (t - liftRide.t0) / liftRide.dur), ease = u * u * (3 - 2 * u)
-      const y = liftRide.from + (liftRide.to - liftRide.from) * ease
+      const u = Math.min(1, (t - liftRide.t0) / liftRide.dur)
+      const y = u < 0.88 ? liftRide.from : liftRide.to
       plot.place(spot([CAB.x, y + 0.12, CAB.z]))
-      cabinLight.set({ at: spot([CAB.x, y + 2.35, CAB.z]), glow: 2 + Math.sin(t * 8) })
+      cabinLight.set({ at: spot([CAB.x, y + 2.35, CAB.z]), glow: u < 0.88 ? 0.4 + 2.6 * Math.abs(Math.sin(t * 10)) : 2.4 })
       buttons.forEach((b, i) => b.set({ at: spot([buttonX(i), y + 1.05, -11.28]) }))
       floorShown(DIR[liftRide.i], y)
       setDoors(y, u < 0.92)
