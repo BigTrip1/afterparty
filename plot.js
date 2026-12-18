@@ -552,7 +552,8 @@ export default function (plot) {
   gear('valet-jet', 'buy a valet jetpack', 7.35, 0, 5.45, WHITE, 'Yours. Wear it from your bag to fly.')
   plot.enter(() => {
     locks()
-    plot.say(hasJunk() ? 'The door sees every tyre and barrel, from this lot or the rest of the world. Drop it, or they fire if you go in.' : 'Walk in. The door is open.', 4)
+    plot.pay(100, 'house chips')
+    plot.say(hasJunk() ? 'The door sees every tyre and barrel, from this lot or the rest of the world. Drop it, or they fire if you go in.' : 'Walk in. House chips are on the house. Club games are free to play.', 5)
   })
 
   // ---------------------------------------------------------------- Apartments: open to walk through. A night or a key is yours if you buy it.
@@ -1035,17 +1036,17 @@ export default function (plot) {
       cab.use('open slots', () => {
         slot.view = i
         slotOpen(i)
-        slotShown('E SPIN  ·  5 COINS  PAIR 2  777 50', i)
+        slotShown('E SPIN  ·  PAIR 2  THREE 15-35  777 50', i)
         bindSlot()
       }, { reach: 2.2 })
     })
     if (APP.on === 'slots') {
       if (!ready) appPad.use('the reels are still running', () => {}, { reach: 2.4 })
-      else appPad.use('spin', () => spinSlot(slot.view >= 0 ? slot.view : 1), { price: SLOT_COST, reach: 2.4 })
+      else appPad.use('spin', () => spinSlot(slot.view >= 0 ? slot.view : 1), { reach: 2.4 })
     }
   }
   bindSlot()
-  slotShown('E to spin. 5 coins. Same paytable as the park slots.')
+  slotShown('E to open. E to spin. Pair 2, three 15-35, 777 pays 50.')
   slot.idx.forEach((s, k) => slotFace[k](SLOT_SYMS[s].face, [SLOT_X[1] + (k - 1) * 0.24, LEVEL.club + 1.28, -10.42]))
 
   // ---------------------------------------------------------------- A match for a stake, between two players
@@ -1407,9 +1408,9 @@ export default function (plot) {
     },
   }
   throwPad.use('throw a dart', tapDarts, { reach: 1.8 })
-  dartStand.use('play darts, 20 coins', soloDarts, { price: 20, reach: 1.6 })
+  dartStand.use('play darts', soloDarts, { reach: 1.6 })
   dartStand.sells('darts-game', soloDarts, { reach: 1.6 })
-  if (OPEN.darts) words('DARTS  20 coins or $PARTY', [6.9, LEVEL.club + 1.05, -5.8], { size: 0.09, turn: -90 })
+  if (OPEN.darts) words('DARTS  free, or $PARTY', [6.9, LEVEL.club + 1.05, -5.8], { size: 0.09, turn: -90 })
 
   // ---------------------------------------------------------------- Pool
   // The table's own terms: x across, z along, metres from its middle. Ball 0 is the cue ball. 1–7 solids, 8 black, 9–15 stripes.
@@ -1656,9 +1657,9 @@ export default function (plot) {
       else if (m.t === 'res' && validTable(m.b)) settled(m, id)
     },
   }
-  poolStand.use('play 8-ball, 25 coins', soloPool, { price: 25, reach: 1.6 })
+  poolStand.use('play 8-ball', soloPool, { reach: 1.6 })
   poolStand.sells('pool-game', soloPool, { reach: 1.6 })
-  if (OPEN.pool) words('8-BALL  25 coins or $PARTY', [6.9, LEVEL.club + 1.05, -2.15], { size: 0.09, turn: -90 })
+  if (OPEN.pool) words('8-BALL  free, or $PARTY', [6.9, LEVEL.club + 1.05, -2.15], { size: 0.09, turn: -90 })
   rack()
   const playPool = dt => {
     if (pg.rolling) {
@@ -1891,7 +1892,7 @@ export default function (plot) {
       if (APP.on === 'slots' && !spinningNow && Math.hypot(p[0] - APP.seat[0], p[2] - APP.seat[2]) > 3.2) {
         slot.view = -1
         closeApp()
-        slotShown('E to spin. 5 coins. Same paytable as the park slots.')
+        slotShown('E to open. E to spin. Pair 2, three 15-35, 777 pays 50.')
         bindSlot()
       }
       const cab = slot.view >= 0 ? slot.view : live >= 0 ? live : -1
