@@ -1,6 +1,6 @@
 {
   "name": "The House Of Passion",
-  "about": "A neon Miami highrise: bodyguards on the door, a red and black hall, a basement club with neon slots, three apartments, a rooftop pool with volleyball, a beach bar and two cars.",
+  "about": "A neon Miami highrise: bodyguards on the door, open apartments, a basement club with neon slots, a rooftop pool, a beach bar and two supercars.",
   "shop": {
     "mint-cooler": {
       "name": "Mint cooler at the beach bar",
@@ -35,7 +35,7 @@
       "party": 150
     },
     "suv-lap": {
-      "name": "Lap of the driveway in the SUV",
+      "name": "Lap of the driveway in the gold supercar",
       "party": 120
     },
     "stay-a": {
