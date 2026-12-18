@@ -290,10 +290,7 @@ export default function (plot) {
   person('files/kat.glb', [7.05, LEVEL.club, -5.35], -90, 'Sit')
   person('files/lena.glb', [6.85, LEVEL.club, -2.05], -90, 'Sit')
   person('files/ivy.glb', [4.55, LEVEL.club, -5.55], 40, 'Sit')
-  person('files/nina.glb', [2.05, LEVEL.club, -9.55], 15, 'Sit')
   person('files/mia.glb', [-2.8, LEVEL.club, -4.1], 25, 'Dance')
-  person('files/party-queen.glb', [1.6, LEVEL.club, -1.8], -40, 'Dance')
-  person('files/zoe.glb', [-7.35, LEVEL.club, -7.15], 95, 'Wave')
   person('files/chef.glb', [9.48, 0, 7.35], 90, 'Idle')
   for (const [x, z, turn] of [[7.05, -5.35, -90], [6.85, -2.05, -90], [4.55, -5.55, 40], [2.05, -9.55, 15], [6.55, -3.7, -90], [4.25, -3.7, 90]]) {
     model('files/chair.glb', [x, LEVEL.club, z], { turn })
@@ -386,12 +383,12 @@ export default function (plot) {
   // ---------------------------------------------------------------- Reception: she welcomes you, then walks you through the house
   const DESK = [
     { does: 'talk to reception', line: 'Welcome to The House Of Passion. Press E for rent, buy, games, apartments or the roof.' },
-    { does: 'ask about renting a night', line: 'To rent: lift to A, B or the Penthouse, then E at the pink post. Doors are open to look.' },
-    { does: 'ask about buying a key', line: 'To buy: gold posts on those floors. A is 100,000 $PARTY, B 200,000, the Penthouse 300,000, kept for good.' },
+    { does: 'ask about renting a night', line: 'Walk the living rooms free. A night at the pink post unlocks the private suite for this visit.' },
+    { does: 'ask about buying a key', line: 'A gold key unlocks that suite every time you come. A 100k, B 200k, Penthouse 300k $PARTY.' },
     { does: 'ask about the games room', line: 'The basement has slots, pool, darts and the dance floor. Press E again and I will send you down.' },
     { does: 'go to the games room', line: 'The basement club. Enjoy the night.', go: 0 },
     { does: 'ask about the apartments', line: 'A, B and the Penthouse are open to walk through. Press E again and I will take you to A.' },
-    { does: 'go to Apartment A', line: 'Apartment A. Walk in and look around. Pink post to rent, gold to buy.', go: 2 },
+    { does: 'go to Apartment A', line: 'Apartment A. Living room is open. Pink post or gold key for the suite.', go: 2 },
     { does: 'ask about the roof', line: 'The roof has the pool, volleyball, the bar, the cannon and the view. Press E again and I will send you up.' },
     { does: 'go to the roof bar and pool', line: 'The roof. Bar on the left, pool ahead, cannon on the right. Watch the edge.', go: 5 },
   ]
@@ -437,7 +434,10 @@ export default function (plot) {
   model('files/suit.glb', [1.2, 1.15, -7.2], { turn: 0, scale: 0.35 })
   pad(-1.15, 0, -7.15, 0.4, 1.2, 0.4).sells('shades', () => { plot.say('Yours. Wear them from your bag, anywhere in the world.', 5); sound('coins', [-1.15, 1, -7.15], 0.4) }, { reach: 1.3 })
   pad(1.2, 0, -7.2, 0.5, 1.4, 0.5).sells('white-suit', () => { plot.say('Yours. Wear it from your bag, anywhere in the world.', 5); sound('coins', [1.2, 1, -7.2], 0.4) }, { reach: 1.3 })
-  plot.enter(() => plot.say(carrying ? 'The door sees what is in your hands. Drop the tyre or barrel, or they fire if you go in.' : 'The House Of Passion: walk in, the door is open.', 4))
+  plot.enter(() => {
+    locks()
+    plot.say(carrying ? 'The door sees what is in your hands. Drop the tyre or barrel, or they fire if you go in.' : 'The House Of Passion: walk in, the door is open.', 4)
+  })
 
   // ---------------------------------------------------------------- Apartments: open to walk through. A night or a key is yours if you buy it.
   const homes = [
@@ -445,9 +445,19 @@ export default function (plot) {
   ].map(h => ({
     ...h, stay: false,
     night: post(8.3, h.y, -9.05, PINK), keys: post(5.95, h.y, -9.05, GOLD),
+    bed: box(-3.28, h.y, -6.18, -2.12, h.y + 2.28, -5.92, { solid: true, color: '#1a1a22', glow: 0.2 }),
+    bath: box(-1.54, h.y, -8.18, -1.16, h.y + 2.28, -7.02, { solid: true, color: '#1a1a22', glow: 0.2 }),
   }))
-  const checkIn = h => { h.stay = true; plot.say(`Checked in: ${h.name} is yours for this visit.`, 5); sound('level-up', [6.8, h.y + 1, -9]) }
-  const welcome = h => { plot.say(`Your key is ${h.name}, now and every time you come.`, 5); sound('lever', [6.8, h.y + 1, -9]) }
+  const openHome = h => h.stay || plot.owns(h.key)
+  const locks = () => {
+    for (const h of homes) {
+      const shut = !openHome(h)
+      h.bed.set({ solid: shut, visible: shut, opacity: shut ? 1 : 0 })
+      h.bath.set({ solid: shut, visible: shut, opacity: shut ? 1 : 0 })
+    }
+  }
+  const checkIn = h => { h.stay = true; locks(); plot.say(`Checked in: the private suite in ${h.name} is yours tonight.`, 5); sound('level-up', [6.8, h.y + 1, -9]) }
+  const welcome = h => { locks(); plot.say(`Your key opens the private suite in ${h.name}, every visit.`, 5); sound('lever', [6.8, h.y + 1, -9]) }
   homes[0].night.sells('stay-a', () => checkIn(homes[0]), { reach: 1.3 })
   homes[1].night.sells('stay-b', () => checkIn(homes[1]), { reach: 1.3 })
   homes[2].night.sells('stay-ph', () => checkIn(homes[2]), { reach: 1.3 })
@@ -456,9 +466,13 @@ export default function (plot) {
   homes[2].keys.sells('key-ph', () => welcome(homes[2]), { reach: 1.3 })
   for (const h of homes) {
     words(h.name.replace('the ', '').toUpperCase(), [6.8, h.y + 2.5, -8.75], { size: 0.2, color: GOLD, turn: 180 })
-    words('Walk in and look. A night, pink post', [8.25, h.y + 1.1, -9.05], { size: 0.08, turn: -90 })
+    words('Living room open. Suite: pink night or gold key', [8.25, h.y + 1.1, -9.05], { size: 0.08, turn: -90 })
     words('The key, kept for good', [6, h.y + 1.1, -9.05], { size: 0.09, turn: 90 })
+    words('Private suite', [-2.7, h.y + 2.42, -6.05], { size: 0.1, color: GOLD })
+    h.bed.use('the private suite', () => plot.say(openHome(h) ? 'Your suite. Make yourself at home.' : 'Private. A night at the pink post, or the gold key.', 4), { reach: 1.4 })
+    h.bath.use('the private bath', () => plot.say(openHome(h) ? 'Your bath.' : 'Private. Rent a night or buy the key.', 3), { reach: 1.3 })
   }
+  locks()
 
   // ---------------------------------------------------------------- Drinks at the three bars
   // A drink is poured where its buyer can see it, and goes down as they stand there.
