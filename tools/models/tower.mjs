@@ -36,7 +36,8 @@ export function tower(m, solid) {
     m.box('glowPink', [mid - 0.1, TOP + 2.6, 2.75], [mid + 0.1, TOP + 3.1, 2.95], WHITE, { skip: 'd' })
     // A steel channel up the front with one bold line of pink light in it.
     m.box('exteriorMetal', [mid - 0.17, 0.5, front], [mid + 0.17, TOP + 1.3, front + 0.02], STEEL, { skip: 'b' })
-    m.box('glowPink', [mid - 0.09, 0.6, front + 0.02], [mid + 0.09, TOP + 1.2, front + 0.06], WHITE, { skip: 'b' })
+    m.box('glowPink', [mid - 0.11, 0.4, front + 0.02], [mid + 0.11, TOP + 1.2, front + 0.08], WHITE, { skip: 'b' })
+    m.box('glowTeal', [mid - 0.04, 0.5, front + 0.08], [mid + 0.04, TOP + 1.1, front + 0.11], WHITE, { skip: 'b' })
   }
 
   // Floors. The solid is see-through and the floor you see lies just under its top, so feet stand on what is drawn.
@@ -77,6 +78,8 @@ export function tower(m, solid) {
   m.box('satin', [IN.x0, lobby, face], [IN.x1, LEVEL.club, face + 0.1], WHITE, { skip: 'b' })
   m.box('glowTeal', [IN.x0, LEVEL.club - 0.24, face + 0.1], [IN.x1, LEVEL.club - 0.16, face + 0.13], WHITE, { skip: 'b' })
   m.box('glowPink', [IN.x0, LEVEL.a - 0.36, face], [IN.x1, LEVEL.a - 0.28, face + 0.04], WHITE, { skip: 'b' })
+  m.box('glowPink', [IN.x0, 0.08, face], [IN.x1, 0.22, face + 0.08], WHITE, { skip: 'b' })
+  m.box('glowTeal', [IN.x0, 0.02, face + 0.02], [IN.x1, 0.08, face + 0.1], WHITE, { skip: 'b' })
   // plot.js writes the name at z 2.36, from y 8.85, about 10 m wide: this stays behind it.
   m.box('satin', [-6.3, 8.1, face], [6.3, 10.6, face + 0.05], '#0b0a12', { skip: 'b' })
   m.box('glowTeal', [-6.4, 10.6, face], [6.4, 10.68, face + 0.09], WHITE, { skip: 'b' })
@@ -259,8 +262,9 @@ export function tower(m, solid) {
   // The entrance: a dark portal with a pink outline and gold light in its sides, under a canopy with a lit underside on two gold columns.
   for (const s of [-1, 1]) {
     m.box('exteriorGloss', [s * 2.28 - 0.14, 0, 2.14], [s * 2.28 + 0.14, 3.62, 2.48], CHAR)
-    m.box('glowPink', [s * 2.28 - 0.035, 0.1, 2.48], [s * 2.28 + 0.035, 3.44, 2.52], WHITE, { skip: 'b' })
-    m.box('glowGold', [s * 2 - 0.015, 0.2, 2.2], [s * 2 + 0.015, 3.1, 2.42], WHITE)
+    m.box('glowPink', [s * 2.28 - 0.05, 0.08, 2.48], [s * 2.28 + 0.05, 3.5, 2.56], WHITE, { skip: 'b' })
+    m.box('glowGold', [s * 2 - 0.03, 0.15, 2.2], [s * 2 + 0.03, 3.15, 2.44], WHITE)
+    m.box('glowTeal', [s * 2.28 - 0.02, 0.2, 2.56], [s * 2.28 + 0.02, 3.4, 2.6], WHITE, { skip: 'b' })
   }
   m.box('exteriorGloss', [-2.14, 3.26, 2.14], [2.14, 3.62, 2.48], CHAR)
   m.box('glowPink', [-2.315, 3.4, 2.48], [2.315, 3.47, 2.52], WHITE, { skip: 'b' })

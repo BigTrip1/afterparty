@@ -9,6 +9,8 @@ export function front(m, solid) {
   // Pavement along the tower, a pink marble path to the door, the asphalt, and a crossing in front of the door.
   m.box('tile', [-11.95, 0, OUT.z1], [11.95, 0.04, 4.4], '#f1dcc4', { skip: 'd' })
   m.box('marble', [-2, 0, OUT.z1], [2, 0.05, 4.4], '#ffc4dc', { skip: 'd' })
+  for (const s of [-1, 1]) m.box('glowPink', [s * 1.92 - 0.03, 0.05, OUT.z1], [s * 1.92 + 0.03, 0.09, 4.35], PINK, { skip: 'd' })
+  for (let k = 0; k < 6; k++) m.box('glowTeal', [-1.7 + k * 0.68, 0.05, 4.15], [-1.5 + k * 0.68, 0.12, 4.32], TEAL, { skip: 'd' })
   m.box('asphalt', [-11.95, 0, 4.4], [5.95, 0.035, 11.95], '#55565e', { skip: 'd' })
   for (let k = 0; k < 5; k++) m.box('paint', [-1.8 + k * 0.8, 0.035, 4.6], [-1.4 + k * 0.8, 0.042, 6.9], '#f4f4f4', { skip: 'd' })
   for (let k = 0; k < 9; k++) m.box('glowPink', [-11.4 + k * 2.1, 0, 11.7], [-11.25 + k * 2.1, 0.45, 11.85], PINK)
@@ -28,6 +30,7 @@ export function front(m, solid) {
   solid(mid - 1.1, 0, z - 1.1, mid + 1.1, 0.55, z + 1.1, true)
   m.cyl('marble', [mid, 0, z], 1.3, 0.55, WHITE, { seg: 24 })
   m.cyl('glowPink', [mid, 0.2, z], 1.32, 0.06, PINK, { seg: 24, caps: 'none' })
+  m.cyl('glowTeal', [mid, 0.12, z], 1.18, 0.05, TEAL, { seg: 24, caps: 'none' })
   m.cyl('glowTeal', [mid, 0.55, z], 1.12, 0.02, TEAL, { seg: 24, caps: 'top' })
   m.cyl('marble', [mid, 0.55, z], 0.28, 0.75, WHITE, { seg: 12, r2: 0.16 })
   m.cyl('marble', [mid, 1.3, z], 0.62, 0.1, WHITE, { seg: 16, r2: 0.7 })

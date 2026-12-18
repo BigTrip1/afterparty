@@ -223,6 +223,7 @@ export default function (plot) {
   model('files/tower.glb')
   model('files/front.glb')
   model('files/lobby.glb')
+  model('files/scareface.glb', [0, LEVEL.ph + 1.7, 2.28])
   model('files/club.glb', [0, LEVEL.club, 0])
   model('files/home-a.glb', [0, LEVEL.a, 0])
   model('files/home-b.glb', [0, LEVEL.b, 0])
@@ -323,12 +324,12 @@ export default function (plot) {
   const barPad = pad(9.35, 0, 7.35, 0.9, 1.6, 0.9)
   mixer.use('talk to the bartender', barLine, { reach: 1.6 })
   barPad.use('talk to the bartender', barLine, { reach: 1.5 })
-  const neonSign = words('The House Of Passion', [0, 8.85, 2.36], { size: 0.9, color: PINK, glow: 2.4 })
-  words('The House Of Passion', [-1.75, LEVEL.deck + 3.2, -11.3], { size: 0.9, color: PINK, glow: 2 })
-  words('The House Of Passion', [-4.6, 4.55, -9.85], { size: 0.28, color: PINK, glow: 1.8 })
-  words('BEACH BAR', [10, 2.25, 7.4], { size: 0.3, color: TEAL, turn: -90 })
-  words('ELEVATOR', [6.35, 2.85, -8.42], { size: 0.32, color: GOLD, glow: 1.6 })
-  words('RECEPTION', [0, 0.4, -7.62], { size: 0.26, color: GOLD })
+  const neonSign = words('The House Of Passion', [0, 8.85, 2.36], { size: 0.9, color: PINK, glow: 3.4 })
+  words('The House Of Passion', [-1.75, LEVEL.deck + 3.2, -11.3], { size: 0.9, color: PINK, glow: 3 })
+  words('The House Of Passion', [-4.6, 4.55, -9.85], { size: 0.28, color: PINK, glow: 2.4 })
+  words('BEACH BAR', [10, 2.25, 7.4], { size: 0.3, color: TEAL, glow: 2.2, turn: -90 })
+  words('ELEVATOR', [6.35, 2.85, -8.42], { size: 0.32, color: GOLD, glow: 2.4 })
+  words('RECEPTION', [0, 0.4, -7.62], { size: 0.26, color: GOLD, glow: 1.6 })
   // Six lamps is the most a plot may have: the hall, the door, three in the club and one over the pool.
   const lamp = (x, y, z, color, reach, strength) => plot.lamp({ at: spot([x, y, z]), color, reach, strength })
   lamp(0, 3.7, -3, '#ffd7a0', 15, 1.8)
@@ -345,17 +346,18 @@ export default function (plot) {
   ]
   /** Which of FLOORS someone whose feet are at y is on. The pool's floor counts as the roof. */
   const floorAt = y => (y < LEVEL.club - 0.3 ? 1 : y < LEVEL.a - 0.3 ? 0 : y < LEVEL.b - 0.3 ? 2 : y < LEVEL.ph - 0.3 ? 3 : y < LEVEL.deck - 1.3 ? 4 : 5)
-  const buttonX = i => 6.42 + 0.38 * i
+  const COL = [6.52, 7.15, 7.78], ROW = [1.42, 0.98]
   const CAB = { x: 7.15, z: -9.85 }
   const PANEL_Z = -11.18
+  const buttonAt = (i, y) => [COL[i % 3], y + ROW[Math.floor(i / 3)], PANEL_Z]
   const inCab = p => !!p && p[0] > 5.85 && p[0] < 8.55 && p[2] > -11.4 && p[2] < -8.52
   let liftRide = null, liftTick = 0
-  const cabinLight = plot.ball({ at: spot([CAB.x, 2.35, CAB.z]), size: [0.28, 0.08, 0.28], color: GOLD, glow: 2.8 })
-  const cabFloor = plot.box({ size: span([2.85, 0.06, 2.55]), color: '#3a3224', glow: 0.55, solid: false })
-  const cabCeil = plot.box({ size: span([2.85, 0.06, 2.55]), color: '#1c1c24', glow: 0.7, solid: false })
-  const cabBack = plot.box({ size: span([2.85, 2.15, 0.05]), color: '#22222c', glow: 0.25, solid: false })
-  const cabLeft = plot.box({ size: span([0.05, 2.15, 2.4]), color: '#1a1a22', solid: false })
-  const cabRight = plot.box({ size: span([0.05, 2.15, 2.4]), color: '#1a1a22', solid: false })
+  const cabinLight = plot.ball({ at: spot([CAB.x, 2.35, CAB.z]), size: [0.42, 0.1, 0.42], color: PINK, glow: 3.6 })
+  const cabFloor = plot.box({ size: span([2.85, 0.06, 2.55]), color: '#3a3224', glow: 1.2, solid: false })
+  const cabCeil = plot.box({ size: span([2.85, 0.06, 2.55]), color: PINK, glow: 2.6, solid: false })
+  const cabBack = plot.box({ size: span([2.85, 2.15, 0.05]), color: '#16161e', glow: 0.8, solid: false })
+  const cabLeft = plot.box({ size: span([0.05, 2.15, 2.4]), color: TEAL, glow: 1.4, solid: false })
+  const cabRight = plot.box({ size: span([0.05, 2.15, 2.4]), color: PINK, glow: 1.4, solid: false })
   const setCabin = y => {
     cabFloor.set({ at: spot([CAB.x, y + 0.02, CAB.z]) })
     cabCeil.set({ at: spot([CAB.x, y + 2.28, CAB.z]) })
@@ -385,22 +387,36 @@ export default function (plot) {
     plot.say(`Doors closing. Lift to ${to.name}.`, 2)
   }
   const BTN = [WHITE, GOLD, PINK, TEAL, '#9b5cff', '#2f7dff']
-  const buttons = FLOORS.map((f, i) => pad(buttonX(i), 1.12, PANEL_Z, 0.32, 0.32, 0.12, { opacity: 1, color: BTN[i], glow: 2.2 }).use(`elevator to ${f.name}`, () => goLift(i), { reach: 1.25 }))
+  const TAG = ['CLUB', 'LOBBY', 'APT A', 'APT B', 'PENT', 'ROOF']
+  const buttons = FLOORS.map((f, i) => {
+    const [x, y] = buttonAt(i, 0)
+    return pad(x, y, PANEL_Z, 0.36, 0.26, 0.12, { opacity: 1, color: BTN[i], glow: 3 }).use(`go to ${TAG[i]}: ${f.name}`, () => goLift(i), { reach: 1.45 })
+  })
+  const tags = TAG.map((t, i) => {
+    const [x, y] = buttonAt(i, 0)
+    return words(t, [x, y + 0.07, PANEL_Z + 0.08], { size: 0.085, color: WHITE, glow: 3 })
+  })
+  const pickSign = words('PICK A FLOOR', [7.15, 1.82, PANEL_Z + 0.06], { size: 0.12, color: GOLD, glow: 2.2 })
   let floor = -1
-  const DIR = ['CLUB', 'LOBBY', 'A', 'B', 'PH', 'ROOF']
-  const LIST = 'CLUB  LOBBY  A  B  PH  ROOF'
+  const DIR = ['CLUB', 'LOBBY', 'APT A', 'APT B', 'PENT', 'ROOF']
+  const LIST = 'CLUB  LOBBY  APT A  APT B  PENT  ROOF'
   let floorSign = null, floorText = '', dirSign = null
   const floorShown = (text, y) => {
     if (text !== floorText) {
       floorText = text
       if (floorSign) floorSign.remove()
-      floorSign = words(text, [8.28, y + 1.85, CAB.z], { size: 0.14, color: GOLD, turn: -90 })
-    } else if (floorSign) floorSign.set({ at: spot([8.28, y + 1.85, CAB.z]) })
-    if (!dirSign) dirSign = words(LIST, [8.28, y + 1.52, CAB.z], { size: 0.08, color: WHITE, turn: -90 })
-    else dirSign.set({ at: spot([8.28, y + 1.52, CAB.z]) })
+      floorSign = words(`NOW  ${text}`, [8.28, y + 1.92, CAB.z], { size: 0.13, color: GOLD, glow: 2.4, turn: -90 })
+    } else if (floorSign) floorSign.set({ at: spot([8.28, y + 1.92, CAB.z]) })
+    if (!dirSign) dirSign = words(LIST, [8.28, y + 1.58, CAB.z], { size: 0.075, color: WHITE, glow: 1.2, turn: -90 })
+    else dirSign.set({ at: spot([8.28, y + 1.58, CAB.z]) })
+    pickSign.set({ at: spot([7.15, y + 1.82, PANEL_Z + 0.06]) })
+    tags.forEach((w, i) => {
+      const [x, yy] = buttonAt(i, y)
+      w.set({ at: spot([x, yy + 0.07, PANEL_Z + 0.08]) })
+    })
   }
-  const doorL = plot.box({ size: span([1.42, 2.25, 0.06]), color: GOLD, glow: 0.9, solid: false })
-  const doorR = plot.box({ size: span([1.42, 2.25, 0.06]), color: GOLD, glow: 0.9, solid: false })
+  const doorL = plot.box({ size: span([1.42, 2.25, 0.06]), color: GOLD, glow: 1.8, solid: false })
+  const doorR = plot.box({ size: span([1.42, 2.25, 0.06]), color: GOLD, glow: 1.8, solid: false })
   const setDoors = (y, shut) => {
     const gap = shut ? 0 : 1.38
     doorL.set({ at: spot([CAB.x - 0.74 - gap, y + 0.05, -8.58]) })
@@ -410,7 +426,7 @@ export default function (plot) {
   const atFloor = n => {
     if (n === floor) return
     floor = n
-    buttons.forEach((b, i) => b.set({ at: spot([buttonX(i), FLOORS[n].y + 1.12, PANEL_Z]), visible: i !== n }))
+    buttons.forEach((b, i) => b.set({ at: spot(buttonAt(i, FLOORS[n].y)), visible: true, glow: i === n ? 4.5 : 2.6, opacity: i === n ? 0.55 : 1 }))
     floorShown(DIR[n], FLOORS[n].y)
     setDoors(FLOORS[n].y, false)
     setCabin(FLOORS[n].y)
@@ -673,36 +689,39 @@ export default function (plot) {
     sound('tick', [-6.75, LEVEL.ph + 1, 2.95], 0.35)
   }, { reach: 1.4 })
   words('TELESCOPE', [-6.75, LEVEL.ph + 1.25, 2.95], { size: 0.1, color: TEAL })
-  // Roof cannon: E to climb in, E to fire. A chute opens on the way down.
-  const CANNON = { x: 7.55, y: LEVEL.deck, z: 1.15 }
-  box(CANNON.x - 0.55, CANNON.y, CANNON.z - 0.55, CANNON.x + 0.55, CANNON.y + 0.38, CANNON.z + 0.55, { color: '#141418' })
+  // Roof cannon on the front-right deck, aimed over the edge: E to climb in, E to fire. A chute opens on the way down.
+  const CANNON = { x: 7.35, y: LEVEL.deck, z: 0.95 }
+  box(CANNON.x - 0.7, CANNON.y, CANNON.z - 0.5, CANNON.x + 0.7, CANNON.y + 0.46, CANNON.z + 0.55, { color: '#1a120c' })
+  box(CANNON.x - 0.62, CANNON.y + 0.42, CANNON.z - 0.2, CANNON.x + 0.62, CANNON.y + 0.58, CANNON.z + 0.72, { color: GOLD, glow: 0.7 })
+  for (const x of [-0.72, 0.72]) box(CANNON.x + x - 0.08, CANNON.y, CANNON.z - 0.38, CANNON.x + x + 0.08, CANNON.y + 0.64, CANNON.z + 0.38, { color: GOLD, glow: 0.45 })
   const cannonBarrel = plot.box({
-    at: spot([CANNON.x, CANNON.y + 0.85, CANNON.z + 0.55]),
-    size: span([0.38, 0.38, 1.7]),
+    at: spot([CANNON.x, CANNON.y + 0.82, CANNON.z + 0.7]),
+    size: span([0.44, 0.44, 2.15]),
     turn: [38, quarter, 0],
-    color: '#2a2a32',
-    glow: 0.4,
+    color: GOLD,
+    glow: 1.1,
   })
-  const chute = plot.cone({ size: [2.4, 2.6, 2.4], color: PINK, glow: 1.2, visible: false })
+  plot.ball({ at: spot([CANNON.x, CANNON.y + 1.22, CANNON.z + 1.55]), size: [0.42, 0.42, 0.42], color: '#fff2a8', glow: 2.4 })
+  const chute = plot.cone({ size: [3.4, 2.4, 3.4], color: PINK, glow: 1.8, visible: false, turn: [180, quarter, 0] })
   let inCannon = false, flight = { on: false, t: 0, peak: 0, lastLift: 0, lifts: 0 }
   const fireCannon = () => {
     inCannon = false
     flight = { on: true, t: plot.time, peak: 0, lastLift: 0, lifts: 0 }
-    plot.push(spot([0, 16, 12]))
+    plot.push(spot([0, 18, 14]))
     sound('blast', [CANNON.x, CANNON.y + 1, CANNON.z], 0.9)
     sound('thrust', [CANNON.x, CANNON.y + 1, CANNON.z], 0.7)
     plot.say('Fired. Chute opening. You will land on this plot.', 5)
   }
-  pad(CANNON.x, CANNON.y, CANNON.z, 1.3, 1.2, 1.3).use('climb into the cannon, or fire', () => {
+  pad(CANNON.x, CANNON.y, CANNON.z, 1.6, 1.4, 1.6).use('climb into the cannon, or fire', () => {
     const p = here()
     if (!p || p[1] < LEVEL.deck - 0.4) return
     if (inCannon) { fireCannon(); return }
     inCannon = true
-    plot.place(spot([CANNON.x, CANNON.y + 0.55, CANNON.z + 0.15]))
+    plot.place(spot([CANNON.x, CANNON.y + 0.62, CANNON.z + 0.1]))
     plot.say('You chose this: E fires you off the roof. A chute opens as you fall. You land on this plot.', 7)
     sound('lever', [CANNON.x, CANNON.y + 1, CANNON.z], 0.45)
-  }, { reach: 1.6 })
-  words('CANNON  E in, E fire  (you chose)', [CANNON.x, CANNON.y + 1.55, CANNON.z], { size: 0.11, color: GOLD })
+  }, { reach: 1.8 })
+  words('CANNON  E in, E fire  (you chose)', [CANNON.x, CANNON.y + 1.7, CANNON.z], { size: 0.13, color: GOLD })
   // A net across the pool and a ball for free volleyball.
   box(-2.62, LEVEL.pool + 0.85, -2.95, -2.38, LEVEL.deck + 1.35, 1.85, { color: WHITE, opacity: 0.55, glow: 0.6, solid: false })
   for (const z of [-2.9, -0.5, 1.8]) box(-2.7, LEVEL.pool, z - 0.04, -2.3, LEVEL.deck + 1.4, z + 0.04, { color: GOLD, glow: 1.2 })
@@ -832,52 +851,84 @@ export default function (plot) {
     plot.say(`${why}. Combo x${swimCombo}: ${n} coins.`, 3)
   }
 
-  // Neon slots: sit at the cabinet, the reels come out, the game rolls the prize. Jackpot 100. Hit rate is high.
-  const SYMBOL = {
-    'slot-jackpot': { col: ['#ff2d2d', '#ff2d2d', '#ff2d2d'], glow: 3.4, line: 'JACKPOT' },
-    'slot-major': { col: [GOLD, GOLD, GOLD], glow: 2.9, line: 'TRIPLE BAR' },
-    'slot-sevens': { col: ['#ff2d2d', '#ff2d2d', GOLD], glow: 2.5, line: 'SEVENS' },
-    'slot-bars': { col: [GOLD, GOLD, TEAL], glow: 2.1, line: 'DOUBLE BAR' },
-    'slot-cherries': { col: [PINK, PINK, '#334'], glow: 1.9, line: 'CHERRIES' },
-    'slot-play': { col: [TEAL, PINK, GOLD], glow: 1.3, line: 'the reels turn' },
-  }
-  const SLOT_PAY = { 'slot-jackpot': 100, 'slot-major': 50, 'slot-sevens': 25, 'slot-bars': 15, 'slot-cherries': 8, 'slot-play': 0 }
-  const SLOT_COL = ['#ff2d2d', GOLD, PINK, TEAL, WHITE]
-  const slotSpin = { i: -1, until: 0, hold: 0, prize: 'slot-play', from: 0 }
+  // Neon slots: E sits you in the cabinet (the reels fill the view). E on the spin button pays 10 coins; wins come from the till.
+  const SLOT_COST = 10
   const SLOT_X = [2.45, 3.95, 5.45]
+  const SLOT_PAYS = [
+    { face: ['7', '7', '7'], col: ['#ff2d2d', '#ff2d2d', '#ff2d2d'], glow: 3.6, pay: 100, line: 'JACKPOT 777', w: 1 },
+    { face: ['BAR', 'BAR', 'BAR'], col: [GOLD, GOLD, GOLD], glow: 3.0, pay: 50, line: 'TRIPLE BAR', w: 2 },
+    { face: ['7', '7', 'BAR'], col: ['#ff2d2d', '#ff2d2d', GOLD], glow: 2.5, pay: 25, line: 'SEVENS', w: 5 },
+    { face: ['BAR', 'BAR', '7'], col: [GOLD, GOLD, '#ff2d2d'], glow: 2.1, pay: 15, line: 'DOUBLE BAR', w: 8 },
+    { face: ['CH', 'CH', '7'], col: [PINK, PINK, '#ff2d2d'], glow: 1.9, pay: 8, line: 'CHERRIES', w: 14 },
+    { face: ['CH', 'BAR', '7'], col: [PINK, GOLD, '#445566'], glow: 1.2, pay: 0, line: 'No win', w: 70 },
+  ]
+  const SLOT_COL = ['#ff2d2d', GOLD, PINK, TEAL, WHITE]
+  const slot = { i: -1, until: 0, from: 0, row: SLOT_PAYS[5], faces: ['7', 'BAR', 'CH'] }
+  const slotEye = i => plot.place(spot([SLOT_X[i], LEVEL.club + 1.34, -10.16]))
   const slotReels = SLOT_X.map(x => [-0.24, 0, 0.24].map(dx => box(x + dx - 0.09, LEVEL.club + 1.0, -10.51, x + dx + 0.09, LEVEL.club + 1.64, -10.47, { color: GOLD, glow: 1.8, solid: false })))
-  const slotShown = label([3.95, LEVEL.club + 0.68, -9.85], { size: 0.11, color: GOLD })
-  slotShown('E to sit and spin. Jackpot 100. Most spins pay.')
-  SLOT_X.forEach((x, i) => {
-    model('files/slot.glb', [x, LEVEL.club, -10.85])
-    pad(x, LEVEL.club, -9.85, 0.95, 1.5, 0.8).sells('slot-spin', prize => {
-      const id = SYMBOL[prize] ? prize : 'slot-play'
-      slotSpin.i = i
-      slotSpin.from = plot.time
-      slotSpin.until = plot.time + 2.2
-      slotSpin.hold = plot.time + 4.6
-      slotSpin.prize = id
-      plot.place(spot([x, LEVEL.club + 0.52, -10.12]))
-      slotShown('The cabinet opens. Reels turning...')
-      plot.say('The cabinet opens. Sit tight.', 3)
-      sound('reel', [x, LEVEL.club + 1.2, -10.7], 0.7)
-      plot.after(2.15, () => {
-        const n = SLOT_PAY[id] || 0, look = SYMBOL[id]
-        slotReels[i].forEach((r, k) => r.set({ color: look.col[k], glow: look.glow }))
-        sound(n >= 50 ? 'level-up' : n ? 'coins' : 'reel-stop', [x, LEVEL.club + 1.2, -10.7], 0.8)
-        if (n) {
-          award(n, look.line, [x, LEVEL.club + 1.15, -10.2])
-          slotShown(`${look.line}  ${n} coins`)
-          plot.say(`${look.line}: ${n} gold coins from the till.`, 5)
-        } else {
-          slotShown('The reels turn. Spin again.')
-          plot.say('Close. Spin again.', 4)
-        }
-        slotSpin.until = plot.time
-      })
-    }, { reach: 1.6 })
-  })
-  words('NEON SLOTS   JACKPOT 100   most spins pay', [3.95, LEVEL.club + 2.28, -10.48], { size: 0.11, color: GOLD, glow: 1.8 })
+  const slotShown = label([3.95, LEVEL.club + 0.72, -9.7], { size: 0.12, color: GOLD })
+  const spinPad = pad(3.95, LEVEL.club + 0.45, -10.05, 0.55, 0.7, 0.45, { color: PINK, glow: 2.2, opacity: 0.85 })
+  spinPad.set({ visible: false })
+  SLOT_X.forEach(x => model('files/slot.glb', [x, LEVEL.club, -10.85]))
+  const sitPads = SLOT_X.map(x => pad(x, LEVEL.club, -9.72, 0.9, 1.4, 0.7))
+  const pickPay = () => {
+    let r = Math.random() * 100
+    for (const row of SLOT_PAYS) { r -= row.w; if (r < 0) return row }
+    return SLOT_PAYS[SLOT_PAYS.length - 1]
+  }
+  const bindSlot = () => {
+    sitPads.forEach((p, i) => {
+      if (slot.i === i) p.use('stand up from the slots', () => {
+        plot.place(spot([SLOT_X[i], LEVEL.club + 0.12, -9.45]))
+        slot.i = -1
+        spinPad.set({ visible: false })
+        slotShown('E to sit. Paytable above. Spin is 10 coins.')
+        plot.say('You stood up.', 2)
+        bindSlot()
+      }, { reach: 1.9 })
+      else p.use('sit at the slots', () => {
+        slot.i = i
+        slotEye(i)
+        spinPad.set({ visible: true, at: spot([SLOT_X[i], LEVEL.club + 0.52, -10.02]), color: PINK, glow: 2.6, opacity: 0.9 })
+        slotShown('E the pink button to spin. 10 coins. JACKPOT 100.')
+        plot.say('Reels fill the view. Paytable: 777=100  BAR=50  77=25  2BAR=15  CHERRY=8. Spin is 10 coins.', 7)
+        sound('lever', [SLOT_X[i], LEVEL.club + 1, -10.5], 0.4)
+        bindSlot()
+      }, { reach: 1.6 })
+    })
+    if (slot.i >= 0 && plot.time >= slot.until) {
+      spinPad.set({ visible: true })
+      spinPad.use('spin the reels', () => {
+        if (slot.i < 0 || plot.time < slot.until) return
+        const row = pickPay(), i = slot.i, x = SLOT_X[i]
+        slot.row = row
+        slot.from = plot.time
+        slot.until = plot.time + 2.4
+        spinPad.set({ visible: false })
+        slotShown('Reels spinning...')
+        sound('reel', [x, LEVEL.club + 1.2, -10.7], 0.75)
+        plot.after(2.35, () => {
+          slot.until = plot.time
+          slot.faces = row.face
+          sound(row.pay >= 50 ? 'level-up' : row.pay ? 'coins' : 'reel-stop', [x, LEVEL.club + 1.2, -10.7], 0.85)
+          if (row.pay) {
+            award(row.pay, row.line, [x, LEVEL.club + 1.15, -10.2])
+            slotShown(`${row.line}  +${row.pay} coins`)
+            plot.say(`${row.line}: ${row.pay} coins from the till.`, 5)
+          } else {
+            slotShown('No win. E the pink button to spin again.')
+            plot.say('No win. Spin again for 10 coins.', 4)
+          }
+          bindSlot()
+        })
+      }, { price: SLOT_COST, reach: 1.8 })
+    }
+  }
+  bindSlot()
+  slotShown('E to sit. Spin 10 coins. JACKPOT 100.')
+  words('NEON SLOTS', [3.95, LEVEL.club + 2.55, -10.48], { size: 0.16, color: GOLD, glow: 1.6 })
+  words('PAYTABLE  777=100  BAR BAR BAR=50  77=25', [3.95, LEVEL.club + 2.36, -10.48], { size: 0.1, color: WHITE })
+  words('DOUBLE BAR=15  CHERRIES=8  SPIN=10 COINS', [3.95, LEVEL.club + 2.22, -10.48], { size: 0.1, color: GOLD })
 
   // ---------------------------------------------------------------- A match for a stake, between two players
   // The stake is coins, never $PARTY, and the match itself costs nothing more. One player opens a challenge; another takes it by paying
@@ -1370,7 +1421,7 @@ export default function (plot) {
       plot.place(spot([CAB.x, y + 0.12, -10.45]))
       setCabin(yMove)
       cabinLight.set({ glow: 0.6 + 2.4 * Math.abs(Math.sin(t * 8)) })
-      buttons.forEach((b, i) => b.set({ at: spot([buttonX(i), y + 1.12, PANEL_Z]) }))
+      buttons.forEach((b, i) => b.set({ at: spot(buttonAt(i, y)) }))
       floorShown(DIR[liftRide.i], y)
       setDoors(y, u < 0.88)
       if (t > liftTick + 0.7) {
@@ -1396,7 +1447,7 @@ export default function (plot) {
     }
     const pulse = (t * 0.55) % 5
     const blink = pulse > 4.82 || (pulse > 2.05 && pulse < 2.12)
-    neonSign.set({ glow: blink ? 0.15 : 2.5, opacity: blink ? 0.25 : 1 })
+    neonSign.set({ glow: blink ? 1.2 : 3.6 + Math.sin(t * 2.2) * 0.6, opacity: blink ? 0.7 : 1 })
     if (!p) return
     if (carrying) {
       if ((inHall(p) || inDoor(p)) && t > shotAt + 1.6) bang()
@@ -1418,7 +1469,7 @@ export default function (plot) {
     if (flight.on) {
       if (p[1] > flight.peak) flight.peak = p[1]
       if (p[1] < flight.peak - 0.8 && p[1] > 2.2) {
-        chute.set({ visible: true, at: spot([p[0], p[1] + 2.4, p[2]]) })
+        chute.set({ visible: true, at: spot([p[0], p[1] + 2.1, p[2]]), turn: [180, quarter, 0], glow: 2.2 })
         if (flight.lifts < 3 && t > flight.lastLift + 0.6) {
           flight.lifts++
           flight.lastLift = t
@@ -1447,24 +1498,24 @@ export default function (plot) {
       })
     } else if (burstAt) { burstAt = null; coinsFx.forEach(c => c.set({ visible: false })) }
     {
-      const open = slotSpin.i >= 0 && t < slotSpin.hold
-      if (open && !liftRide) plot.place(spot([SLOT_X[slotSpin.i], LEVEL.club + 0.52, -10.12]))
+      const seated = slot.i >= 0
+      if (seated && !liftRide) slotEye(slot.i)
+      const spinning = seated && t < slot.until
+      const look = slot.row
       slotReels.forEach((row, i) => {
-        const u = slotSpin.i === i && t < slotSpin.hold ? Math.min(1, (t - slotSpin.from) / 0.45) : 0
-        const spinning = slotSpin.i === i && t < slotSpin.until
-        const look = SYMBOL[slotSpin.prize]
+        const live = slot.i === i
+        const u = live && seated ? 1 : 0
         row.forEach((r, k) => {
-          const z = -10.51 + 0.32 * u
-          const y0 = LEVEL.club + 1.0 - 0.08 * u, y1 = LEVEL.club + 1.64 + 0.18 * u
+          const z = -10.51 + 0.28 * u
+          const y0 = LEVEL.club + 1.0 - 0.06 * u, y1 = LEVEL.club + 1.64 + 0.14 * u
           r.set({
-            at: spot([SLOT_X[i] + (k - 1) * (0.24 + 0.06 * u), y0, z]),
-            size: span([0.18 + 0.08 * u, y1 - y0, 0.04 + 0.03 * u]),
-            color: spinning ? SLOT_COL[(Math.floor(t * 22) + k * 2) % 5] : slotSpin.i === i && look ? look.col[k] : SLOT_COL[(Math.floor(t * 4) + i + k) % 5],
-            glow: spinning ? 3.4 : slotSpin.i === i && look ? look.glow : 1.6 + Math.sin(t * 3 + k),
+            at: spot([SLOT_X[i] + (k - 1) * (0.24 + 0.05 * u), y0, z]),
+            size: span([0.18 + 0.07 * u, y1 - y0, 0.04 + 0.03 * u]),
+            color: live && spinning ? SLOT_COL[(Math.floor(t * 22) + k * 2) % 5] : live ? look.col[k] : SLOT_COL[(Math.floor(t * 4) + i + k) % 5],
+            glow: live && spinning ? 3.6 : live ? look.glow : 1.5 + Math.sin(t * 3 + k),
           })
         })
       })
-      if (slotSpin.i >= 0 && t > slotSpin.hold) slotSpin.i = -1
     }
     vball.set({ at: spot([volley.x, volley.y, volley.z]) })
     if (volley.air) {

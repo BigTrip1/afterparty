@@ -1,6 +1,6 @@
 // The inside of each level: the red and black entrance hall, the basement club, the apartments and the roof.
 // Each is made with its own floor at y = 0 and put at its level by plot.js; the solids are given where they really are.
-import { IN, LIFT, POOL, BUTTONS, BUTTON_X, STAIRS, TABLE, BOARD, LEVEL, HIGH, THICK, SKIN as g } from './layout.mjs'
+import { IN, LIFT, POOL, BUTTONS, STAIRS, TABLE, BOARD, LEVEL, HIGH, THICK, SKIN as g } from './layout.mjs'
 
 const WHITE = '#ffffff', BLACK = '#17171c', COAL = '#26262d', RED = '#8f1220', GOLD = '#e6bd5e', PINK = '#f79ac0', TEAL = '#4fd2c6', GLASS = '#9fe6e6'
 
@@ -47,8 +47,12 @@ function kit(m, solid, dy = 0) {
       m.box('brushed', [LIFT.x1 - 0.05, 0, LIFT.z0], [LIFT.x1, high, LIFT.z1], col)
       m.box('paint', [LIFT.x0, high - 0.03, LIFT.z0], [LIFT.x1, high - 0.01, LIFT.z1], COAL, { skip: 'u' })
       m.box('glowWhite', [LIFT.x0 + 0.5, high - 0.05, LIFT.z0 + 0.5], [LIFT.x1 - 0.5, high - 0.03, LIFT.z1 - 0.5], WHITE, { skip: 'u' })
-      m.box('gloss', [BUTTON_X(0) - 0.25, 0.85, LIFT.z0 + 0.05], [BUTTON_X(5) + 0.25, 1.5, LIFT.z0 + 0.08], BLACK)
-      BUTTONS.forEach(([, mat], i) => m.box(mat, [BUTTON_X(i) - 0.11, 1.05, LIFT.z0 + 0.08], [BUTTON_X(i) + 0.11, 1.3, LIFT.z0 + 0.1], WHITE))
+      m.box('gloss', [6.22, 0.78, LIFT.z0 + 0.05], [8.12, 1.86, LIFT.z0 + 0.08], BLACK)
+      m.box('glowGold', [6.28, 1.72, LIFT.z0 + 0.08], [8.06, 1.82, LIFT.z0 + 0.1], WHITE)
+      BUTTONS.forEach(([, mat], i) => {
+        const x = [6.52, 7.15, 7.78][i % 3], y = [1.42, 0.98][Math.floor(i / 3)]
+        m.box(mat, [x - 0.16, y, LIFT.z0 + 0.08], [x + 0.16, y + 0.26, LIFT.z0 + 0.12], WHITE)
+      })
       m.box('fabric', [LIFT.x0 + 0.3, 0.02, LIFT.z0 + 0.3], [LIFT.x1 - 0.3, 0.03, LIFT.z1 - 0.2], RED, { skip: 'd' })
     },
     /** A row of bottles, lit from within. */
@@ -67,6 +71,10 @@ export function lobby(m, solid) {
   k.liner('stucco', RED, 1.1, H)
   k.liner('chrome', GOLD, 1.08, 1.14, false, 0.08)
   m.box('gloss', [IN.x0, H - 0.06, IN.z0], [IN.x1, H - 0.02, IN.z1], BLACK, { skip: 'u' })
+  m.box('glowPink', [IN.x0 + 0.08, H - 0.16, IN.z0 + 0.08], [IN.x1 - 0.08, H - 0.08, IN.z0 + 0.16], WHITE)
+  m.box('glowGold', [IN.x0 + 0.08, H - 0.16, IN.z1 - 0.16], [IN.x1 - 0.08, H - 0.08, IN.z1 - 0.08], WHITE)
+  m.box('glowPink', [IN.x0 + 0.08, H - 0.16, IN.z0 + 0.08], [IN.x0 + 0.16, H - 0.08, IN.z1 - 0.08], WHITE)
+  m.box('glowTeal', [IN.x1 - 0.16, H - 0.16, IN.z0 + 0.08], [IN.x1 - 0.08, H - 0.08, IN.z1 - 0.08], WHITE)
   for (const x of [-5.4, 0, 5.4]) for (const z of [-6.6, -3, 0.4]) {
     m.box('chrome', [x - 0.9, H - 0.09, z - 0.9], [x + 0.9, H - 0.06, z + 0.9], GOLD, { skip: 'u' })
     m.box('glowWarm', [x - 0.8, H - 0.1, z - 0.8], [x + 0.8, H - 0.09, z + 0.8], WHITE, { skip: 'u' })
@@ -74,6 +82,7 @@ export function lobby(m, solid) {
   // The red carpet from the door to the desk, edged in gold, and gold columns on the walls.
   m.box('fabric', [-1.3, 0.03, -7.4], [1.3, 0.045, 1.9], RED, { skip: 'd' })
   for (const s of [-1, 1]) m.box('chrome', [s * 1.36 - 0.03, 0.03, -7.4], [s * 1.36 + 0.03, 0.05, 1.9], GOLD, { skip: 'd' })
+  for (const s of [-1, 1]) m.box('glowPink', [s * 1.42 - 0.02, 0.04, -7.4], [s * 1.42 + 0.02, 0.07, 1.9], WHITE, { skip: 'd' })
   for (const s of [-1, 1]) for (const z of [-2.9, -0.5, 1.6]) m.box('chrome', [s * 8.64 - 0.1, 0, z - 0.15], [s * 8.64 + 0.1, H - 0.06, z + 0.15], GOLD)
 
   // The twin stairs: black marble, a red runner, a line of light under each step.
@@ -176,8 +185,14 @@ export function club(m, solid) {
   k.liner('concrete', '#34343c', 0, H, true)
   m.box('gloss', [IN.x0, 0, IN.z0], [IN.x1, 0.02, IN.z1], '#0e0e12', { skip: 'd' })
   m.box('paint', [IN.x0, H - 0.06, IN.z0], [IN.x1, H - 0.02, IN.z1], '#08080a', { skip: 'u' })
-  for (const z of [-9.8, -6.4]) m.box('glowWhite', [-6.5, H - 0.08, z - 0.04], [4.8, H - 0.06, z + 0.04], WHITE, { skip: 'u' })
-  for (const [x0, x1] of [[IN.x0, -4], [4, IN.x1]]) m.box('glowWhite', [x0 + 0.3, 0.02, 1.8], [x1 - 0.3, 0.06, 1.84], WHITE)
+  m.box('glowPink', [IN.x0 + 0.08, H - 0.14, IN.z0 + 0.2], [IN.x0 + 0.16, H - 0.05, IN.z1 - 0.2], WHITE)
+  m.box('glowTeal', [IN.x1 - 0.16, H - 0.14, IN.z0 + 0.2], [IN.x1 - 0.08, H - 0.05, IN.z1 - 0.2], WHITE)
+  m.box('glowPurple', [IN.x0 + 0.2, H - 0.14, IN.z0 + 0.08], [IN.x1 - 0.2, H - 0.05, IN.z0 + 0.16], WHITE)
+  m.box('glowPink', [IN.x0 + 0.2, H - 0.14, IN.z1 - 0.16], [IN.x1 - 0.2, H - 0.05, IN.z1 - 0.08], WHITE)
+  for (const z of [-9.8, -6.4]) m.box('glowPink', [-6.5, H - 0.08, z - 0.04], [4.8, H - 0.06, z + 0.04], WHITE, { skip: 'u' })
+  for (const [x0, x1] of [[IN.x0, -4], [4, IN.x1]]) m.box('glowTeal', [x0 + 0.3, 0.02, 1.8], [x1 - 0.3, 0.06, 1.84], WHITE)
+  m.box('glowPink', [-4.15, 0.03, -5.68], [4.15, 0.055, -5.62], WHITE, { skip: 'd' })
+  m.box('glowTeal', [-4.15, 0.03, -0.86], [4.15, 0.055, -0.8], WHITE, { skip: 'd' })
 
   // The dance floor: black tiles with lines of white light between them.
   for (let i = 0; i <= 8; i++) m.box('glowWhite', [-4 + i - 0.02, 0.02, -5.6], [-4 + i + 0.02, 0.028, -0.8], WHITE, { skip: 'd' })
@@ -210,8 +225,8 @@ export function club(m, solid) {
   // The bar along the left wall: a black counter lit white from below, shelves of bottles, stools.
   k.lump('paint', -7.5, 0, -10.6, -6.9, 1.08, -5.2, '#0b0b0e')
   m.box('marble', [-7.6, 1.11, -10.7], [-6.75, 1.15, -5.1], WHITE)
-  m.box('glowWhite', [-6.87, 0.06, -10.6], [-6.855, 0.12, -5.2], WHITE)
-  m.box('glowWhite', [-6.87, 0.98, -10.6], [-6.855, 1.04, -5.2], WHITE)
+  m.box('glowPink', [-6.87, 0.06, -10.6], [-6.855, 0.12, -5.2], WHITE)
+  m.box('glowTeal', [-6.87, 0.98, -10.6], [-6.855, 1.04, -5.2], WHITE)
   m.box('paint', [IN.x0 + 0.06, 0, -10.8], [IN.x0 + 0.4, 3, -5], '#0b0b0e')
   for (let row = 0; row < 3; row++) {
     m.box('glowWhite', [IN.x0 + 0.4, 1.2 + row * 0.5, -10.7], [IN.x0 + 0.62, 1.23 + row * 0.5, -5.1], WHITE)
@@ -221,7 +236,8 @@ export function club(m, solid) {
 
   // The screen wall and its sofas. The picture itself is put there by plot.js.
   m.box('paint', [-3.6, 0.9, IN.z0 + 0.06], [0.8, 3.3, IN.z0 + 0.14], '#060608')
-  m.box('glowWhite', [-3.6, 0.82, IN.z0 + 0.06], [0.8, 0.86, IN.z0 + 0.16], WHITE)
+  m.box('glowPink', [-3.6, 0.82, IN.z0 + 0.06], [0.8, 0.86, IN.z0 + 0.16], WHITE)
+  m.box('glowTeal', [-3.6, 3.3, IN.z0 + 0.06], [0.8, 3.34, IN.z0 + 0.16], WHITE)
   k.sofa(-3.6, -8.6, 0.8, -7.7, 'f', '#e9e9ee')
   k.sofa(-5.2, -10.6, -4.3, -8.9, 'l', '#e9e9ee')
   m.box('gloss', [-2.3, 0, -9.9], [-0.5, 0.35, -9.2], '#0b0b0e')
@@ -234,6 +250,8 @@ export function club(m, solid) {
   m.box('glowWhite', [TABLE.x - 0.44, 2.48, TABLE.z - 1.04], [TABLE.x + 0.44, 2.5, TABLE.z + 1.04], WHITE, { skip: 'u' })
   for (const z of [-0.8, 0.8]) m.box('chrome', [TABLE.x - 0.01, 2.62, TABLE.z + z - 0.01], [TABLE.x + 0.01, H - 0.06, TABLE.z + z + 0.01], '#999')
   m.box('glowWhite', [BOARD.x - 2.4, 0.03, BOARD.z - 0.5], [BOARD.x - 2.34, 0.036, BOARD.z + 0.5], WHITE, { skip: 'd' })
+  m.box('glowPink', [2.3, H - 0.12, -8.25], [IN.x1 - 0.1, H - 0.05, -8.17], WHITE)
+  m.box('glowTeal', [2.3, H - 0.12, -1.38], [IN.x1 - 0.1, H - 0.05, -1.3], WHITE)
 
   k.lift(H, '#2c2c33', '#34343c')
   m.box('glowWhite', [LIFT.x0, 2.6, LIFT.z1], [LIFT.x1, 2.66, LIFT.z1 + 0.02], WHITE)
@@ -354,6 +372,9 @@ export function apartment(m, solid, y, P) {
   }
   tray(-7.9, -5.3, 7.4, 1.25, 3.42)
   tray(-8.15, -11, -2.05, -6.85, 3.42)
+  box(N, [IN.x0 + 0.08, 0.04, -5.15], [IN.x0 + 0.14, 0.1, 1.72], WHITE)
+  box(N, [-7.85, 0.04, 1.72], [7.35, 0.1, 1.8], WHITE)
+  box(N, [-7.7, 0.04, -5.28], [7.2, 0.1, -5.22], WHITE)
   for (const x of [-6.5, -2.2, 2.2, 6.5]) for (const z of [-9.5, -4, -0.5]) {
     const top = (z > -6 && x < 7.4) || (x < -2 && x > -8.15 && z > -11) ? 3.42 : H - 0.004
     box('glowWarm', [x - 0.11, top - 0.01, z - 0.11], [x + 0.11, top, z + 0.11], WHITE, { skip: 'u' })
@@ -780,6 +801,9 @@ export function roof(m, solid) {
   for (const [x, z] of [[-8.4, -8.6], [-4.4, -8.6]]) m.box('paint', [x - 0.06, y, z - 0.06], [x + 0.06, y + 2.5, z + 0.06], WHITE)
   for (let i = 0; i < 9; i++) m.box('paint', [-8.5 + i * 0.52, y + 2.5, -11.3], [-8.42 + i * 0.52, y + 2.6, -8.5], WHITE)
   m.box('glowTeal', [-8.5, y + 2.46, -8.56], [-4.3, y + 2.5, -8.52], WHITE)
+  m.box('glowPink', [-8.5, y + 2.46, -11.28], [-4.3, y + 2.5, -11.24], WHITE)
+  m.box('glowPink', [IN.x0 + 0.1, y + 0.04, IN.z0 + 0.1], [IN.x1 - 0.1, y + 0.1, IN.z0 + 0.18], WHITE)
+  m.box('glowTeal', [p.x1 + 0.08, y + 0.04, p.z0], [IN.x1 - 0.1, y + 0.1, IN.z1 - 0.1], WHITE)
 
   // The elevator's house, with a neon crown (the House of Passion sign sits above on plot.js).
   m.group({ at: [0, y, 0] }, () => {
