@@ -82,6 +82,18 @@
       "model": "files/suit.glb",
       "wear": "body",
       "fit": 1.5
+    },
+    "slot-spin": {
+      "name": "A spin on the neon slots",
+      "party": 25,
+      "prizes": {
+        "slot-jackpot": { "name": "JACKPOT: 100 coins from the till", "chance": 5 },
+        "slot-major": { "name": "Triple bar: 50 coins from the till", "chance": 12 },
+        "slot-sevens": { "name": "Sevens: 25 coins from the till", "chance": 18 },
+        "slot-bars": { "name": "Double bar: 15 coins from the till", "chance": 22 },
+        "slot-cherries": { "name": "Cherries: 8 coins from the till", "chance": 28 },
+        "slot-play": { "name": "The reels turn. A spin.", "chance": 15 }
+      }
     }
   }
 }

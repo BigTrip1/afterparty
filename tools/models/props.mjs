@@ -3,7 +3,7 @@
 import { add, sub, mul, dot, cross, len, norm } from '../lib/mesh.mjs'
 import { TABLE, BOARD } from './layout.mjs'
 
-const WHITE = '#ffffff', BLACK = '#111114', GOLD = '#e6bd5e', SILVER = '#dfe3e8'
+const WHITE = '#ffffff', BLACK = '#111114', GOLD = '#e6bd5e', SILVER = '#dfe3e8', PINK = '#ff4fa8'
 
 /** A palm about 6.5 m tall. Its trunk leans a little towards +x. */
 export function palm(m) {
@@ -67,7 +67,7 @@ export function host(m) {
 
 /** The pool table: teal cloth, dark rails, six pockets, a white light under it. Its long side runs along z. */
 export function poolTable(m) {
-  const { hw, hl, top } = TABLE, c = 0.05, W = hw + 0.2, L = hl + 0.2, wood = '#2a1d18', cloth = '#0f9c92', dark = '#0c7d75'
+  const { hw, hl, top } = TABLE, c = 0.05, W = hw + 0.2, L = hl + 0.2, wood = '#1a1020', cloth = '#5b1d8f', dark = '#3a1260'
   m.box('fabric', [-hw, top - 0.04, -hl], [hw, top, hl], cloth, { skip: 'd', tile: 0.3 })
   for (const s of [-1, 1]) {
     m.box('fabric', [s < 0 ? -hw - c : hw, top - 0.02, -hl - c], [s < 0 ? -hw : hw + c, top + 0.055, hl + c], dark, { tile: 0.3 })
@@ -89,7 +89,7 @@ export function dartboard(m) {
   const s = BOARD.reach / 0.98, edge = 0.78
   m.box('paint', [-edge, -edge, 0], [edge, edge, 0.06], '#0a0a0c')
   m.face('board', [[-s, -s, 0.065], [s, -s, 0.065], [s, s, 0.065], [-s, s, 0.065]], WHITE, { uvs: [[0, 1], [1, 1], [1, 0], [0, 0]] })
-  for (const [x0, y0, x1, y1] of [[-edge, edge - 0.05, edge, edge], [-edge, -edge, edge, -edge + 0.05], [-edge, -edge, -edge + 0.05, edge], [edge - 0.05, -edge, edge, edge]]) m.box('glowWhite', [x0, y0, 0.06], [x1, y1, 0.085], WHITE)
+  for (const [x0, y0, x1, y1] of [[-edge, edge - 0.05, edge, edge], [-edge, -edge, edge, -edge + 0.05], [-edge, -edge, -edge + 0.05, edge], [edge - 0.05, -edge, edge, edge]]) m.box('glowPink', [x0, y0, 0.06], [x1, y1, 0.09], PINK)
   for (const [x0, y0, x1, y1] of [[-edge, edge - 0.016, edge, edge], [-edge, -edge, edge, -edge + 0.016], [-edge, -edge, -edge + 0.016, edge], [edge - 0.016, -edge, edge, edge]]) m.box('chrome', [x0, y0, 0.07], [x1, y1, 0.084], GOLD)
 }
 

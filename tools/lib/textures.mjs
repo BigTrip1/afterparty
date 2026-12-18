@@ -70,7 +70,7 @@ export const DARTS = { order: [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16,
 const DIGITS = ['111101101101111', '010110010010111', '111001111100111', '111001111001111', '101101111001001', '111100111001111', '111100111101111', '111001001001001', '111101111101111', '111101111001111']
 function dartboard(u, v) {
   const x = (u - 0.5) * 2 / 0.98 * DARTS.edge, y = (0.5 - v) * 2 / 0.98 * DARTS.edge, r = Math.hypot(x, y)
-  const black = [0.07, 0.07, 0.08], cream = [0.91, 0.86, 0.74], red = [0.82, 0.12, 0.16], green = [0.1, 0.56, 0.28], wire = [0.75, 0.76, 0.78]
+  const black = [0.06, 0.06, 0.07], pink = [0.92, 0.16, 0.52], wire = [0.92, 0.92, 0.95]
   if (r > DARTS.edge) return [0.05, 0.05, 0.06]
   const turn = ((Math.atan2(x, y) / (2 * Math.PI)) + 1) % 1, slot = Math.floor(turn * 20 + 0.5) % 20
   if (r > DARTS.double[1] + 1) {
@@ -78,16 +78,16 @@ function dartboard(u, v) {
     const a = slot / 20 * 2 * Math.PI, cx = 197 * Math.sin(a), cy = 197 * Math.cos(a)
     const text = String(DARTS.order[slot]), width = text.length * 4 - 1
     const px = Math.floor((x - cx) / 5 + width / 2), py = Math.floor((cy - y) / 5 + 2.5)
-    if (px >= 0 && px < width && py >= 0 && py < 5 && px % 4 < 3 && DIGITS[Number(text[Math.floor(px / 4)])][py * 3 + (px % 4)] === '1') return [0.95, 0.95, 0.95]
+    if (px >= 0 && px < width && py >= 0 && py < 5 && px % 4 < 3 && DIGITS[Number(text[Math.floor(px / 4)])][py * 3 + (px % 4)] === '1') return [0.98, 0.98, 1]
     return black
   }
-  if (r <= DARTS.bull) return red
-  if (r <= DARTS.outer) return Math.abs(r - DARTS.bull) < 0.9 ? wire : green
+  if (r <= DARTS.bull) return pink
+  if (r <= DARTS.outer) return Math.abs(r - DARTS.bull) < 0.9 ? wire : black
   for (const ring of [DARTS.outer, ...DARTS.treble, ...DARTS.double]) if (Math.abs(r - ring) < 0.9) return wire
   const across = (turn * 20 + 0.5) % 1
   if (Math.min(across, 1 - across) * (2 * Math.PI * r / 20) < 0.9) return wire
   const ring = (r >= DARTS.treble[0] && r <= DARTS.treble[1]) || r >= DARTS.double[0]
-  return ring ? (slot % 2 ? green : red) : slot % 2 ? cream : black
+  return ring ? (slot % 2 ? black : pink) : slot % 2 ? pink : black
 }
 
 // homes:textures:begin (added by the helper "homes": the apartments' floors, stone and pictures)
