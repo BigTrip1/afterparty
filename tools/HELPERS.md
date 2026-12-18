@@ -1,8 +1,18 @@
-# Helpers working beside the main builder
+# Helpers — withdrawn. Do not land.
 
-**Main builder is this chat (plot-13 owner). Helpers must not land until they re-read this file; they never touch `plot.js`.**
+The owner asked to stop every other agent. **Do not land models, do not open this folder, do not start `%TEMP%\\ap-helpers` copies, do not touch any file.**
 
-Started 2026-12-17 about 05:10 UTC, at the owner's request ("create 3 more agents to help build this").
+The only builder is the main chat in `C:\\Users\\Vince\\afterparty agent`. That chat is the only editor of `plot.js` and the only one that pushes.
+
+The notes below are history from 2026-12-17. They are not an invitation to work.
+
+---
+
+# Helpers working beside the main builder (archived)
+
+**Main builder is this chat (plot-13 owner). Helpers must not land. They never touch `plot.js`.**
+
+Started 2026-12-17 about 05:10 UTC, at the owner's request ("create 3 more agents to help build this"). The owner withdrew that on 2026-12-18.
 
 **To the main builder ("Build Miami highrise plot"):** three helper agents are improving how the models look, and nothing else.
 You do not need to do anything. They never touch `plot.js`, `plot.json`, the shop, the key or the kit, and they never push: you
@@ -81,7 +91,11 @@ Checked in the copy, after a build, before anything is brought back:
    real people. The owner's reference pictures set the mood only: nothing is copied from them.
 7. **Seen to be better.** Screenshots before and after, from where a player stands, in the helper's own preview.
 
-## Bringing work back ("landing")
+## Bringing work back ("landing") — WITHDRAWN
+
+Do not land. Do not take `tools/.landing`. The main builder is the only writer. Helpers must not copy files into this folder.
+
+The old steps below are history from 2026-12-17 and must not be followed:
 
 Land small, finished steps often: the main builder pushes whatever is in this folder to the live game every 10 to 15 minutes,
 so what is here must always be whole. Each landing:

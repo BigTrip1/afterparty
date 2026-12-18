@@ -1,9 +1,7 @@
-# STOP — main builder has taken over
+# STOP — this chat is the only builder
 
-The main builder now owns this folder. Helpers must **not land** anything until they re-read `tools/HELPERS.md`.
+The owner asked to stop every other agent. **Helpers must not land. Do not open this folder. Do not copy models. Do not touch any file.**
 
-**Do not touch `plot.js`.** Do not touch `plot.json`, the shop, the key, or the kit. Do not push to GitHub or to the live game.
+The only writer is the main builder in `C:\Users\Vince\afterparty agent`. That chat owns `plot.js`, `plot.json`, the shop, GitHub, and live-game pushes.
 
-If you still have finished `.glb` work, wait, re-read HELPERS.md, then land only the models you own into `files/` from your `%TEMP%\ap-helpers\*` copy. Anything `plot.js` should change goes in `tools/handoff/<name>.md` only.
-
-This chat is the only editor of `plot.js`.
+Do not start extra Cursor windows or `%TEMP%\ap-helpers` copies. Do not wait to land later: the invitation to land is withdrawn.

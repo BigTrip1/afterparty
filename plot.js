@@ -14,7 +14,7 @@ export default function (plot) {
   /** A box from its lowest corner to its highest. */
   const box = (x0, y0, z0, x1, y1, z1, look = {}) => plot.box({ at: spot([(x0 + x1) / 2, y0, (z0 + z1) / 2]), size: span([x1 - x0, y1 - y0, z1 - z0]), ...look })
   /** A box about a spot on the floor: unseen unless it is given a look, for the things E works on. */
-  const pad = (x, y, z, w, h, d, look = {}) => box(x - w / 2, y, z - d / 2, x + w / 2, y + h, z + d / 2, { opacity: 0, ...look })
+  const pad = (x, y, z, w, h, d, look = {}) => box(x - w / 2, y, z - d / 2, x + w / 2, y + h, z + d / 2, { opacity: 0, solid: false, ...look })
   /** A lit post to press E at. */
   const post = (x, y, z, color, high = 1) => pad(x, y, z, 0.2, high, 0.2, { opacity: 1, color, glow: 1.3 })
   const model = (file, at = [0, 0, 0], look = {}) => plot.model(file, { ...look, at: spot(at), turn: [0, (look.turn ?? 0) + quarter, 0] })
@@ -202,7 +202,20 @@ export default function (plot) {
     [-8.3, 25.2, -11.5, -4.5, 26.3, -11.1],
   ]
   // SOLIDS:END
-  for (const [x0, y0, z0, x1, y1, z1, clear] of SOLIDS) box(x0, y0, z0, x1, y1, z1, clear ? { solid: true, opacity: 0 } : { solid: true, color: '#3a3c46' })
+  // Camera sits about 1.5 m above the feet and perches on any solid whose top is between +1.5 and +2.8 m.
+  // Lobby desks are lower, so reception walks smoothly. Taller furniture and short glass in the other rooms
+  // were in that band: shrink the short ones, raise the tall ones to the ceiling so the camera ignores them.
+  const STANDS = [0, 7.2, 12.2, 16.2, 20.2, 24.2, 25.2]
+  const standY = y => STANDS.reduce((best, f) => (y + 0.05 >= f && f >= best ? f : best), 0)
+  const roomHigh = feet => (feet >= 24 ? 3.2 : feet >= 12 ? 3.55 : feet >= 7.2 ? 4.55 : 6.7)
+  for (const [x0, y0, z0, x1, y1, z1, clear] of SOLIDS) {
+    let top = y1
+    const feet = standY(y0), above = y1 - feet
+    // Leave the lobby (and its stairs) as built: reception already walks. Other floors: furniture
+    // whose top sits in the camera perch band is shrunk or raised to the ceiling.
+    if (feet > 0 && Math.abs(y0 - feet) < 0.4 && above > 1.48 && above < 2.85) top = (y1 - y0 >= 2 ? feet + roomHigh(feet) : feet + 1.12)
+    box(x0, y0, z0, x1, top, z1, clear ? { solid: true, opacity: 0 } : { solid: true, color: '#3a3c46' })
+  }
 
   // ---------------------------------------------------------------- The building
   // Where feet stand on each floor: the same numbers as tools/models/layout.mjs. The pool's floor is a metre under the deck.
@@ -219,8 +232,8 @@ export default function (plot) {
   host.loaded((_, anims) => { if (anims.includes('Wave')) host.play('Wave'); else if (anims.includes('Idle')) host.play('Idle') })
   // Palms frame the front door, off the carpet, the loop and the door opening. Roof palms stay in the quiet corners.
   for (const [x, y, z, turn, scale] of [[-4.45, 0, 3.45, -18, 1], [4.45, 0, 3.45, 18, 1], [8.05, LEVEL.deck, -9.15, 40, 0.5], [-8.05, LEVEL.deck, 1.55, 200, 0.5]]) model('files/palm.glb', [x, y, z], { turn, scale })
-  box(-4.62, 0, 3.28, -4.28, 1.55, 3.62, { solid: true, opacity: 0 })
-  box(4.28, 0, 3.28, 4.62, 1.55, 3.62, { solid: true, opacity: 0 })
+  box(-4.62, 0, 3.28, -4.28, 1.12, 3.62, { solid: true, opacity: 0 })
+  box(4.28, 0, 3.28, 4.62, 1.12, 3.62, { solid: true, opacity: 0 })
   // Bodyguards: the kit cannot read a player's bag. These two watch a tyre and a barrel on this plot; empty hands walk in.
   const doorLeft = model('files/guard.glb', [-2.55, 0, 3.15], { turn: 10, scale: 1.12 })
   const doorRight = model('files/guard.glb', [2.55, 0, 3.15], { turn: -10, scale: 1.12 })
@@ -372,7 +385,7 @@ export default function (plot) {
     plot.say(`Doors closing. Lift to ${to.name}.`, 2)
   }
   const BTN = [WHITE, GOLD, PINK, TEAL, '#9b5cff', '#2f7dff']
-  const buttons = FLOORS.map((f, i) => pad(buttonX(i), 1.12, PANEL_Z, 0.32, 0.32, 0.12, { opacity: 1, color: BTN[i], glow: 2.2 }).use(`elevator to ${f.name}`, () => goLift(i), { reach: 1.7 }))
+  const buttons = FLOORS.map((f, i) => pad(buttonX(i), 1.12, PANEL_Z, 0.32, 0.32, 0.12, { opacity: 1, color: BTN[i], glow: 2.2 }).use(`elevator to ${f.name}`, () => goLift(i), { reach: 1.25 }))
   let floor = -1
   const DIR = ['CLUB', 'LOBBY', 'A', 'B', 'PH', 'ROOF']
   const LIST = 'CLUB  LOBBY  A  B  PH  ROOF'
@@ -467,8 +480,8 @@ export default function (plot) {
   ].map(h => ({
     ...h, stay: false,
     night: post(8.3, h.y, -9.05, PINK), keys: post(5.95, h.y, -9.05, GOLD),
-    bed: box(-3.28, h.y, -6.18, -2.12, h.y + 2.28, -5.92, { solid: true, color: '#1a1a22', glow: 0.2 }),
-    bath: box(-1.54, h.y, -8.18, -1.16, h.y + 2.28, -7.02, { solid: true, color: '#1a1a22', glow: 0.2 }),
+    bed: box(-3.28, h.y, -6.18, -2.12, h.y + 3.45, -5.92, { solid: true, color: '#1a1a22', glow: 0.2 }),
+    bath: box(-1.54, h.y, -8.18, -1.16, h.y + 3.45, -7.02, { solid: true, color: '#1a1a22', glow: 0.2 }),
   }))
   const openHome = h => h.stay || plot.owns(h.key)
   const locks = () => {
@@ -693,14 +706,14 @@ export default function (plot) {
   }, { reach: 1.6 })
   words('CANNON  E in, E fire  (you chose)', [CANNON.x, CANNON.y + 1.55, CANNON.z], { size: 0.11, color: GOLD })
   // A net across the pool and a ball for free volleyball.
-  box(-2.62, LEVEL.pool + 0.85, -2.95, -2.38, LEVEL.deck + 1.35, 1.85, { color: WHITE, opacity: 0.55, glow: 0.6 })
+  box(-2.62, LEVEL.pool + 0.85, -2.95, -2.38, LEVEL.deck + 1.35, 1.85, { color: WHITE, opacity: 0.55, glow: 0.6, solid: false })
   for (const z of [-2.9, -0.5, 1.8]) box(-2.7, LEVEL.pool, z - 0.04, -2.3, LEVEL.deck + 1.4, z + 0.04, { color: GOLD, glow: 1.2 })
   const vball = plot.ball({ size: [0.28, 0.28, 0.28], color: '#fff6c2', glow: 1.4 })
   const volley = { x: -4.8, y: LEVEL.pool + 1.15, z: -0.5, vx: 0, vz: 0, air: false, a: 0, b: 0, last: 0, combo: 1 }
 
   // ---------------------------------------------------------------- The club: the screen and the DJ
   const CHANNELS = [['Channel 1: sunset over the bay', '#ff5a3c', '#ffb347'], ['Channel 2: the reef, live', '#0a7fd6', '#19e6d8'], ['Channel 3: neon nights', '#ff2d95', '#9b5cff'], ['Channel 4: gold hour', '#ffc24a', '#fff6d0'], ['Channel 5: static', '#8a8f98', '#e8ecf2']]
-  const screen = box(-3.5, LEVEL.club + 0.96, -11.36, 0.7, LEVEL.club + 3.24, -11.34, { color: '#ff5a3c', glow: 1 })
+  const screen = box(-3.5, LEVEL.club + 0.96, -11.36, 0.7, LEVEL.club + 3.24, -11.34, { color: '#ff5a3c', glow: 1, solid: false })
   const showing = label([-1.4, LEVEL.club + 3.36, -11.3], { size: 0.14 })
   const channel = () => ((Number(plot.kept('tv')) || 0) % CHANNELS.length + CHANNELS.length) % CHANNELS.length
   const blend = (a, b, t) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('')
@@ -715,13 +728,13 @@ export default function (plot) {
   const playing = label([0, LEVEL.club + 4.24, 1.7], { size: 0.17, turn: 180 })
   const track = () => ((Number(plot.kept('dj')) || 0) % TRACKS.length + TRACKS.length) % TRACKS.length
   // Seven bars of light behind the booth and six beams over the floor, all run from the shared clock so everyone sees one show.
-  const bars = Array.from({ length: 7 }, (_, i) => box(-2.3 + i * 0.7, LEVEL.club + 0.35, 1.72, -1.9 + i * 0.7, LEVEL.club + 4.15, 1.76, { color: WHITE, glow: 1 }))
+  const bars = Array.from({ length: 7 }, (_, i) => box(-2.3 + i * 0.7, LEVEL.club + 0.35, 1.72, -1.9 + i * 0.7, LEVEL.club + 4.15, 1.76, { color: WHITE, glow: 1, solid: false }))
   const BEAM = 4.2
   const beams = Array.from({ length: 6 }, () => plot.cone({ size: [1.1, BEAM, 1.1], color: WHITE, glow: 1.5, opacity: 0.16 }))
   for (const x of [-7.55, 7.55]) {
     for (let n = 0; n < 3; n++) {
-      box(x - 0.38, LEVEL.club + n * 0.52, 0.95, x + 0.38, LEVEL.club + n * 0.52 + 0.48, 1.52, { color: '#121214' })
-      box(x - 0.26, LEVEL.club + n * 0.52 + 0.1, 1.52, x + 0.26, LEVEL.club + n * 0.52 + 0.4, 1.6, { color: '#2c2c34', glow: 0.5 })
+      box(x - 0.38, LEVEL.club + n * 0.52, 0.95, x + 0.38, LEVEL.club + n * 0.52 + 0.48, 1.52, { color: '#121214', solid: false })
+      box(x - 0.26, LEVEL.club + n * 0.52 + 0.1, 1.52, x + 0.26, LEVEL.club + n * 0.52 + 0.4, 1.6, { color: '#2c2c34', glow: 0.5, solid: false })
     }
   }
   let dropped = -100, dropWait = 0
@@ -821,19 +834,52 @@ export default function (plot) {
     plot.say(`${why}. Combo x${swimCombo}: ${n} coins.`, 3)
   }
 
-  // Cabinets stay as lights. No $PARTY on chance: the till is empty and the owner forbade a chance purchase.
+  // Skill reels: E starts, E stops each reel. No $PARTY, no Math.random. Coins from the till if it can pay.
   const SLOT_X = [2.45, 3.95, 5.45]
-  const slotReels = SLOT_X.map(x => [-0.24, 0, 0.24].map(dx => box(x + dx - 0.09, LEVEL.club + 1.0, -10.51, x + dx + 0.09, LEVEL.club + 1.64, -10.47, { color: GOLD, glow: 1.8 })))
-  const slotShown = label([3.95, LEVEL.club + 0.68, -10.28], { size: 0.11, color: GOLD })
-  slotShown('Lights only. No $PARTY on the reels.')
-  SLOT_X.forEach(x => {
+  const SLOT_COL = ['#ff2d2d', GOLD, PINK, TEAL, WHITE]
+  const slotReels = SLOT_X.map(x => [-0.24, 0, 0.24].map(dx => box(x + dx - 0.09, LEVEL.club + 1.0, -10.51, x + dx + 0.09, LEVEL.club + 1.64, -10.47, { color: GOLD, glow: 1.8, solid: false })))
+  const slotShown = label([3.95, LEVEL.club + 0.68, -9.85], { size: 0.11, color: GOLD })
+  slotShown('E to spin. E stops each reel. Skill, no $PARTY.')
+  const slotPlay = { i: -1, stop: 0, held: [-1, -1, -1] }
+  const reelNow = (k, t) => Math.floor(t * (14 - k * 3) + k * 2) % 5
+  SLOT_X.forEach((x, i) => {
     model('files/slot.glb', [x, LEVEL.club, -10.85])
-    pad(x, LEVEL.club, -10.28, 0.95, 1.5, 0.8).use('look at the reels', () => {
-      plot.say('Lights only. Nothing to buy here. Darts and pool are down the wall.', 4)
-      sound('tick', [x, LEVEL.club + 1.2, -10.7], 0.35)
-    }, { reach: 1.4 })
+    pad(x, LEVEL.club, -9.85, 0.95, 1.5, 0.8).use('play the neon reels', () => {
+      if (slotPlay.i === i && slotPlay.stop < 3) {
+        slotPlay.held[slotPlay.stop] = reelNow(slotPlay.stop, plot.time)
+        slotPlay.stop++
+        sound('reel-stop', [x, LEVEL.club + 1.2, -10.7], 0.7)
+        if (slotPlay.stop < 3) {
+          slotShown(`Reel ${slotPlay.stop} held. E for the next.`)
+          return plot.say(`Reel ${slotPlay.stop} held. E for the next.`, 2)
+        }
+        const [a, b, c] = slotPlay.held
+        const trip = a === b && b === c, pair = a === b || b === c || a === c
+        slotReels[i].forEach((r, k) => r.set({ color: SLOT_COL[slotPlay.held[k]], glow: trip ? 3.2 : 2 }))
+        if (trip) {
+          award(25, 'three neon reels', [x, LEVEL.club + 1.15, -10.35])
+          slotShown('Three of a kind. 25 coins if the till can pay.')
+          plot.say('Three of a kind. 25 coins from the till if it can pay.', 5)
+        } else if (pair) {
+          award(8, 'a pair on the reels', [x, LEVEL.club + 1.15, -10.35])
+          slotShown('A pair. 8 coins if the till can pay.')
+          plot.say('A pair. 8 coins from the till if it can pay.', 4)
+        } else {
+          slotShown('No line. E to spin again.')
+          plot.say('No line. E to spin again. Skill, no $PARTY.', 3)
+        }
+        slotPlay.i = -1
+        return
+      }
+      slotPlay.i = i
+      slotPlay.stop = 0
+      slotPlay.held = [-1, -1, -1]
+      slotShown('Reels run. E to stop the first.')
+      plot.say('Reels run. Press E to stop each reel. Timing is yours. No $PARTY.', 5)
+      sound('reel', [x, LEVEL.club + 1.2, -10.7], 0.65)
+    }, { reach: 1.6 })
   })
-  words('NEON LIGHTS   no chance, no $PARTY', [3.95, LEVEL.club + 2.28, -10.48], { size: 0.11, color: GOLD, glow: 1.8 })
+  words('NEON REELS   skill stop   no $PARTY', [3.95, LEVEL.club + 2.28, -10.48], { size: 0.11, color: GOLD, glow: 1.8 })
 
   // ---------------------------------------------------------------- A match for a stake, between two players
   // The stake is coins, never $PARTY, and the match itself costs nothing more. One player opens a challenge; another takes it by paying
@@ -993,8 +1039,8 @@ export default function (plot) {
   const dartThings = Array.from({ length: 6 }, () => plot.cylinder({ size: [0.035, 0.28, 0.035], turn: [0, quarter, 90], color: WHITE, glow: 0.8, visible: false }))
   const dartLabel = label([8.5, LEVEL.club + 2.62, -7.1], { size: 0.15, turn: -90 })
   const dartRecord = label([8.48, LEVEL.club + 2.92, -7.1], { size: 0.11, color: GOLD, turn: -90 })
-  const throwPad = pad(6.3, LEVEL.club, -7.1, 1.2, 0.3, 1.6)
-  const dartStand = post(8.3, LEVEL.club, -5.5, WHITE)
+  const throwPad = pad(6.3, LEVEL.club, -7.1, 2.2, 0.35, 2.2)
+  const dartStand = post(6.9, LEVEL.club, -5.8, WHITE)
   const dartPosts = stakePosts(-5)
   const dartAction = post(8.3, LEVEL.club, -6, PINK, 1.2)
   const dg = { mode: 'off', log: [], a: '', b: '', due: 0, queued: 0, until: 0 }
@@ -1050,7 +1096,8 @@ export default function (plot) {
     dartDuel.withdraw()
     dg.mode = 'solo'; dg.log = []
     clearDarts()
-    plot.say('Nine darts. Stand at the white line and press E as the yellow sight crosses your target.', 6)
+    plot.place(spot([6.3, LEVEL.club + 0.12, -7.1]))
+    plot.say('Nine darts. You are on the line. Press E as the yellow sight crosses your target.', 6)
     dartDuel.show()
   }
   const dartsFree = () => { if (!dartsTaken() && dg.queued > 0) { dg.queued--; soloDarts() } }
@@ -1071,9 +1118,12 @@ export default function (plot) {
     const [x, y] = sight(plot.time).map(Math.round)
     if (dg.mode === 'match') dartDuel.tell('dart', { n: dg.log.length, x, y })
     landed(x, y)
-  }, { reach: 1.2 })
-  dartStand.sells('darts-game', soloDarts, { reach: 1 })
-  if (OPEN.darts) words('Solo', [8.3, LEVEL.club + 1.05, -5.5], { size: 0.1, turn: -90 })
+  }, { reach: 2.2 })
+  dartStand.sells('darts-game', soloDarts, { reach: 1.6 })
+  if (OPEN.darts) {
+    words('DARTS  9 darts', [6.9, LEVEL.club + 1.05, -5.8], { size: 0.1, turn: -90 })
+    words('THROW LINE  E here', [6.3, LEVEL.club + 0.22, -7.1], { size: 0.12, color: WHITE })
+  }
 
   // ---------------------------------------------------------------- Pool
   // The table's own terms: x across, z along, metres from its middle. Ball 0 is the cue ball.
@@ -1087,7 +1137,7 @@ export default function (plot) {
   const poolLabel = label([8.5, LEVEL.club + 1.62, -2.3], { size: 0.15, turn: -90 })
   const poolRecord = label([8.48, LEVEL.club + 1.95, -2.3], { size: 0.11, color: GOLD, turn: -90 })
   const shootPad = pad(T.x, LEVEL.club, T.z, 2.1, 1, 3.4)
-  const poolStand = post(8.3, LEVEL.club, -2.8, WHITE)
+  const poolStand = post(6.9, LEVEL.club, -2.15, WHITE)
   const poolPosts = stakePosts(-2.3)
   const poolAction = post(8.3, LEVEL.club, -3.3, TEAL, 1.2)
   const pg = { mode: 'off', balls: [], a: '', b: '', turn: '', pots: [0, 0], shots: 0, down: 0, step: 'aim', angle: 0, from: 0, due: 0, rolling: false, shooter: '', queued: 0, until: 0 }
@@ -1102,7 +1152,7 @@ export default function (plot) {
   const power = () => { const u = ((plot.time - pg.from) * 0.9) % 2; return Math.max(0.08, u < 1 ? u : 2 - u) }
   const poolShow = () => {
     const d = poolDuel.d, mine = myShot()
-    if (mine) shootPad.use(pg.step === 'aim' ? 'fix your aim' : 'shoot', press, { reach: 0.9 })
+    if (mine) shootPad.use(pg.step === 'aim' ? 'fix your aim' : 'shoot', press, { reach: 2.2 })
     shootPad.set({ visible: mine })
     cue.set({ visible: mine })
     poolStand.set({ visible: OPEN.pool && !poolTaken() })
@@ -1154,7 +1204,7 @@ export default function (plot) {
   }
   function press() {
     if (!myShot()) return
-    if (pg.step === 'aim') { pg.step = 'power'; pg.from = plot.time; return poolShow() }
+    if (pg.step === 'aim') { pg.step = 'power'; pg.from = plot.time; plot.say('Aim set. E again to shoot: a longer line hits harder.', 3); return poolShow() }
     const angle = Math.round(pg.angle * 1000), strength = Math.round(power() * 1000)
     if (pg.mode === 'match') poolDuel.tell('shot', { n: pg.shots, a: angle, p: strength })
     strike(angle, strength, me)
@@ -1201,7 +1251,8 @@ export default function (plot) {
     poolDuel.withdraw()
     pg.mode = 'solo'
     rack()
-    plot.say('One rack, 30 shots to clear it. E fixes your aim as the yellow line sweeps, E again shoots: a longer line hits harder.', 7)
+    plot.place(spot([T.x - 0.95, LEVEL.club + 0.12, T.z]))
+    plot.say('One rack, 30 shots. E fixes your aim as the yellow line sweeps, E again shoots: a longer line hits harder.', 7)
     nextShot()
     poolDuel.show()
   }
@@ -1220,8 +1271,8 @@ export default function (plot) {
       else if (m.t === 'res' && validTable(m.b)) settled(m, id)
     },
   }
-  poolStand.sells('pool-game', soloPool, { reach: 1 })
-  if (OPEN.pool) words('Solo', [8.3, LEVEL.club + 1.05, -2.8], { size: 0.1, turn: -90 })
+  poolStand.sells('pool-game', soloPool, { reach: 1.6 })
+  if (OPEN.pool) words('POOL  one rack', [6.9, LEVEL.club + 1.05, -2.15], { size: 0.1, turn: -90 })
   rack()
   const playPool = dt => {
     if (pg.rolling) {
@@ -1326,7 +1377,7 @@ export default function (plot) {
     }
     if (!liftRide) {
       atFloor(floorAt(p[1]))
-      if (inCab(p) && Math.abs(p[1] - FLOORS[Math.max(0, floor)].y) > 2.6) {
+      if (inCab(p) && FLOORS.every(f => Math.abs(p[1] - f.y) > 2.2)) {
         plot.place(spot([CAB.x, 0.12, -10.45]))
         atFloor(1)
         plot.say('Lift reset. Lobby.', 3)
@@ -1363,12 +1414,13 @@ export default function (plot) {
         c.set({ visible: true, at: spot([burstAt[0] + Math.cos(a) * 0.35 * u, burstAt[1] + 0.2 + 1.4 * u, burstAt[2] + Math.sin(a) * 0.35 * u]) })
       })
     } else if (burstAt) { burstAt = null; coinsFx.forEach(c => c.set({ visible: false })) }
-    {
-      const flash = ['#ff2d2d', GOLD, PINK, TEAL, WHITE]
-      slotReels.forEach((row, i) => {
-        row.forEach((r, k) => r.set({ color: flash[(Math.floor(t * 4) + i + k) % flash.length], glow: 1.6 + Math.sin(t * 3 + k) }))
+    slotReels.forEach((row, i) => {
+      row.forEach((r, k) => {
+        const spinning = slotPlay.i === i && k >= slotPlay.stop
+        const n = spinning ? reelNow(k, t) : slotPlay.i === i ? slotPlay.held[k] : (Math.floor(t * 4) + i + k) % 5
+        r.set({ color: SLOT_COL[(n + 5) % 5], glow: spinning ? 3.2 : 1.6 + Math.sin(t * 3 + k) })
       })
-    }
+    })
     vball.set({ at: spot([volley.x, volley.y, volley.z]) })
     if (volley.air) {
       volley.x += volley.vx * dt
