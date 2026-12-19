@@ -1,39 +1,156 @@
 {
   "name": "The House Of Passion",
-  "about": "A neon Miami highrise: bodyguards on the door, a red and black hall, a basement club, three apartments open to walk through, a rooftop pool, a beach bar and five unique supercars on the drive.",
+  "about": "A neon Miami highrise: 300 at the door, VIP glass, a roof-to-drive zip line, a pool party, a night clock in reception, a basement club and five unique cars.",
   "items": {
-    "neon-vape": { "name": "Neon vape", "kind": "puff", "model": "files/neon-vape.glb", "price": 150, "color": "#ff4fa8", "fit": 0.12 },
-    "rocket-soda": { "name": "Rocket soda", "kind": "boost", "model": "files/rocket-soda.glb", "price": 400, "color": "#ff3b6b", "fit": 0.14 },
-    "roof-spring": { "name": "Roof spring", "kind": "spring", "model": "files/roof-spring.glb", "price": 3000, "fit": 0.5 },
-    "valet-jet": { "name": "Valet jetpack", "kind": "jetpack", "model": "files/valet-jet.glb", "price": 20000, "fit": 0.55 },
-    "passion-bumper": { "name": "Passion bumper", "kind": "bounce", "model": "files/passion-bumper.glb", "price": 2500, "wear": "back", "fit": 0.22 },
-    "house-chips": { "name": "House chips", "kind": "look", "model": "files/house-chips.glb", "price": 40, "wear": "hand", "fit": 0.12 },
-    "neon-toast": { "name": "A neon toast", "kind": "look", "model": "files/neon-toast.glb", "price": 25, "wear": "hand", "fit": 0.12 },
-    "gold-cheer": { "name": "A gold cheer", "kind": "look", "model": "files/gold-cheer.glb", "price": 80, "wear": "hand", "fit": 0.12 }
+    "neon-vape": {
+      "name": "Neon vape",
+      "kind": "puff",
+      "model": "files/neon-vape.glb",
+      "price": 150,
+      "color": "#ff4fa8",
+      "fit": 0.12
+    },
+    "rocket-soda": {
+      "name": "Rocket soda",
+      "kind": "boost",
+      "model": "files/rocket-soda.glb",
+      "price": 400,
+      "color": "#ff3b6b",
+      "fit": 0.14
+    },
+    "roof-spring": {
+      "name": "Roof spring",
+      "kind": "spring",
+      "model": "files/roof-spring.glb",
+      "price": 3000,
+      "fit": 0.5
+    },
+    "valet-jet": {
+      "name": "Valet jetpack",
+      "kind": "jetpack",
+      "model": "files/valet-jet.glb",
+      "price": 20000,
+      "fit": 0.55
+    },
+    "passion-bumper": {
+      "name": "Passion bumper",
+      "kind": "bounce",
+      "model": "files/passion-bumper.glb",
+      "price": 2500,
+      "wear": "back",
+      "fit": 0.22
+    },
+    "house-chips": {
+      "name": "House chips",
+      "kind": "look",
+      "model": "files/house-chips.glb",
+      "price": 40,
+      "wear": "hand",
+      "fit": 0.12
+    },
+    "neon-toast": {
+      "name": "A neon toast",
+      "kind": "look",
+      "model": "files/neon-toast.glb",
+      "price": 25,
+      "wear": "hand",
+      "fit": 0.12
+    },
+    "gold-cheer": {
+      "name": "A gold cheer",
+      "kind": "look",
+      "model": "files/gold-cheer.glb",
+      "price": 80,
+      "wear": "hand",
+      "fit": 0.12
+    }
   },
   "shop": {
-    "mint-cooler": { "name": "Mint cooler at the beach bar", "party": 30 },
-    "sunset-punch": { "name": "Sunset punch at the beach bar", "party": 40 },
-    "neon-shot": { "name": "Neon shot at the club bar", "party": 25 },
-    "bubbly": { "name": "Bottle of bubbly at the club bar", "party": 120 },
-    "pool-spritz": { "name": "Poolside spritz at the roof bar", "party": 35 },
-    "darts-game": { "name": "Darts: 501, 301, bull or world", "party": 60 },
-    "pool-game": { "name": "Game of 8-ball: one rack, solo", "party": 90 },
-    "stay-a": { "name": "A night in Flamingo suite (this visit)", "party": 900 },
-    "stay-b": { "name": "A night in Lagoon suite (this visit)", "party": 900 },
-    "stay-ph": { "name": "A night in Midnight Gold (this visit)", "party": 900 },
-    "key-a": { "name": "Key to Flamingo suite, kept for good", "party": 100000, "keep": true },
-    "key-b": { "name": "Key to Lagoon suite, kept for good", "party": 200000, "keep": true },
-    "key-ph": { "name": "Key to Midnight Gold, kept for good", "party": 300000, "keep": true },
-    "shades": { "name": "Black shades, kept for good", "party": 250, "keep": true, "kind": "look", "model": "files/shades.glb", "wear": "head", "fit": 0.16 },
-    "white-suit": { "name": "White suit, kept for good", "party": 800, "keep": true, "kind": "look", "model": "files/white-suit.glb", "wear": "body", "fit": 1.5 },
+    "mint-cooler": {
+      "name": "Mint cooler at the beach bar",
+      "party": 30
+    },
+    "sunset-punch": {
+      "name": "Sunset punch at the beach bar",
+      "party": 40
+    },
+    "pool-spritz": {
+      "name": "Poolside spritz at the roof bar",
+      "party": 35
+    },
+    "darts-game": {
+      "name": "Darts: 501, 301, bull or world",
+      "party": 60
+    },
+    "pool-game": {
+      "name": "Game of 8-ball: one rack, solo",
+      "party": 90
+    },
+    "roulette-game": {
+      "name": "Roulette: even money, one spin",
+      "party": 50
+    },
+    "stay-a": {
+      "name": "A night in Flamingo suite (this visit)",
+      "party": 900
+    },
+    "stay-b": {
+      "name": "A night in Lagoon suite (this visit)",
+      "party": 900
+    },
+    "stay-ph": {
+      "name": "A night in Midnight Gold (this visit)",
+      "party": 900
+    },
+    "key-a": {
+      "name": "Key to Flamingo suite, kept for good",
+      "party": 100000,
+      "keep": true
+    },
+    "key-b": {
+      "name": "Key to Lagoon suite, kept for good",
+      "party": 200000,
+      "keep": true
+    },
+    "key-ph": {
+      "name": "Key to Midnight Gold, kept for good",
+      "party": 300000,
+      "keep": true
+    },
+    "shades": {
+      "name": "Black shades, kept for good",
+      "party": 250,
+      "keep": true,
+      "kind": "look",
+      "model": "files/shades.glb",
+      "wear": "head",
+      "fit": 0.16
+    },
+    "white-suit": {
+      "name": "White suit, kept for good",
+      "party": 800,
+      "keep": true,
+      "kind": "look",
+      "model": "files/white-suit.glb",
+      "wear": "body",
+      "fit": 1.5
+    },
     "house-crate": {
       "name": "House mystery crate",
       "party": 80,
       "prizes": {
-        "house-chips": { "name": "A stack of house chips", "chance": 70 },
-        "neon-toast": { "name": "A neon toast", "chance": 25 },
-        "gold-cheer": { "name": "A gold cheer", "chance": 5 }
+        "house-chips": {
+          "name": "A stack of house chips",
+          "chance": 70
+        },
+        "neon-toast": {
+          "name": "A neon toast",
+          "chance": 25
+        },
+        "gold-cheer": {
+          "name": "A gold cheer",
+          "chance": 5
+        }
       }
     }
   }

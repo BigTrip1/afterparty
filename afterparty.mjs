@@ -16,7 +16,7 @@ import { pathToFileURL } from 'node:url'
 /** A new owner's till, in coins: kept in step with PLOT.till in plots.mjs. */
 const PLOT_TILL = 500
 /** What something kept does, by its kind, and where it is worn unless plot.json says: the game's (game/src/core/plots/rules.ts). */
-const KINDS = ['look', 'puff', 'jetpack', 'boost', 'spring', 'bounce'], WEARS = ['hand', 'back', 'head', 'body'], WORN = { look: 'head', puff: 'hand', jetpack: 'back', boost: 'hand', spring: 'back', bounce: 'back' }
+const KINDS = ['look', 'puff', 'jetpack', 'boost', 'spring', 'bounce', 'hammer'], WEARS = ['hand', 'back', 'head', 'body'], WORN = { look: 'head', puff: 'hand', jetpack: 'back', boost: 'hand', spring: 'back', bounce: 'back', hammer: 'hand' }
 /** Why the way something is worn is not right, or ''. */
 function gearWrong(o) {
   if (!o || typeof o !== 'object') return 'an item is an object'
@@ -49,7 +49,7 @@ function wornOf(o) {
   const at = v3(o.at, -0.6, 0.6), turn = v3(o.turn, -360, 360); if (at) d.at = at; if (turn) d.turn = turn
   return d
 }
-export const LIMITS = { worn: 1_500_000, wornTriangles: 20_000, things: 400, lamps: 6, triangles: 200_000, words: 60, say: 120, keys: 100, value: 1_000, push: 25, price: 100_000, prize: 100, items: 12, fit: 1.5, sounds: 8, late: 3, message: 1_000, files: 200, bytes: 20_000_000, file: 8_000_000, code: 200_000 }
+export const LIMITS = { screens: 4, pixels: 512, frames: 15, choices: 9, choice: 40, chips: 4, acted: 4, pictures: 12, calm: 5, worn: 1_500_000, wornTriangles: 20_000, things: 400, lamps: 6, triangles: 200_000, words: 60, say: 120, keys: 100, value: 1_000, push: 25, price: 100_000, prize: 100, items: 12, fit: 1.5, sounds: 8, late: 3, message: 1_000, files: 200, bytes: 20_000_000, file: 8_000_000, code: 200_000 }
 export const UPLOAD = /^(plot\.js|plot\.json|files\/[\w-]{1,40}(\/[\w-]{1,40}){0,2}\.(glb|png|jpg|webp|mp3))$/
 const SOUNDS = 'crack chips coins gong bell splash-small splash splash-big spring spring-low blast thrust tick lever reel reel-stop level-up drop hit step'.split(' ')
 const PROPS = 'wooden-crate-01 plastic-crate-01 barrel-01 wine-barrel-01 old-tyre plastic-monobloc-chair-01 sofa-01 wooden-picnic-table boombox street-lamp-01 lantern-01 garden-gnome concrete-road-barrier wet-floor-sign-01 television-01 treasure-chest bronze-shark-statue horse-statue-01'.split(' ')
@@ -98,18 +98,22 @@ export function shopIn(about, files = null) {
 /** How big a plot is, in metres: wide, high and deep. A double one is two with the 6 m road between them. */
 export const sizeOf = double => [double ? 54 : 24, 32, 24]
 /** When the guide last changed in a way a builder should hear about. Kits send theirs, so the game can tell an old one what is new. */
-export const GUIDE_DATE = '2026-12-19'
+export const GUIDE_DATE = '2026-12-19 20:00'
 /** What is new since then, in a line or two: shown to kits whose guide is older, when they push or ask for the status. */
-export const NEWS = `New for plots (${GUIDE_DATE}): a version is live the moment you push it. Nothing waits for a person any more: the checks run when you send, and say at once what to put right; the review looks afterwards and takes a version down only if it breaks the rules. You can push again 20 seconds later. Also: something a player keeps can now bounce: the kind "bounce" makes its wearer an exercise ball, anywhere in the world: whoever runs into them bounces off and flies, with a comic burst. A look that is already sold may become one under the same name. What plot.js does (plot.push, plot.frame) stops at the edge of your plot: for an effect that goes with the player across the whole game, give the thing they keep the kind that does it. And as before: a plot can sell things players keep and use anywhere in the world: a boost (X for turbo), a spring (higher jumps), a jetpack, a vape (a hit and turbo), hats and whole-body suits, for coins or for $PARTY, and players keep them in a bag (I). A suit made on the people's bones moves with whoever wears it, and owners colour the parts named paint. To read how: download the kit again from your game address (curl -fsSL <game address>build/afterparty.mjs -o afterparty.mjs), run "node afterparty.mjs guide" and read "Things to keep" in AFTERPARTY.md.`
+export const NEWS = `New for plots (${GUIDE_DATE}): games, screens and menus. plot.view can now look from a spot of yours, or follow the player ({ at, look } or { follow }), for first-person games; plot.hold keeps them still. plot.screen is a screen you draw on with a canvas: E sits the player down at it, as at the trading desks, and their keys and taps come to plot.input, for a TV, an arcade machine or a shop window. plot.choose shows a short list after E, such as a lift's floors; plot.charge asks for coins in a game; plot.stat and plot.meter show a score or a timer; plot.picture draws your own images; plot.using says which of your kept things the player has in use. Esc or stepping off always gives the player back their view and their legs. And a new kind to keep: hammer (X swings it, and whoever is in front flies). Before that: a version is live the moment you push it. Nothing waits for a person any more: the checks run when you send, and say at once what to put right; the review looks afterwards and takes a version down only if it breaks the rules. You can push again 20 seconds later. Also: something a player keeps can now bounce: the kind "bounce" makes its wearer an exercise ball, anywhere in the world: whoever runs into them bounces off and flies, with a comic burst. A look that is already sold may become one under the same name. What plot.js does (plot.push, plot.frame) stops at the edge of your plot: for an effect that goes with the player across the whole game, give the thing they keep the kind that does it. And as before: a plot can sell things players keep and use anywhere in the world: a boost (X for turbo), a spring (higher jumps), a jetpack, a vape (a hit and turbo), hats and whole-body suits, for coins or for $PARTY, and players keep them in a bag (I). A suit made on the people's bones moves with whoever wears it, and owners colour the parts named paint. To read how: download the kit again from your game address (curl -fsSL <game address>build/afterparty.mjs -o afterparty.mjs), run "node afterparty.mjs guide" and read "Things to keep" in AFTERPARTY.md.`
 /** The guide the kit writes as AFTERPARTY.md, and the heart of the page at /build/<plot>. */
 export const guideFor = double => `# Building an Afterparty plot
 
 Afterparty is a multiplayer game in the browser that an AI swarm builds from what players ask for. Its world has plots: pieces of land
 that belong to someone, who builds on them with code. This folder is one plot. Everything on it comes from \`plot.js\`.
 
-**New (${GUIDE_DATE}):** your plot can sell things players keep and take everywhere in the world, and that change how they play: a boost
-for turbo, a spring for higher jumps, a bounce that sends people flying off whoever wears it, a jetpack, a vape, a hat, a suit. For coins or for $PARTY. What plot.js does stops at
-the edge of your plot; what a kept thing does goes with the player across the whole game. See "Things to keep" below.
+**New (${GUIDE_DATE}):** games, screens and menus. Your plot can take the player's view (first person, or a camera of your own), keep them
+still, put up screens you draw on that they sit down at and play with their keys, show a short list after E (a lift's floors), ask for coins
+in a game, and show a score or a timer. See "Games, screens and menus" below. And a new thing to keep: a hammer, swung with X.
+
+Your plot can also sell things players keep and take everywhere in the world, and that change how they play: a boost for turbo, a spring
+for higher jumps, a bounce that sends people flying off whoever wears it, a hammer, a jetpack, a vape, a hat, a suit. For coins or for $PARTY.
+What plot.js does stops at the edge of your plot; what a kept thing does goes with the player across the whole game. See "Things to keep" below.
 
 ## How it works
 
@@ -157,8 +161,8 @@ What your plot is about is up to you. Afterparty is not squeamish: a vape shop, 
 
 Anything hateful or sexual, or aimed at real people or groups. Working, real-world instructions for making drugs or weapons. Other
 people's brands, characters, logos or names. Anything that pretends to be the game itself or asks players for passwords, keys or money. Code that
-tries to get out of its wall, or is minified or obscured. Plots that are unkind to visitors: trapping them, throwing them about without
-warning, sounds or messages without end. Taking coins and giving nothing for them: what was paid for must happen. Prizes that are
+tries to get out of its wall, or is minified or obscured. Plots that are unkind to visitors: trapping them, taking their view or holding them
+still for no reason in the game, throwing them about without warning, sounds or messages without end. Taking coins and giving nothing for them: what was paid for must happen. Prizes that are
 promised and not paid. What things cost is up to you. Coins are play money for the game alone: never say they can be bought, sold or cashed out.
 
 ## Selling for real $PARTY
@@ -220,7 +224,9 @@ Things: \`at\` is the middle of a thing's underside. \`size\` is [width, height,
 | \`plot.say(text, seconds)\` | A line on the screen of the player on the plot. |
 | \`plot.push([x, y, z])\` | Throw the player on the plot, up to ${LIMITS.push} m/s: a jump pad, a cannon. Only on your plot: for a bounce or a boost that goes with the player everywhere, sell a thing to keep (below). |
 | \`plot.place([x, y, z])\` | Move the player on the plot to a spot on it. |
-| \`plot.view(how)\` | \`'first'\`: the player on the plot sees through their own eyes, for a room to look round or a shooting gallery. \`'third'\`: from behind again. It lasts while they are on the plot: stepping off gives them back their own view. |
+| \`plot.view(how)\` | \`'first'\`: the player on the plot sees through their own eyes, for a room to look round or a shooting gallery. \`'third'\`: from behind again. \`{ at, look, fov }\`: from a spot of your plot, looking at another. \`{ follow: [x, y, z], fov }\`: from that far from the player, going with them (\`[0, 14, 0.1]\` is from above). \`null\`: their own view. It lasts while they are on the plot: stepping off, or Esc, gives them back their own view. See "Games, screens and menus". |
+| \`plot.screen(o)\`, \`plot.choose\`, \`plot.charge\`, \`plot.hold\`, \`plot.input\`, \`plot.stat\`, \`plot.meter\`, \`plot.picture\` | See "Games, screens and menus". |
+| \`plot.using(item)\` | Whether the player has one of your plot's kept things in use now, worn or in hand, not only owned: \`plot.using('gravity-hammer')\`. Only your own plot's things. |
 | \`plot.every(s, fn)\`, \`plot.after(s, fn)\` | Return a function that stops them. |
 | \`plot.frame(dt => ...)\` | Every frame. |
 | \`plot.enter(fn)\`, \`plot.leave(fn)\` | The player steps onto the plot, or off. |
@@ -229,6 +235,42 @@ Things: \`at\` is the middle of a thing's underside. \`size\` is [width, height,
 | \`plot.keep(key, value)\`, \`plot.kept(key)\`, \`plot.changed((key, value) => ...)\` | Values for everyone, kept for good. Up to ${LIMITS.keys}, ${LIMITS.value} characters each as JSON. Names: letters, digits, . _ -. |
 | \`plot.send(data)\`, \`plot.heard(data => ...)\` | Messages to this plot on other screens. Not kept. |
 | \`plot.id\`, \`plot.size\`, \`plot.name\` | |
+
+## Games, screens and menus
+
+Everything here is for the player on your plot, and only while they stand on it. Stepping off, or Esc, always gives them back their
+own view and their legs, and so does opening the menu, your plot stopping or going wrong. After that, for ${LIMITS.calm} seconds, your plot
+cannot take their view or hold them again, so they can always walk away. Never for someone watching or filming.
+
+\`\`\`js
+// A lift: E opens a list of floors, right beside where E was shown.
+const call = plot.box({ at: [-6, 1, 0], size: [0.4, 0.6, 0.1], color: '#ccc' })
+call.use('call the lift', () => plot.choose('Which floor?', ['Ground', 'Bar', 'Roof'], i => { if (i >= 0) plot.place([-8, [0, 8, 16][i], 0]) }))
+
+// A TV and an arcade machine: draw on the canvas, then show(). E sits the player down at it, and their keys come to plot.input.
+const tv = plot.screen({ at: [0, 1, -8], size: [3.2, 1.8], pixels: [320, 180] })
+let x = 160
+tv.use('play', () => {})
+plot.input(e => { if (e.screen === tv.id && e.down && e.key === 'left') x -= 10; if (e.screen === tv.id && e.down && e.key === 'right') x += 10 })
+plot.frame(() => { const c = tv.ctx; if (!c) return; c.fillStyle = '#000'; c.fillRect(0, 0, 320, 180); c.fillStyle = '#ff0'; c.fillRect(x - 8, 150, 16, 16); tv.show() })
+
+// A first-person shooting gallery: the view through their eyes, still, and a click (a button on phones) is fire, with what it hit.
+const targets = [1, 2, 3].map(i => plot.ball({ at: [i * 3 - 6, 2, -10], size: [1, 1, 1], color: '#f33' }))
+plot.enter(() => { plot.view('first'); plot.hold(true); plot.stat('Score', 0) })
+let score = 0
+plot.input(e => { if (e.key === 'fire' && e.down && targets.some(t => t.id === e.hit)) plot.stat('Score', ++score) }, { fire: 'shoot' })
+\`\`\`
+
+| | |
+|---|---|
+| \`plot.screen({ at, turn, size, pixels })\` | A screen to draw on. \`size\` [width, height] in metres, 0.2 to 12; \`pixels\` [width, height], 16 to ${LIMITS.pixels} each. At most ${LIMITS.screens}. It has \`canvas\` and \`ctx\` (a 2D canvas; null only in a browser too old to draw outside the page), \`width\`, \`height\`, and \`show()\`, which puts what the canvas has on the screen: at most ${LIMITS.frames} times a second, and only while someone is near and looking. Draw only when something changed. |
+| \`screen.use(does, fn)\` | E sits the player at it: the camera goes up to it and the game's buttons are put away. Their keys and taps go to \`plot.input\`, with \`screen\` set to its \`id\` and \`at\` the pixel they tapped. Esc, or the close button, stands them up. \`screen.opened(on => ...)\` says when they sit down and leave; \`screen.close()\` stands them up from your code. |
+| \`plot.choose(title, options, pick)\` | A short list (up to ${LIMITS.choices}, ${LIMITS.choice} characters each) beside where E is shown; 1 to ${LIMITS.choices} on the keyboard or a tap picks. \`pick(i)\` gets the number, or -1 if they walked off or pressed Esc. Only within ${LIMITS.acted} seconds of the player pressing E on your plot, picking in one of its lists, or pressing at one of its screens: not after keys it hears in the world. |
+| \`plot.charge(coins, what, done)\` | Ask the player for coins for something in a game or on a screen: the game shows what and how much, they say yes or no ("No" comes first, and nothing is picked in its first moment), and \`done(true)\` once paid into your till. Coins only, up to ${LIMITS.price.toLocaleString('en')}, and only just after they did something, as with \`choose\`. For something on a thing, \`thing.use(..., { price })\` is simpler. |
+| \`plot.hold(on)\` | \`true\` keeps the player where they are: for a seat, a scene, a game played with the keys. \`false\` lets them walk. Esc lets them go too, and for ${LIMITS.calm} seconds after it your \`hold(true)\` and \`view\` do nothing. |
+| \`plot.input(fn, { fire })\` | Their keys, while they are on the plot: \`fn({ key, down, screen, at, hit, point })\`. \`key\` is up, down, left, right (arrows or WASD), jump (Space), use (E or Enter, only at a screen), fire, escape. With \`{ fire: 'shoot' }\`, a click (or a button with that word on phones) is \`fire\`, with \`hit\`, the \`id\` of the thing of yours it hit, and \`point\`, where. Without a screen open, their keys still move them as always unless you \`hold\` them. |
+| \`plot.stat(label, value)\`, \`plot.meter(label, fraction, text)\` | A score or a timer at the top left while they are on the plot: \`plot.stat('Score', 12)\`, \`plot.meter('Time', 0.4, '12 s')\`. \`null\` takes it away. At most ${LIMITS.chips} together. |
+| \`plot.picture(file, fn)\` | One of your own images (png, jpg or webp under files/) to draw on a screen: \`fn(bitmap)\`, then \`ctx.drawImage(bitmap, x, y)\`. null when there is none. Each file is fetched once and the same bitmap given every time after: do not close it. At most ${LIMITS.pictures} files, each at most 1024 pixels on a side (512 on phones): put many small pictures on one sheet. |
 
 ## Things to keep
 
@@ -252,13 +294,13 @@ Put them in \`plot.json\`, by a name of their own (a to z, 0 to 9, -), at most $
 
 | | |
 |---|---|
-| \`kind\` | What it does, anywhere. \`look\` only shows. \`puff\` is a hit when its owner presses X: the hand up to the mouth, a cloud of its \`color\` and turbo. \`boost\` is the turbo alone, on X, with a trail of its \`color\`: a drink, rocket skates. Turbo is 1.75 times as fast for 5 seconds, once every 11 seconds, however many things give it. \`spring\` makes every jump 1.3 times as high while it is in use. \`bounce\` makes its wearer an exercise ball while it is in use: whoever runs into them, or is run into by them, bounces off and flies (13 m/s away, 8 up), the wearer gets a small kick back, and a comic burst shows everyone it was a bounce. \`jetpack\` flies while Space is held in the air, until its tank runs dry (it fills again on the ground). |
+| \`kind\` | What it does, anywhere. \`look\` only shows. \`puff\` is a hit when its owner presses X: the hand up to the mouth, a cloud of its \`color\` and turbo. \`boost\` is the turbo alone, on X, with a trail of its \`color\`: a drink, rocket skates. Turbo is 1.75 times as fast for 5 seconds, once every 11 seconds, however many things give it. \`spring\` makes every jump 1.3 times as high while it is in use. \`hammer\` is swung with X (a button on phones), once every 1.5 seconds: whoever stands in front of its holder, within about 3 m, flies about 10 m away, with a hit, and is not thrown again for 4 seconds. It bounces as a bounce does too. \`bounce\` makes its wearer an exercise ball while it is in use: whoever runs into them, or is run into by them, bounces off and flies (13 m/s away, 8 up), the wearer gets a small kick back, and a comic burst shows everyone it was a bounce. \`jetpack\` flies while Space is held in the air, until its tank runs dry (it fills again on the ground). |
 | \`model\` | A .glb of your own under files/, or \`props:name\` from the library. |
 | \`wear\` | \`hand\`, \`back\`, \`head\` or \`body\` (a suit over the whole person: its origin at the chest, about 1.5 m tall with \`fit: 1.5\`; or, better, a suit made on the people's own bones, which runs, jumps and sits with whoever wears it, over their hidden body: every mesh in it skinned to bones named as in the game's people, such as \`Bip01 Spine2\` and \`Bip01 L Forearm\` (open \`<game address>people/male-adult-01.glb\` for them), laid out on their rest pose in metres, feet at 0, facing +z; then \`fit\` does nothing and it is as big as its wearer. To keep the wearer's own legs in sight under it, give its mesh the glTF extras \`{ "shows": "legs" }\` and leave the legs out of the suit: only the hips and legs of the body are drawn, the rest folds away inside the suit). By default: a puff or a boost in the hand, a jetpack, a spring or a bounce on the back, a look on the head. One thing on each. People face +z, y up. |
 | \`fit\` | Its longest side, in metres: 0.05 to ${LIMITS.fit}. \`at\` moves it from where it is worn, in metres, and \`turn\` turns it, in degrees. |
 | paint | Owners colour what they keep, in their bag: every material of its model named \`paint\` (or starting with it, like \`paint-shell\`) takes the colour they pick, and everyone sees it. The rest keeps its own colours. |
 | weight | Everyone near whoever wears it loads its model, phones too: at most ${LIMITS.worn / 1e6} MB and ${LIMITS.wornTriangles.toLocaleString('en')} triangles. One heavier is refused at the check, or not drawn. |
-| once bought | Whoever bought it keeps it, even after no version sells it. So once one is bought, its \`kind\` and \`wear\` stay: a version that changes them under the same name is refused; give a new thing a new name. One change is fine: a \`look\` may come to do something (a mask sold as a \`look\` becomes a \`bounce\`), worn where it was, and everyone who has it gets that. A new model under the same name reaches everyone who has it, so fixes get through. One nobody bought is forgotten once no version sells it. |
+| once bought | Whoever bought it keeps it, even after no version sells it. So once one is bought, its \`kind\` and \`wear\` stay: a version that changes them under the same name is refused; give a new thing a new name. Two changes are fine: a \`look\` may come to do something (a mask sold as a \`look\` becomes a \`bounce\`), and a \`bounce\` may become a \`hammer\` (it still bounces), worn where it was, and everyone who has it gets that. A new model under the same name reaches everyone who has it, so fixes get through. One nobody bought is forgotten once no version sells it. |
 | \`price\` | Coins, 1 to ${LIMITS.price.toLocaleString('en')}. The game charges this, whatever plot.js says. It goes to your till, less the burned tenth. |
 
 Sell one with E: \`plot.box({ ... }).use('buy a jetpack', () => plot.say('Fly!'), { item: 'jetpack' })\`. A player pays once; after that, E on
@@ -287,6 +329,11 @@ export interface Look { at?: V3; turn?: V3; scale?: number | V3; color?: string;
 export interface ShapeOptions extends Look { size?: V3; solid?: boolean }
 export interface ModelOptions extends Look { fit?: number; solid?: boolean }
 export interface WordsOptions extends Look { size?: number }
+export interface ScreenOptions extends Look { size?: [number, number]; pixels?: [number, number] }
+export type View = 'first' | 'third' | { at: V3; look: V3; fov?: number } | { follow: V3; fov?: number } | null
+export type Key = 'up' | 'down' | 'left' | 'right' | 'jump' | 'use' | 'fire' | 'escape'
+/** A key or a tap. screen: the id of the screen they sit at; at: the pixel tapped on it; hit: the id of your thing a fire hit; point: where. */
+export interface Press { key: Key; down: boolean; screen?: number; at?: [number, number]; hit?: number | null; point?: V3 | null }
 export interface Thing {
   readonly id: number
   set(look: Look): Thing
@@ -296,6 +343,16 @@ export interface Thing {
   sells(item: string, fn?: (prize?: string) => void, o?: { reach?: number }): Thing
   loaded(fn: (size: V3, animations: string[]) => void): Thing
   remove(): void
+}
+/** A screen you draw on: draw on ctx, then show(). With use, E sits the player down at it. */
+export interface Screen extends Thing {
+  readonly canvas: OffscreenCanvas | null
+  readonly ctx: OffscreenCanvasRenderingContext2D | null
+  readonly width: number
+  readonly height: number
+  show(): Screen
+  opened(fn: (on: boolean) => void): Screen
+  close(): void
 }
 export interface Plot {
   readonly id: number; readonly size: V3; readonly name: string; readonly time: number
@@ -308,7 +365,16 @@ export interface Plot {
   say(text: string, seconds?: number): void
   push(speed: V3): void
   place(at: V3): void
-  view(how: 'first' | 'third'): void
+  view(how: View): void
+  screen(o?: ScreenOptions): Screen
+  choose(title: string, options: string[], pick: (i: number) => void): void
+  charge(coins: number, what: string, done: (ok: boolean) => void): void
+  stat(label: string, value: string | number | null): void
+  meter(label: string, fraction: number | null, text?: string): void
+  hold(on: boolean): void
+  input(fn: (e: Press) => void, o?: { fire?: string }): void
+  picture(file: string, fn: (bitmap: ImageBitmap | null) => void): void
+  using(item: string): boolean
   every(seconds: number, fn: () => void): () => void
   after(seconds: number, fn: () => void): () => void
   frame(fn: (dt: number) => void): void
@@ -429,15 +495,15 @@ export function checkFiles(list, read) {
 
 /** A short run of the code, on your own machine, with a stand-in for the game: does it start, and does it keep within its limits? */
 async function tryRun(double) {
-  const errors = [], counts = { things: 0, lamps: 0, most: 0 }, timers = [], frames = [], enters = [], kept = new Map()
+  const errors = [], counts = { things: 0, lamps: 0, most: 0, screens: 0 }, pictures = new Set(), timers = [], frames = [], enters = [], kept = new Map()
   let time = 0, inside = false
   const thing = () => { counts.things++; counts.most = Math.max(counts.most, counts.things); const t = { id: counts.most, set: () => t, play: () => t, use: () => t, sells: () => t, loaded: () => t, remove: () => { counts.things-- } }; return t }
   const plot = {
     id: 1, size: sizeOf(double), name: 'Preview', get time() { return time }, get me() { return { at: inside ? [0, 0, 8] : null, inside } },
     box: thing, ball: thing, cylinder: thing, cone: thing, model: thing, words: thing, lamp: () => { if (++counts.lamps > LIMITS.lamps) errors.push(`more than ${LIMITS.lamps} lamps`); return thing() },
-    sound() {}, say() {}, push() {}, place() {}, view() {}, owns: () => false, using: () => false, till: PLOT_TILL, pay() {},
-    choose() {}, charge() {}, stat() {}, meter() {}, hold() {}, input() {}, picture() {},
-    enter: f => enters.push(f), leave() {}, frame: f => frames.push(f), changed() {}, send() {}, heard() {},
+    sound() {}, say() {}, push() {}, place() {}, view() {}, owns: () => false, using: () => false, till: PLOT_TILL,
+    screen: (o = {}) => { if (++counts.screens > LIMITS.screens) errors.push(`more than ${LIMITS.screens} screens`); const [w, h] = Array.isArray(o.pixels) ? o.pixels : [320, 180], ctx = new Proxy({}, { get: (c, k) => (k in c ? c[k] : () => ({})), set: (c, k, v) => { c[k] = v; return true } }); return Object.assign(thing(), { canvas: { width: w, height: h, getContext: () => ctx }, ctx, width: w, height: h, show() { return this }, opened() { return this }, close() {} }) },
+    choose() {}, charge() {}, stat() {}, meter() {}, hold() {}, input() {}, picture: (f, fn) => { pictures.add(String(f)); if (pictures.size > LIMITS.pictures && errors.every(e => !e.includes('pictures'))) errors.push(`more than ${LIMITS.pictures} pictures: put them on one sheet`); fn?.(null) }, pay() {}, enter: f => enters.push(f), leave() {}, frame: f => frames.push(f), changed() {}, send() {}, heard() {},
     every: (s, f) => { const t = { at: Math.max(0.05, s), every: Math.max(0.05, s), f }; timers.push(t); return () => timers.splice(timers.indexOf(t), 1) },
     after: (s, f) => { const t = { at: s, every: 0, f }; timers.push(t); return () => timers.splice(timers.indexOf(t), 1) },
     keep: (k, v) => { if (!/^[\w.-]{1,40}$/.test(k)) throw new Error(`a kept value needs a plain name, not ${JSON.stringify(k)}`); if (v !== null && JSON.stringify(v).length > LIMITS.value) throw new Error(`${k} is too big to keep`); kept.set(k, v) }, kept: k => kept.get(k),

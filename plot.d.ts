@@ -4,6 +4,11 @@ export interface Look { at?: V3; turn?: V3; scale?: number | V3; color?: string;
 export interface ShapeOptions extends Look { size?: V3; solid?: boolean }
 export interface ModelOptions extends Look { fit?: number; solid?: boolean }
 export interface WordsOptions extends Look { size?: number }
+export interface ScreenOptions extends Look { size?: [number, number]; pixels?: [number, number] }
+export type View = 'first' | 'third' | { at: V3; look: V3; fov?: number } | { follow: V3; fov?: number } | null
+export type Key = 'up' | 'down' | 'left' | 'right' | 'jump' | 'use' | 'fire' | 'escape'
+/** A key or a tap. screen: the id of the screen they sit at; at: the pixel tapped on it; hit: the id of your thing a fire hit; point: where. */
+export interface Press { key: Key; down: boolean; screen?: number; at?: [number, number]; hit?: number | null; point?: V3 | null }
 export interface Thing {
   readonly id: number
   set(look: Look): Thing
@@ -13,6 +18,16 @@ export interface Thing {
   sells(item: string, fn?: (prize?: string) => void, o?: { reach?: number }): Thing
   loaded(fn: (size: V3, animations: string[]) => void): Thing
   remove(): void
+}
+/** A screen you draw on: draw on ctx, then show(). With use, E sits the player down at it. */
+export interface Screen extends Thing {
+  readonly canvas: OffscreenCanvas | null
+  readonly ctx: OffscreenCanvasRenderingContext2D | null
+  readonly width: number
+  readonly height: number
+  show(): Screen
+  opened(fn: (on: boolean) => void): Screen
+  close(): void
 }
 export interface Plot {
   readonly id: number; readonly size: V3; readonly name: string; readonly time: number
@@ -25,11 +40,16 @@ export interface Plot {
   say(text: string, seconds?: number): void
   push(speed: V3): void
   place(at: V3): void
-  view(how: 'first' | 'third' | { at?: V3; look?: V3; fov?: number; follow?: V3 } | null): void
+  view(how: View): void
+  screen(o?: ScreenOptions): Screen
   choose(title: string, options: string[], pick: (i: number) => void): void
+  charge(coins: number, what: string, done: (ok: boolean) => void): void
   stat(label: string, value: string | number | null): void
-  meter(label: string, fraction: number, text?: string): void
+  meter(label: string, fraction: number | null, text?: string): void
   hold(on: boolean): void
+  input(fn: (e: Press) => void, o?: { fire?: string }): void
+  picture(file: string, fn: (bitmap: ImageBitmap | null) => void): void
+  using(item: string): boolean
   every(seconds: number, fn: () => void): () => void
   after(seconds: number, fn: () => void): () => void
   frame(fn: (dt: number) => void): void
