@@ -25,7 +25,11 @@ export interface Plot {
   say(text: string, seconds?: number): void
   push(speed: V3): void
   place(at: V3): void
-  view(how: 'first' | 'third'): void
+  view(how: 'first' | 'third' | { at?: V3; look?: V3; fov?: number; follow?: V3 } | null): void
+  choose(title: string, options: string[], pick: (i: number) => void): void
+  stat(label: string, value: string | number | null): void
+  meter(label: string, fraction: number, text?: string): void
+  hold(on: boolean): void
   every(seconds: number, fn: () => void): () => void
   after(seconds: number, fn: () => void): () => void
   frame(fn: (dt: number) => void): void

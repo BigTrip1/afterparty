@@ -435,7 +435,9 @@ async function tryRun(double) {
   const plot = {
     id: 1, size: sizeOf(double), name: 'Preview', get time() { return time }, get me() { return { at: inside ? [0, 0, 8] : null, inside } },
     box: thing, ball: thing, cylinder: thing, cone: thing, model: thing, words: thing, lamp: () => { if (++counts.lamps > LIMITS.lamps) errors.push(`more than ${LIMITS.lamps} lamps`); return thing() },
-    sound() {}, say() {}, push() {}, place() {}, owns: () => false, till: PLOT_TILL, pay() {}, enter: f => enters.push(f), leave() {}, frame: f => frames.push(f), changed() {}, send() {}, heard() {},
+    sound() {}, say() {}, push() {}, place() {}, view() {}, owns: () => false, using: () => false, till: PLOT_TILL, pay() {},
+    choose() {}, charge() {}, stat() {}, meter() {}, hold() {}, input() {}, picture() {},
+    enter: f => enters.push(f), leave() {}, frame: f => frames.push(f), changed() {}, send() {}, heard() {},
     every: (s, f) => { const t = { at: Math.max(0.05, s), every: Math.max(0.05, s), f }; timers.push(t); return () => timers.splice(timers.indexOf(t), 1) },
     after: (s, f) => { const t = { at: s, every: 0, f }; timers.push(t); return () => timers.splice(timers.indexOf(t), 1) },
     keep: (k, v) => { if (!/^[\w.-]{1,40}$/.test(k)) throw new Error(`a kept value needs a plain name, not ${JSON.stringify(k)}`); if (v !== null && JSON.stringify(v).length > LIMITS.value) throw new Error(`${k} is too big to keep`); kept.set(k, v) }, kept: k => kept.get(k),
