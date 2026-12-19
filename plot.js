@@ -964,7 +964,7 @@ export default function (plot) {
   // The Wet Bandit on the club screen. Three rows, payline on the middle. plot.pay caps a prize at 100.
   const SLOT_SPIN = 1.05, SLOT_STEP = 0.16, SLOT_COOL = 0.12, SLOT_HOLD = 1.45, SLOT_PAIR = 5
   const slotWait = hold => SLOT_SPIN + SLOT_STEP * 2 + SLOT_COOL + (hold ? SLOT_HOLD : 0)
-  const SLOT_SEAT = [-1.4, LEVEL.club + 0.12, -7.18]
+  const SLOT_SEAT = [-1.4, LEVEL.club + 0.12, -5.9]
   const SLOT_SYMS = [
     { file: 'files/reel-cherry.glb', three: 15, name: 'CHERRIES' },
     { file: 'files/reel-lemon.glb', three: 10, name: 'LEMONS' },
@@ -977,7 +977,7 @@ export default function (plot) {
   const SLOT_Y = LEVEL.club + 2.1, SLOT_Z = -11.08, SLOT_FIT = 0.7, SLOT_SLIDE = 0.68
   const slotTiles = [0, 1, 2].map(k => SLOT_SYMS.map(s => model(s.file, [slotReelX(k), SLOT_Y, SLOT_Z], { fit: SLOT_FIT, glow: 2 })))
   const slotShown = label([-1.4, LEVEL.club + 1.18, -10.92], { size: 0.13, color: '#ff3040', glow: 3.2 })
-  const sofaPad = pad(-1.4, LEVEL.club, -7.85, 3.8, 1.5, 1.7)
+  const sofaPad = pad(-1.4, LEVEL.club, -6.6, 3.8, 1.6, 2.6)
   const sitSlots = () => {
     openApp('slots', SLOT_SEAT)
     appWall.set({ visible: false })
@@ -1048,48 +1048,50 @@ export default function (plot) {
     return { pts: n, name: `${n}`, n, dbl: false }
   }
   const onBoard = (x, y, out) => spot([BOARD.x - out, BOARD.y + y / 1000, BOARD.z + x / 1000])
-  const DART_SEAT = [BOARD.x - 1.4, LEVEL.club + 0.25, BOARD.z]
+  const DART_SEAT = [BOARD.x - 2.48, LEVEL.club + 0.23, BOARD.z]
+  // East club wall (inner face x=8.7). Pegs sit here as the game menu — the kit has no plot.menu.
+  const WALL_X = 8.52
   const dartEye = () => {
     openApp('darts', DART_SEAT)
     dartboard.set({ at: spot([8.685, BOARD.y, BOARD.z]), scale: 1, glow: 1.05 })
     appFelt.set({
       visible: true,
-      at: spot([8.78, LEVEL.club + 0.62, BOARD.z]),
-      scale: [36, 0.9, 0.03],
+      at: spot([8.78, LEVEL.club + 0.55, BOARD.z]),
+      scale: [40, 1.05, 0.03],
       color: '#050308',
       glow: 0.28,
     })
     appWall.set({ visible: false })
   }
-  const cross = plot.ball({ size: [0.038, 0.038, 0.038], color: WHITE, glow: 5, visible: false })
+  const cross = plot.ball({ size: [0.07, 0.07, 0.07], color: WHITE, glow: 6, visible: false })
   let dartFly = null
-  const dartThings = Array.from({ length: 3 }, () => plot.cylinder({ size: [0.028, 0.22, 0.028], turn: [0, quarter, 90], color: WHITE, glow: 0.8, visible: false }))
-  const SCORE_X = 8.52, SCORE_Z = -6.05
-  const dartLabel = label([SCORE_X, LEVEL.club + 2.12, SCORE_Z], { size: 0.08, turn: -90 })
-  const dartHit = label([SCORE_X, LEVEL.club + 1.88, SCORE_Z], { size: 0.07, color: PINK, turn: -90 })
-  const dartVisit = label([SCORE_X, LEVEL.club + 1.66, SCORE_Z], { size: 0.06, color: TEAL, turn: -90 })
-  const dartRecord = label([SCORE_X, LEVEL.club + 1.44, SCORE_Z], { size: 0.055, color: GOLD, turn: -90 })
-  const throwPad = pad(BOARD.x - 1.15, LEVEL.club, BOARD.z, 1.2, 2.2, 1.15)
-  const dartStand = post(6.9, LEVEL.club, -5.8, WHITE)
+  const dartThings = Array.from({ length: 3 }, () => plot.cylinder({ size: [0.02, 0.28, 0.02], turn: [0, quarter, 90], color: WHITE, glow: 0.9, visible: false }))
+  const SCORE_X = 8.5, SCORE_Z = BOARD.z
+  const dartLabel = label([SCORE_X, LEVEL.club + 1.12, SCORE_Z], { size: 0.09, turn: -90 })
+  const dartHit = label([SCORE_X, LEVEL.club + 0.98, SCORE_Z], { size: 0.07, color: PINK, turn: -90 })
+  const dartVisit = label([SCORE_X, LEVEL.club + 0.84, SCORE_Z], { size: 0.06, color: TEAL, turn: -90 })
+  const dartRecord = label([SCORE_X, LEVEL.club + 0.7, SCORE_Z], { size: 0.055, color: GOLD, turn: -90 })
+  const throwPad = pad(BOARD.x - 1.15, LEVEL.club, BOARD.z, 1.6, 2.2, 1.5)
+  const dartStand = post(WALL_X, LEVEL.club, -8.82, WHITE)
   const GAMES = [
     { id: '501', name: '501' },
     { id: '301', name: '301' },
     { id: 'bull', name: 'first to bullseye' },
     { id: 'world', name: 'around the world' },
   ]
+  const MODE_Z = [-8.54, -8.26, -7.98, -7.70]
   const modePosts = [
-    post(6.35, LEVEL.club, -5.45, GOLD),
-    post(6.85, LEVEL.club, -5.45, PINK),
-    post(7.35, LEVEL.club, -5.45, TEAL),
-    post(7.85, LEVEL.club, -5.45, WHITE),
+    post(WALL_X, LEVEL.club, MODE_Z[0], GOLD),
+    post(WALL_X, LEVEL.club, MODE_Z[1], PINK),
+    post(WALL_X, LEVEL.club, MODE_Z[2], TEAL),
+    post(WALL_X, LEVEL.club, MODE_Z[3], WHITE),
   ]
-  modePosts.forEach(p => p.set({ visible: false }))
   const dg = { mode: 'off', game: '501', log: [], left: 0, visit: 0, visitStart: 0, target: 1, n: 0, done: false, due: 0, queued: 0, until: 0, aim: 'spin', ang: 0, rad: 210, dirR: 1, last: null, visitHits: [], bust: false }
   const myThrow = () => !dg.done && dg.visit < 3 && dg.mode === 'solo'
   const dartWobble = () => {
     if (dg.aim !== 'depth') return [0, 0]
-    const s = plot.time, amp = 12
-    return [Math.sin(s * 2.3) * amp + Math.sin(s * 5.1) * amp * 0.45, Math.cos(s * 1.9) * amp + Math.sin(s * 4.3) * amp * 0.45]
+    const s = plot.time, amp = 7
+    return [Math.sin(s * 2.1) * amp + Math.sin(s * 4.7) * amp * 0.4, Math.cos(s * 1.7) * amp + Math.sin(s * 3.9) * amp * 0.35]
   }
   const dartPoint = () => {
     const [wx, wy] = dartWobble()
@@ -1101,20 +1103,14 @@ export default function (plot) {
     if (!myThrow() || dartFly) return
     const h = hit(...dartPoint())
     const slow = dartHot(h)
-    if (dg.aim !== 'depth') dg.ang += dt * (slow ? 0.28 : 0.52)
+    if (dg.aim !== 'depth') dg.ang += dt * (slow ? 0.12 : 0.26)
     else {
-      dg.rad += dt * (slow ? 52 : 88) * dg.dirR
-      if (dg.rad > 470) { dg.rad = 470; dg.dirR = -1 }
-      if (dg.rad < 12) { dg.rad = 12; dg.dirR = 1 }
+      dg.rad += dt * (slow ? 28 : 48) * dg.dirR
+      if (dg.rad > 455) { dg.rad = 455; dg.dirR = -1 }
+      if (dg.rad < 18) { dg.rad = 18; dg.dirR = 1 }
     }
     const name = h.name
     if (name !== dartAimName) { dartAimName = name; dartShow() }
-  }
-  const nudgeDart = dir => {
-    if (!myThrow() || dartFly) return
-    if (dg.aim === 'depth') dg.rad = Math.max(12, Math.min(470, dg.rad + dir * 32))
-    else dg.ang += dir * 0.2
-    dartShow()
   }
   const tapDarts = () => {
     if (!myThrow() || dartFly) return
@@ -1130,12 +1126,6 @@ export default function (plot) {
   }
   const best = key => Number(plot.kept(key)) || 0
   const nextWorld = () => (dg.target > 20 ? 'bull' : String(dg.target))
-  const MODE_AT = [
-    [DART_SEAT[0], DART_SEAT[2] - 1.05],
-    [DART_SEAT[0], DART_SEAT[2] + 1.05],
-    [DART_SEAT[0] - 0.35, DART_SEAT[2] - 1.05],
-    [DART_SEAT[0] - 0.35, DART_SEAT[2] + 1.05],
-  ]
   const leaveDarts = () => {
     if (dg.mode === 'off') return
     dg.mode = 'off'
@@ -1154,10 +1144,10 @@ export default function (plot) {
     const mine = myThrow()
     if (mine) {
       throwPad.set({ visible: true, at: spot([DART_SEAT[0], LEVEL.club, DART_SEAT[2]]) })
-      throwPad.use(dg.aim === 'depth' ? 'throw' : 'lock the line', tapDarts, { reach: 1.25 })
+      throwPad.use(dg.aim === 'depth' ? 'throw' : 'lock aim', tapDarts, { reach: 1.4 })
       if (APP.on === 'darts') {
         appPad.set({ at: spot([DART_SEAT[0], LEVEL.club, DART_SEAT[2]]), visible: true })
-        appPad.use(dg.aim === 'depth' ? 'throw' : 'lock the line', tapDarts, { reach: 2.4 })
+        appPad.use(dg.aim === 'depth' ? 'throw' : 'lock aim', tapDarts, { reach: 2.8 })
       }
     } else {
       throwPad.set({ visible: false, at: spot([0, -20, 0]) })
@@ -1169,13 +1159,13 @@ export default function (plot) {
     if (canLeave) dartStand.use('leave darts', () => { leaveDarts(); plot.say('Left the board.', 2) }, { reach: 0.8 })
     else if (OPEN.darts && !dartsTaken()) dartStand.use('play darts', soloDarts, { reach: 1.6 })
     modePosts.forEach((p, i) => {
-      if (dg.mode === 'pick') {
-        p.set({ visible: true, at: spot([MODE_AT[i][0], LEVEL.club, MODE_AT[i][1]]) })
-        p.use(`play ${GAMES[i].name}`, () => beginSolo(GAMES[i]), { reach: 1.45 })
-      } else if (mine && i < 2) {
-        p.set({ visible: true, at: spot([DART_SEAT[0] - 0.12, LEVEL.club, DART_SEAT[2] + (i ? 0.95 : -0.95)]) })
-        p.use(dg.aim === 'depth' ? (i ? 'aim out' : 'aim in') : (i ? 'aim right' : 'aim left'), () => nudgeDart(i ? 1 : -1), { reach: 1.3 })
-      } else p.set({ visible: false, at: spot([MODE_AT[i][0], LEVEL.club, MODE_AT[i][1]]) })
+      p.set({ visible: OPEN.darts, at: spot([WALL_X, LEVEL.club, MODE_Z[i]]) })
+      if (!OPEN.darts) return
+      if (dg.mode === 'pick') p.use(`play ${GAMES[i].name}`, () => beginSolo(GAMES[i]), { reach: 1.5 })
+      else p.use(GAMES[i].name, () => {
+        if (dg.mode === 'pick') beginSolo(GAMES[i])
+        else if (!dartsTaken()) plot.say('E the white post to start, then pick a colour on the wall.', 3)
+      }, { reach: 0.9 })
     })
     dartBoard(mine)
   }
@@ -1241,7 +1231,8 @@ export default function (plot) {
     dg.visit = 0
     dg.visitStart = dg.left
     dg.aim = 'spin'
-    dg.rad = 210
+    dg.rad = 270
+    dg.ang = 0
     dg.dirR = 1
     dg.visitHits = []
     clearDarts()
@@ -1276,8 +1267,8 @@ export default function (plot) {
     dg.visit++
     dg.due = plot.time + 45
     dartFly = { i: (dg.visit - 1) % 3, x, y, t0: plot.time, color: WHITE }
-    dartThings[dartFly.i].set({ visible: true, color: dartFly.color, at: spot([BOARD.x - 0.7, LEVEL.club + 1.48, BOARD.z]) })
-    sound('tick', [BOARD.x - 0.7, LEVEL.club + 1.4, BOARD.z], 0.4)
+    dartThings[dartFly.i].set({ visible: true, color: dartFly.color, at: spot([DART_SEAT[0] + 0.3, LEVEL.club + 1.38, DART_SEAT[2]]) })
+    sound('tick', [DART_SEAT[0], LEVEL.club + 1.4, DART_SEAT[2]], 0.45)
     const countdown = dg.game === '501' || dg.game === '301'
     if (countdown) {
       const now = dg.left - h.pts
@@ -1316,16 +1307,15 @@ export default function (plot) {
       : game.id === 'bull'
         ? 'First to the inner bullseye. Three darts a turn. Outer bull does not win.'
         : 'Around the world: 1 through 20, then bull. Three darts a turn. Single, double or treble all count.'
-    plot.say(`E locks the number, E throws. Pink and gold posts nudge aim. ${line}`, 7)
+    plot.say(`E locks aim, E throws. Hold for the ring, then let it go. ${line}`, 7)
     dartShow()
   }
   const soloDarts = () => {
     if (dartsTaken()) { dg.queued++; return plot.say('Your game of darts starts as soon as the board is free.', 4) }
     dg.mode = 'pick'
     dg.until = plot.time + 50
-    dartEye()
     dartShow()
-    plot.say('Paid. Pick 501, 301, first to bullseye, or around the world. Three darts a turn.', 6)
+    plot.say('Paid. Wall menu: gold 501, pink 301, teal bullseye, white around the world.', 6)
   }
   const dartsFree = () => { if (!dartsTaken() && dg.queued > 0) { dg.queued--; soloDarts() } }
   throwPad.use('throw a dart', tapDarts, { reach: 1.15 })
@@ -1361,7 +1351,7 @@ export default function (plot) {
   const poolLabel = label([T.x, LEVEL.club + 3.22, T.z + T.hl + 0.58], { size: 0.13 })
   const poolRecord = label([T.x, LEVEL.club + 3.4, T.z + T.hl + 0.58], { size: 0.1, color: GOLD })
   const shootPad = pad(T.x, LEVEL.club, T.z + 0.35, 1.8, 2.4, 4.2)
-  const poolStand = post(6.9, LEVEL.club, -2.15, WHITE)
+  const poolStand = post(WALL_X, LEVEL.club, -2.18, WHITE)
   const pg = { mode: 'off', balls: [], group: 0, pots: [0, 0], shots: 0, down: 0, step: 'aim', angle: 0, from: 0, due: 0, rolling: false, shooter: '', queued: 0, until: 0, was: [], firstHit: 0 }
   const groupOf = i => (i >= 1 && i <= 7 ? 1 : i >= 9 ? 2 : 0)
   const gName = g => (g === 1 ? 'SOLIDS' : g === 2 ? 'STRIPES' : 'OPEN TABLE')
@@ -1854,14 +1844,22 @@ export default function (plot) {
       dartAim(dt)
       if ((myThrow() || dartFly) && !liftRide) {
         const [x, y] = dartFly ? [dartFly.x, dartFly.y] : dartPoint()
-        const s = dartFly ? 0.7 : dg.aim === 'depth' ? 1.55 + 0.2 * Math.sin(t * 9) : 1.15
-        cross.set({ at: onBoard(x, y, 0.06), scale: s, glow: 5, color: dg.aim === 'depth' ? GOLD : WHITE, visible: true })
+        const s = dartFly ? 0.55 : dg.aim === 'depth' ? 1.7 + 0.28 * Math.sin(t * 8) : 1.25
+        cross.set({ at: onBoard(x, y, 0.07), scale: s, glow: dg.aim === 'depth' ? 7 : 5.5, color: dg.aim === 'depth' ? GOLD : WHITE, visible: true })
       } else if (!myThrow()) cross.set({ visible: false })
       if (dartFly) {
-        const u = Math.min(1, (t - dartFly.t0) / 0.32)
-        const from = spot([BOARD.x - 0.7, LEVEL.club + 1.48, BOARD.z]), to = onBoard(dartFly.x, dartFly.y, 0)
-        dartThings[dartFly.i].set({ at: [from[0] + (to[0] - from[0]) * u, from[1] + (to[1] - from[1]) * u, from[2] + (to[2] - from[2]) * u] })
-        if (u >= 1) { dartFly = null; sound('hit', [BOARD.x, BOARD.y, BOARD.z], 0.55) }
+        const u = Math.min(1, (t - dartFly.t0) / 0.4)
+        const from = spot([DART_SEAT[0] + 0.3, LEVEL.club + 1.38, DART_SEAT[2]]), to = onBoard(dartFly.x, dartFly.y, 0.04)
+        const lift = 0.34 * Math.sin(Math.PI * u)
+        dartThings[dartFly.i].set({
+          visible: true,
+          at: [from[0] + (to[0] - from[0]) * u, from[1] + (to[1] - from[1]) * u + lift, from[2] + (to[2] - from[2]) * u],
+        })
+        if (u >= 1) {
+          dartThings[dartFly.i].set({ at: to })
+          dartFly = null
+          sound('hit', [BOARD.x, BOARD.y, BOARD.z], 0.6)
+        }
       }
       playPool(dt)
     }
