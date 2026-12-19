@@ -1072,14 +1072,14 @@ export default function (plot) {
   const dartVisit = label([SCORE_X, LEVEL.club + 0.84, SCORE_Z], { size: 0.06, color: TEAL, turn: -90 })
   const dartRecord = label([SCORE_X, LEVEL.club + 0.7, SCORE_Z], { size: 0.055, color: GOLD, turn: -90 })
   const throwPad = pad(BOARD.x - 1.15, LEVEL.club, BOARD.z, 1.6, 2.2, 1.5)
-  const dartStand = post(WALL_X, LEVEL.club, -8.82, WHITE)
+  const dartStand = post(WALL_X, LEVEL.club, -6.28, WHITE)
   const GAMES = [
     { id: '501', name: '501' },
     { id: '301', name: '301' },
     { id: 'bull', name: 'first to bullseye' },
     { id: 'world', name: 'around the world' },
   ]
-  const MODE_Z = [-8.54, -8.26, -7.98, -7.70]
+  const MODE_Z = [-6.02, -5.76, -5.50, -5.24]
   const modePosts = [
     post(WALL_X, LEVEL.club, MODE_Z[0], GOLD),
     post(WALL_X, LEVEL.club, MODE_Z[1], PINK),
