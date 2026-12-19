@@ -1,25 +1,31 @@
 #!/usr/bin/env node
-// Neon wordmark for the marquee. Exact aspect of the black board. node tools/draw-sign.mjs
+// Neon wordmark for the marquee and the roof board. node tools/draw-sign.mjs
 import { writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { png } from './lib/mesh.mjs'
 
-const W = 2400, H = 548
 const GOLD = [1, 0.78, 0.28], PINK = [1, 0.22, 0.62], WHITE = [1, 0.96, 0.98]
 const GLYPH = {
   A: [[[0.06, 0], [0.5, 1], [0.94, 0]], [[0.28, 0.36], [0.72, 0.36]]],
+  B: [[[0.16, 0], [0.16, 1], [0.58, 1], [0.82, 0.86], [0.82, 0.64], [0.58, 0.52], [0.16, 0.52]], [[0.16, 0.52], [0.62, 0.52], [0.86, 0.36], [0.86, 0.14], [0.62, 0], [0.16, 0]]],
+  C: [[[0.84, 0.78], [0.64, 1], [0.32, 1], [0.14, 0.82], [0.14, 0.18], [0.32, 0], [0.64, 0], [0.84, 0.22]]],
   E: [[[0.88, 1], [0.14, 1], [0.14, 0], [0.88, 0]], [[0.14, 0.5], [0.72, 0.5]]],
   F: [[[0.14, 0], [0.14, 1], [0.88, 1]], [[0.14, 0.5], [0.68, 0.5]]],
+  G: [[[0.84, 0.78], [0.64, 1], [0.32, 1], [0.14, 0.82], [0.14, 0.18], [0.32, 0], [0.64, 0], [0.84, 0.22], [0.84, 0.48], [0.52, 0.48]]],
   H: [[[0.14, 0], [0.14, 1]], [[0.86, 0], [0.86, 1]], [[0.14, 0.5], [0.86, 0.5]]],
   I: [[[0.5, 0], [0.5, 1]]],
+  L: [[[0.16, 1], [0.16, 0], [0.86, 0]]],
+  M: [[[0.08, 0], [0.08, 1], [0.5, 0.38], [0.92, 1], [0.92, 0]]],
   N: [[[0.14, 0], [0.14, 1]], [[0.14, 1], [0.86, 0]], [[0.86, 0], [0.86, 1]]],
   O: 'O',
   P: [[[0.16, 0], [0.16, 1], [0.62, 1], [0.84, 0.78], [0.84, 0.58], [0.62, 0.38], [0.16, 0.38]]],
   S: [[[0.82, 0.82], [0.62, 1], [0.32, 1], [0.14, 0.84], [0.14, 0.68], [0.3, 0.54], [0.7, 0.46], [0.86, 0.32], [0.86, 0.16], [0.68, 0], [0.36, 0], [0.16, 0.16]]],
+  T: [[[0.08, 1], [0.92, 1]], [[0.5, 1], [0.5, 0]]],
   U: [[[0.14, 1], [0.14, 0.22], [0.28, 0], [0.72, 0], [0.86, 0.22], [0.86, 1]]],
+  W: [[[0.04, 1], [0.22, 0], [0.5, 0.52], [0.78, 0], [0.96, 1]]],
 }
-const ADVANCE = { I: 0.4, F: 0.7, default: 0.78, ' ': 0.32 }
+const ADVANCE = { I: 0.4, F: 0.7, L: 0.7, T: 0.72, M: 0.96, W: 0.98, default: 0.78, ' ': 0.32 }
 
 const distSeg = (px, py, ax, ay, bx, by) => {
   const dx = bx - ax, dy = by - ay, l = dx * dx + dy * dy || 1
@@ -52,16 +58,14 @@ const layout = (text, x0, y0, x1, y1) => {
   let x = x0
   for (let i = 0; i < chars.length; i++) {
     const c = chars[i], w = widths[i] * scale
-    if (c !== ' ') out.push({ c, x, y: y0, w, h })
+    if (c !== ' ') {
+      if (!GLYPH[c]) throw new Error(`no glyph for ${c}`)
+      out.push({ c, x, y: y0, w, h })
+    }
     x += w + gap * scale
   }
   return out
 }
-
-const letters = [
-  ...layout('HOUSE OF', 80, 390, W - 80, 520),
-  ...layout('PASSION', 50, 40, W - 50, 360),
-]
 
 const distLetter = (px, py, g) => {
   const u = (px - g.x) / g.w, v = (py - g.y) / g.h
@@ -73,12 +77,12 @@ const distLetter = (px, py, g) => {
   return d * Math.min(g.w, g.h)
 }
 
-const art = png(W, H, (u, v, x, y) => {
+const draw = (W, H, letters, goldFromY) => png(W, H, (u, v, x, y) => {
   const py = H - 1 - y
   let d = 80, kind = 'gold'
   for (const g of letters) {
     const t = distLetter(x, py, g)
-    if (t < d) { d = t; kind = g.c === undefined ? 'gold' : (g.y < 370 ? 'pink' : 'gold') }
+    if (t < d) { d = t; kind = g.y < goldFromY ? 'pink' : 'gold' }
   }
   const tube = kind === 'pink' ? 11 : 8
   const core = kind === 'pink' ? 4.2 : 3.2
@@ -94,6 +98,21 @@ const art = png(W, H, (u, v, x, y) => {
   return [Math.min(1, r), Math.min(1, g), Math.min(1, b)]
 })
 
-const out = join(dirname(fileURLToPath(import.meta.url)), 'art', 'sign.png')
-writeFileSync(out, art)
-console.log(`sign ${W}x${H}  ${(art.length / 1024).toFixed(0)} KB`)
+const here = dirname(fileURLToPath(import.meta.url))
+const write = (name, art, W, H) => {
+  const out = join(here, 'art', `${name}.png`)
+  writeFileSync(out, art)
+  console.log(`${name} ${W}x${H}  ${(art.length / 1024).toFixed(0)} KB`)
+}
+
+const W = 2400, H = 548
+write('sign', draw(W, H, [
+  ...layout('HOUSE OF', 80, 390, W - 80, 520),
+  ...layout('PASSION', 50, 40, W - 50, 360),
+], 370), W, H)
+
+const RW = 2400, RH = 560
+write('roof-sign', draw(RW, RH, [
+  ...layout('WELCOME TO THE', 70, 400, RW - 70, 530),
+  ...layout('MILE HIGH CLUB', 40, 40, RW - 40, 370),
+], 385), RW, RH)

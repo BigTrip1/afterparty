@@ -247,6 +247,8 @@ function wheel(m, at, s, r, o = {}) {
   })
 }
 
+export { lin, curve, revolve, bar, sbox, stations, carBody, wheel }
+
 /** The supercar: a low white wedge, open-topped, with pink seats and a teal light beneath. No badge: it is nobody's make. */
 export function supercar(m) {
   const paint = '#f5f5f8', dark = '#0b0b0d', pink = '#ff4fa8', hot = '#ff2d95'

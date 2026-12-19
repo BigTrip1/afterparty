@@ -3,7 +3,7 @@
 // and in plot.js turns thing.sells(...) into soon(...) for those, and sets the OPEN line. The game refuses a plot that sells what its shop lacks.
 import { readFileSync, writeFileSync } from 'node:fs'
 const root = new URL('../', import.meta.url), open = new Set(process.argv.slice(2))
-const GROUPS = { drinks: ['mint-cooler', 'sunset-punch', 'neon-shot', 'bubbly', 'pool-spritz'], laps: ['supercar-lap', 'suv-lap'], darts: ['darts-game'], pool: ['pool-game'], matches: [] }
+const GROUPS = { drinks: ['mint-cooler', 'sunset-punch', 'neon-shot', 'bubbly', 'pool-spritz'], laps: [], darts: ['darts-game'], pool: ['pool-game'], matches: [] }
 for (const name of open) if (!Object.hasOwn(GROUPS, name)) throw new Error(`no such group: ${name}`)
 const draft = JSON.parse(readFileSync(new URL('tools/shop-draft.json', root), 'utf8'))
 const off = new Set(Object.entries(GROUPS).filter(([name]) => !open.has(name)).flatMap(([, ids]) => ids))

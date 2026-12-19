@@ -71,6 +71,45 @@ function kit(m, solid, dy = 0) {
   return k
 }
 
+/** A tall red-light window: gold frame, pink curtains, a gowned silhouette. Local +z is the face. Fully clothed. */
+function redWindow(m, at, ry, w = 0.5, h = 1.42) {
+  m.group({ at, ry }, () => {
+    m.box('chrome', [-w / 2 - 0.055, -h / 2 - 0.055, 0], [w / 2 + 0.055, h / 2 + 0.055, 0.04], GOLD, { skip: 'b' })
+    m.box('chrome', [-w / 2 - 0.02, -h / 2 - 0.02, 0.04], [w / 2 + 0.02, h / 2 + 0.02, 0.05], '#c9a24a', { skip: 'b' })
+    m.box('paint', [-w / 2, -h / 2, 0.048], [w / 2, h / 2, 0.056], '#140308')
+    m.box('glowRed', [-w / 2 + 0.025, -h / 2 + 0.025, 0.056], [w / 2 - 0.025, h / 2 - 0.025, 0.068], '#ff2a4a')
+    m.box('glowPink', [-w / 2 + 0.025, -h / 2 + 0.025, 0.068], [-w / 2 + 0.1, h / 2 - 0.025, 0.076], WHITE)
+    m.box('glowPink', [w / 2 - 0.1, -h / 2 + 0.025, 0.068], [w / 2 - 0.025, h / 2 - 0.025, 0.076], WHITE)
+    m.box('glowGold', [-w / 2 + 0.025, h / 2 - 0.1, 0.068], [w / 2 - 0.025, h / 2 - 0.025, 0.076], WHITE)
+    const ink = '#160508'
+    m.ball('paint', [0.02, h * 0.16, 0.082], 0.07, ink, { seg: 8, rings: 5 })
+    m.box('paint', [-0.05, 0, 0.07], [0.08, h * 0.14, 0.09], ink)
+    m.box('paint', [-0.15, -h * 0.42, 0.07], [0.16, 0.02, 0.09], ink)
+    m.box('paint', [-0.12, -0.04, 0.07], [-0.02, h * 0.1, 0.09], ink)
+  })
+}
+/** A neon heart on the wall. */
+function neonHeart(m, at, ry, s = 0.2) {
+  m.group({ at, ry }, () => {
+    m.ball('glowPink', [-s * 0.34, s * 0.12, 0.03], s * 0.4, WHITE, { seg: 8, rings: 5 })
+    m.ball('glowPink', [s * 0.34, s * 0.12, 0.03], s * 0.4, WHITE, { seg: 8, rings: 5 })
+    m.face('glowPink', [[-s * 0.7, s * 0.02, 0.03], [s * 0.7, s * 0.02, 0.03], [0, -s * 0.82, 0.03]], WHITE)
+  })
+}
+/** Art-nouveau fan poster in a gold frame: gold and pink rays on black. */
+function fanPoster(m, at, ry, w = 0.78, h = 1.05) {
+  m.group({ at, ry }, () => {
+    m.box('chrome', [-w / 2 - 0.05, -h / 2 - 0.05, 0], [w / 2 + 0.05, h / 2 + 0.05, 0.038], GOLD, { skip: 'b' })
+    m.box('paint', [-w / 2, -h / 2, 0.038], [w / 2, h / 2, 0.048], '#10060a')
+    const n = 8, lift = -h * 0.3
+    for (let i = 0; i < n; i++) {
+      const a0 = (-62 + i * 17.6) * Math.PI / 180, a1 = (-62 + (i + 0.88) * 17.6) * Math.PI / 180
+      const p = (a, r) => [Math.sin(a) * r, lift + Math.cos(a) * r, 0.055]
+      m.face(i % 2 ? 'glowPink' : 'glowGold', [p(a0, 0.07), p(a0, h * 0.4), p(a1, h * 0.4), p(a1, 0.07)], WHITE)
+    }
+  })
+}
+
 /** The entrance hall: black marble and red walls, twin stairs up the sides to a gallery, the desk under a chandelier. */
 export function lobby(m, solid) {
   const k = kit(m, solid), H = HIGH.lobby, { steps, rise, tread, wide, from, top } = STAIRS, back = from - steps * tread, under = top - THICK
@@ -190,6 +229,22 @@ export function lobby(m, solid) {
     m.cyl('marble', [s * 6.6, 0, -0.7], 0.45, 0.4, BLACK, { seg: 14 })
     m.cyl('chrome', [s * 6.6, 0.4, -0.7], 0.47, 0.03, GOLD, { seg: 14 })
   }
+
+  // Red-light wall art: Amsterdam windows, gowned silhouettes, neon hearts, fan posters. On the walls, above the dado.
+  const wallL = IN.x0 + 0.08, wallR = IN.x1 - 0.08, wallB = IN.z0 + 0.08
+  for (const z of [-1.85, 0.55]) {
+    redWindow(m, [wallL, 2.42, z], 90)
+    redWindow(m, [wallR, 2.42, z], -90)
+  }
+  fanPoster(m, [wallL, 2.38, -4.55], 90, 0.72, 1.1)
+  fanPoster(m, [wallR, 2.38, -4.55], -90, 0.72, 1.1)
+  neonHeart(m, [wallL, 3.42, -0.65], 90, 0.18)
+  neonHeart(m, [wallR, 3.42, -0.65], -90, 0.18)
+  redWindow(m, [2.55, 1.52, wallB], 0, 0.46, 1.28)
+  redWindow(m, [3.55, 1.52, wallB], 0, 0.46, 1.28)
+  neonHeart(m, [3.05, 2.42, wallB], 0, 0.16)
+  fanPoster(m, [-6.35, 2.15, wallB], 0, 0.7, 0.95)
+  for (const x of [-7.4, -5.5, -1.1, 1.15, 3.2]) redWindow(m, [x, 5.12, wallB], 0, 0.42, 1.18)
 }
 
 /** A loudspeaker, its cones facing -z. */
@@ -240,13 +295,12 @@ export function club(m, solid) {
   }
   m.box('brushed', [-0.35, 1.33, 0.2], [0.35, 1.4, 0.76], '#3a3a42')
   for (let i = 0; i < 4; i++) m.box('glowWhite', [-0.26 + i * 0.16, 1.4, 0.3], [-0.2 + i * 0.16, 1.412, 0.6], WHITE)
-  // Four tall stacks on the stage, four bass bins on the floor beside it, and two more hung from the roof.
-  for (const x of [-4.4, -3.1, 3.1, 4.4]) { speaker(m, x, 0.3, 1.25, 1.1, 3.5, 0.9, 3); solid(x - 0.55, y + 0.3, 0.8, x + 0.55, y + 3.8, 1.7) }
-  for (const x of [-7.8, -6.3, 6.3, 7.8]) { speaker(m, x, 0, 1.25, 1.3, 1.3, 1.1, 1); solid(x - 0.65, y, 0.7, x + 0.65, y + 1.3, 1.8) }
-  for (const x of [-6.3, 6.3]) speaker(m, x, 1.3, 1.3, 1.2, 1.3, 0.9, 2)
-  for (const x of [-2, 2]) { speaker(m, x, 2.9, -0.9, 0.7, 1.5, 0.5, 3); m.box('chrome', [x - 0.03, 4.4, -0.95], [x + 0.03, H, -0.85], '#888') }
-  // The wall of light behind the booth, and a truss of white lamps over the stage.
-  for (let i = 0; i < 7; i++) m.box('paint', [-2.1 + i * 0.7 - 0.2, 0.3, 1.78], [-2.1 + i * 0.7 + 0.2, 4.2, 1.83], '#0b0b0e')
+  // Two hero stacks on the stage, two bass bins on the floor, two hung from the roof.
+  for (const x of [-4.4, 4.4]) { speaker(m, x, 0.3, 1.25, 1.1, 3.5, 0.9, 2); solid(x - 0.55, y + 0.3, 0.8, x + 0.55, y + 3.8, 1.7) }
+  for (const x of [-7.8, 7.8]) { speaker(m, x, 0, 1.25, 1.3, 1.3, 1.1, 1); solid(x - 0.65, y, 0.7, x + 0.65, y + 1.3, 1.8) }
+  for (const x of [-2, 2]) { speaker(m, x, 2.9, -0.9, 0.7, 1.5, 0.5, 2); m.box('chrome', [x - 0.03, 4.4, -0.95], [x + 0.03, H, -0.85], GOLD) }
+  // The wall of light behind the booth, and a truss of lamps over the stage.
+  for (let i = 0; i < 5; i++) m.box('paint', [-1.7 + i * 0.85 - 0.18, 0.3, 1.78], [-1.7 + i * 0.85 + 0.18, 4.2, 1.83], '#0b0b0e')
   m.box('brushed', [-5, 4.15, -0.5], [5, 4.25, -0.4], '#9a9da3')
   for (let i = 0; i < 6; i++) {
     const glow = i % 2 ? 'glowPink' : 'glowTeal'
@@ -256,37 +310,47 @@ export function club(m, solid) {
 
   // The bar along the left wall: a black counter lit white from below, shelves of bottles, stools.
   k.lump('paint', -7.5, 0, -10.6, -6.9, 1.08, -5.2, '#0b0b0e')
-  m.box('marble', [-7.6, 1.11, -10.7], [-6.75, 1.15, -5.1], WHITE)
+  m.box('gloss', [-7.6, 1.11, -10.7], [-6.75, 1.15, -5.1], '#0a0a10')
+  m.box('chrome', [-7.62, 1.15, -10.72], [-6.73, 1.175, -5.08], GOLD)
   m.box('glowPink', [-6.87, 0.06, -10.6], [-6.855, 0.12, -5.2], WHITE)
   m.box('glowTeal', [-6.87, 0.98, -10.6], [-6.855, 1.04, -5.2], WHITE)
   m.box('paint', [IN.x0 + 0.06, 0, -10.8], [IN.x0 + 0.4, 3, -5], '#0b0b0e')
   for (let row = 0; row < 3; row++) {
     m.box('glowWhite', [IN.x0 + 0.4, 1.2 + row * 0.5, -10.7], [IN.x0 + 0.62, 1.23 + row * 0.5, -5.1], WHITE)
-    k.bottles(IN.x0 + 0.5, 1.23 + row * 0.5, -10.7, -5.1, ['glass', 'glowWhite', 'chrome', 'glass'], row)
+    k.bottles(IN.x0 + 0.5, 1.23 + row * 0.5, -10.7, -5.1, ['glowPink', 'glowGold', 'glass', 'glowTeal', 'chrome', 'glowPink'], row)
   }
-  for (let i = 0; i < 6; i++) k.stool(-6.35, -10.2 + i * 0.92, i % 2 ? WHITE : '#22222a')
+  for (let i = 0; i < 6; i++) k.stool(-6.35, -10.2 + i * 0.92, i % 2 ? '#1a1a22' : '#111114')
 
   // The screen wall and its sofas. The picture itself is put there by plot.js.
   m.box('paint', [-3.6, 0.9, IN.z0 + 0.06], [0.8, 3.3, IN.z0 + 0.14], '#060608')
   m.box('glowPink', [-3.6, 0.82, IN.z0 + 0.06], [0.8, 0.86, IN.z0 + 0.16], WHITE)
   m.box('glowTeal', [-3.6, 3.3, IN.z0 + 0.06], [0.8, 3.34, IN.z0 + 0.16], WHITE)
-  k.sofa(-3.6, -8.6, 0.8, -7.7, 'f', '#e9e9ee')
-  k.sofa(-5.2, -10.6, -4.3, -8.9, 'l', '#e9e9ee')
-  m.box('gloss', [-2.3, 0, -9.9], [-0.5, 0.35, -9.2], '#0b0b0e')
-  m.box('glowWhite', [-2.3, 0.35, -9.9], [-0.5, 0.36, -9.2], WHITE, { skip: 'd' })
+  k.sofa(-3.6, -8.6, 0.8, -7.7, 'f', '#1a1a22')
+  m.box('chrome', [-3.58, 0.84, -7.72], [0.78, 0.9, -7.68], GOLD)
+  k.sofa(-5.2, -10.6, -4.3, -8.9, 'l', '#1a1a22')
+  m.box('chrome', [-5.22, 0.84, -10.58], [-5.18, 0.9, -8.92], GOLD)
+  m.box('gloss', [-2.3, 0, -9.9], [-0.5, 0.32, -9.2], '#08080e')
+  m.box('chrome', [-2.32, 0.32, -9.92], [-0.48, 0.345, -9.18], GOLD)
+  m.box('glass', [-2.22, 0.345, -9.82], [-0.58, 0.358, -9.28], '#9fe6e6')
 
   // The games room: a dark red carpet, the pool table's lamp, the dartboard's throwing line.
-  m.box('fabric', [2.2, 0.02, -8.3], [IN.x1 - 0.06, 0.03, -1.3], '#5a0f18', { skip: 'd' })
+  m.box('fabric', [2.2, 0.02, -8.3], [IN.x1 - 0.06, 0.03, -1.3], '#4a1018', { skip: 'd' })
   solid(TABLE.x - TABLE.hw - 0.2, y, TABLE.z - TABLE.hl - 0.2, TABLE.x + TABLE.hw + 0.2, y + TABLE.top + 0.06, TABLE.z + TABLE.hl + 0.2)
   m.box('paint', [TABLE.x - 0.5, 2.5, TABLE.z - 1.1], [TABLE.x + 0.5, 2.62, TABLE.z + 1.1], '#0b0b0e')
   m.box('glowPurple', [TABLE.x - 0.44, 2.48, TABLE.z - 1.04], [TABLE.x + 0.44, 2.5, TABLE.z + 1.04], WHITE, { skip: 'u' })
-  for (const z of [-0.8, 0.8]) m.box('chrome', [TABLE.x - 0.01, 2.62, TABLE.z + z - 0.01], [TABLE.x + 0.01, H - 0.06, TABLE.z + z + 0.01], '#999')
-  m.box('glowWhite', [BOARD.x - 2.4, 0.03, BOARD.z - 0.5], [BOARD.x - 2.34, 0.036, BOARD.z + 0.5], WHITE, { skip: 'd' })
+  for (const z of [-0.8, 0.8]) m.box('chrome', [TABLE.x - 0.01, 2.62, TABLE.z + z - 0.01], [TABLE.x + 0.01, H - 0.06, TABLE.z + z + 0.01], GOLD)
+  m.box('wood', [BOARD.x - 2.42, 0, BOARD.z - 0.55], [BOARD.x - 2.28, 0.08, BOARD.z + 0.55], '#5c3a22')
+  m.box('glowGold', [BOARD.x - 2.4, 0.08, BOARD.z - 0.5], [BOARD.x - 2.34, 0.09, BOARD.z + 0.5], WHITE, { skip: 'd' })
+  for (const z of [-7.5, -4.8, -2.1]) {
+    m.cyl('chrome', [2.18, 0, z], 0.028, 0.92, GOLD, { seg: 8 })
+    m.cyl('glowGold', [2.18, 0.92, z], 0.038, 0.04, GOLD, { seg: 8 })
+  }
+  m.box('glowPink', [2.16, 0.72, -7.5], [2.2, 0.78, -2.1], PINK)
   m.box('glowPink', [2.3, H - 0.12, -8.25], [IN.x1 - 0.1, H - 0.05, -8.17], WHITE)
   m.box('glowTeal', [2.3, H - 0.12, -1.38], [IN.x1 - 0.1, H - 0.05, -1.3], WHITE)
 
-  k.lift(H, '#2c2c33', '#34343c')
-  m.box('glowWhite', [LIFT.x0, 2.6, LIFT.z1], [LIFT.x1, 2.66, LIFT.z1 + 0.02], WHITE)
+  k.lift(H, '#1a1a20', '#24242c')
+  m.box('glowGold', [LIFT.x0, 2.6, LIFT.z1], [LIFT.x1, 2.66, LIFT.z1 + 0.02], WHITE)
 }
 
 /** The looks of the three apartments. */

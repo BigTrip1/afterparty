@@ -1,6 +1,6 @@
 {
   "name": "The House Of Passion",
-  "about": "A neon Miami highrise: bodyguards on the door, a red and black hall, a basement club, three apartments open to walk through, a rooftop pool, a beach bar and two supercars.",
+  "about": "A neon Miami highrise: bodyguards on the door, a red and black hall, a basement club, three apartments open to walk through, a rooftop pool, a beach bar and five unique supercars on the drive.",
   "items": {
     "neon-vape": { "name": "Neon vape", "kind": "puff", "model": "files/vape.glb", "price": 150, "color": "#ff4fa8", "fit": 0.12 },
     "rocket-soda": { "name": "Rocket soda", "kind": "boost", "model": "files/soda.glb", "price": 400, "color": "#ff3b6b", "fit": 0.14 },
@@ -15,8 +15,6 @@
     "pool-spritz": { "name": "Poolside spritz at the roof bar", "party": 35 },
     "darts-game": { "name": "Darts: 501, 301, bull or world", "party": 60 },
     "pool-game": { "name": "Game of 8-ball: one rack, solo", "party": 90 },
-    "supercar-lap": { "name": "Lap of the driveway in the supercar", "party": 150 },
-    "suv-lap": { "name": "Lap in the gold supercar", "party": 120 },
     "stay-a": { "name": "A night in Flamingo suite (this visit)", "party": 900 },
     "stay-b": { "name": "A night in Lagoon suite (this visit)", "party": 900 },
     "stay-ph": { "name": "A night in Midnight Gold (this visit)", "party": 900 },

@@ -1,5 +1,5 @@
-// The ground in front of the tower: the driveway round its palm island, the pavement, and the outdoor bar on its terrace.
-import { OUT, LOOP } from './layout.mjs'
+// The ground in front of the tower: the driveway, the pavement, and the outdoor bar on its terrace.
+import { OUT } from './layout.mjs'
 import { WHITE, PINK, TEAL, GOLD } from './tower.mjs'
 
 /** The outdoor bar's counter, along z. */
@@ -12,44 +12,35 @@ export function front(m, solid) {
   for (const s of [-1, 1]) m.box('glowPink', [s * 1.92 - 0.03, 0.05, OUT.z1], [s * 1.92 + 0.03, 0.09, 4.35], PINK, { skip: 'd' })
   for (const s of [-1, 1]) m.box('glowGold', [s * 2.18 - 0.04, 0.04, OUT.z1], [s * 2.18 + 0.04, 0.42, 4.38], GOLD, { skip: 'd' })
   for (let k = 0; k < 6; k++) m.box('glowTeal', [-1.7 + k * 0.68, 0.05, 4.15], [-1.5 + k * 0.68, 0.12, 4.32], TEAL, { skip: 'd' })
-  for (let k = 0; k < 5; k++) m.box('glowPink', [-1.6 + k * 0.8, 0.04, 3.05], [-1.4 + k * 0.8, 0.16, 3.22], PINK, { skip: 'd' })
-  m.box('asphalt', [-11.95, 0, 4.4], [5.95, 0.035, 11.95], '#55565e', { skip: 'd' })
+  for (let k = 0; k < 5; k++) m.box('glowPink', [-1.6 + k * 0.8, 0.04, 3.05], [-1.4 + k * 0.8, 0.16, 3.22], PINK)
+  m.box('asphalt', [-11.95, 0, 4.4], [7.95, 0.035, 11.95], '#55565e', { skip: 'd' })
   for (let k = 0; k < 5; k++) m.box('paint', [-1.8 + k * 0.8, 0.035, 4.6], [-1.4 + k * 0.8, 0.042, 6.9], '#f4f4f4', { skip: 'd' })
-  for (let k = 0; k < 9; k++) m.box('glowPink', [-11.4 + k * 2.1, 0, 11.7], [-11.25 + k * 2.1, 0.45, 11.85], PINK)
+  for (let k = 0; k < 10; k++) m.box('glowPink', [-11.4 + k * 2.1, 0, 11.78], [-11.25 + k * 2.1, 0.45, 11.92], PINK)
 
-  // The island the cars drive round: a white kerb, grass, little teal lights. Its palms are put on it by plot.js.
-  const x0 = LOOP.xa, x1 = LOOP.xb, z = LOOP.z, wide = 0.9, mid = (x0 + x1) / 2
-  solid(x0 - wide, 0, z - wide, x1 + wide, 0.2, z + wide, true)
-  m.box('concrete', [x0, 0, z - wide], [x1, 0.2, z + wide], WHITE, { skip: 'd' })
-  m.box('paint', [x0, 0.2, z - wide + 0.15], [x1, 0.23, z + wide - 0.15], '#3f9a4f', { skip: 'd' })
-  for (const [x, arc] of [[x0, [90, 270]], [x1, [-90, 90]]]) {
-    m.cyl('concrete', [x, 0, z], wide, 0.2, WHITE, { seg: 16, arc })
-    m.cyl('paint', [x, 0.2, z], wide - 0.15, 0.03, '#3f9a4f', { seg: 16, arc })
+  // Show bays: five gold marks, same 22° yaw, equally spaced, all in the street view.
+  const SHOW = [-8.8, -5.4, -2.0, 1.4, 4.8], SHOW_Z = 7.95, SHOW_YAW = 22
+  for (const x of SHOW) {
+    m.group({ at: [x, 0.036, SHOW_Z], ry: SHOW_YAW }, () => {
+      m.box('chrome', [-1.02, 0, -2.15], [-0.88, 0.014, 2.15], GOLD, { skip: 'd' })
+      m.box('chrome', [0.88, 0, -2.15], [1.02, 0.014, 2.15], GOLD, { skip: 'd' })
+      m.box('glowGold', [-0.12, 0, 1.85], [0.12, 0.012, 2.2], GOLD, { skip: 'd' })
+    })
   }
-  for (const s of [-1, 1]) for (const k of [-2, 2]) m.box('glowTeal', [mid + k - 0.1, 0.05, z + s * (wide + 0.01) - 0.02], [mid + k + 0.1, 0.15, z + s * (wide + 0.01) + 0.02], TEAL)
-
-  // The fountain in the middle of it: a marble basin of lit water, a pink ring of light, and three tiers of jets.
-  solid(mid - 1.1, 0, z - 1.1, mid + 1.1, 0.55, z + 1.1, true)
-  m.cyl('marble', [mid, 0, z], 1.3, 0.55, WHITE, { seg: 24 })
-  m.cyl('glowPink', [mid, 0.2, z], 1.32, 0.06, PINK, { seg: 24, caps: 'none' })
-  m.cyl('glowTeal', [mid, 0.12, z], 1.18, 0.05, TEAL, { seg: 24, caps: 'none' })
-  m.cyl('glowTeal', [mid, 0.55, z], 1.12, 0.02, TEAL, { seg: 24, caps: 'top' })
-  m.cyl('marble', [mid, 0.55, z], 0.28, 0.75, WHITE, { seg: 12, r2: 0.16 })
-  m.cyl('marble', [mid, 1.3, z], 0.62, 0.1, WHITE, { seg: 16, r2: 0.7 })
-  m.cyl('glowTeal', [mid, 1.4, z], 0.6, 0.02, TEAL, { seg: 16, caps: 'top' })
-  m.cyl('marble', [mid, 1.4, z], 0.12, 0.6, WHITE, { seg: 10, r2: 0.08 })
-  m.cyl('water', [mid, 2, z], 0.07, 1.1, '#bff6ff', { seg: 8, r2: 0.02 })
-  for (let k = 0; k < 8; k++) {
-    const a = k * Math.PI / 4, c = Math.cos(a), s = Math.sin(a)
-    m.group({ at: [mid + c * 0.55, 1.42, z + s * 0.55], ry: -k * 45, rz: -38 }, () => m.cyl('water', [0, 0, 0], 0.035, 0.75, '#bff6ff', { seg: 6, r2: 0.01 }))
-    m.group({ at: [mid + c * 0.95, 0.57, z + s * 0.95], ry: -k * 45, rz: 24 }, () => m.cyl('water', [0, 0, 0], 0.03, 0.8, '#bff6ff', { seg: 6, r2: 0.01 }))
+  const posts = [[-11.5, 11.82], [-7.4, 11.82], [-3.2, 11.82], [1.0, 11.82], [5.2, 11.82], [7.45, 11.82], [-11.5, 4.55], [7.45, 4.55]]
+  for (const [x, z] of posts) {
+    m.cyl('chrome', [x, 0, z], 0.035, 0.92, GOLD, { seg: 8 })
+    m.cyl('chrome', [x, 0.92, z], 0.05, 0.04, GOLD, { seg: 8 })
+  }
+  for (let i = 0; i < 5; i++) {
+    const a = posts[i], b = posts[i + 1]
+    m.box('chrome', [a[0], 0.86, a[1] - 0.015], [b[0], 0.9, a[1] + 0.015], GOLD)
   }
 
-  // A planter with a hedge between the driveway and the bar's terrace, and the terrace's teak deck.
-  solid(5.98, 0, 4.83, 6.32, 0.85, 11.87)
-  m.box('concrete', [5.95, 0, 4.8], [6.35, 0.5, 11.9], WHITE, { skip: 'd' })
-  m.box('paint', [5.99, 0.5, 4.84], [6.31, 0.9, 11.86], '#2f8a45')
-  m.box('wood', [6.35, 0, 4.4], [11.95, 0.05, 11.95], '#c79562', { skip: 'd' })
+  // Planter moved toward the bar so the drive has a walk lane around the cars.
+  solid(8.02, 0, 4.83, 8.36, 0.85, 11.87)
+  m.box('concrete', [7.99, 0, 4.8], [8.39, 0.5, 11.9], WHITE, { skip: 'd' })
+  m.box('paint', [8.03, 0.5, 4.84], [8.35, 0.9, 11.86], '#2f8a45')
+  m.box('wood', [8.38, 0, 4.4], [11.95, 0.05, 11.95], '#c79562', { skip: 'd' })
 
   // The bar: a teal counter with a white marble top, shelves of bottles behind, stools in front.
   const b = BAR
@@ -75,9 +66,9 @@ export function front(m, solid) {
     m.cyl('fabric', [9.55, 0.73, sz], 0.2, 0.08, k % 2 ? PINK : TEAL, { seg: 12 })
   }
 
-  // A thatch roof on bamboo posts, with a string of lights along the edge the guests see.
-  const ridge = 10.6, eave0 = 9.0, eave1 = 11.95, z0 = 4.3, z1 = 10.5, low = 2.75, top = 3.55, straw = '#e2bd72'
-  for (const [px, pz] of [[9.2, 4.5], [9.2, 10.3], [11.8, 4.5], [11.8, 10.3]]) m.cyl('wood', [px, 0, pz], 0.07, low + 0.1, '#d1a85c', { seg: 8, caps: 'none' })
+  // A thatch roof on bamboo posts, pulled in so it sits over the smaller terrace.
+  const ridge = 10.7, eave0 = 9.2, eave1 = 11.95, z0 = 4.5, z1 = 10.3, low = 2.75, top = 3.55, straw = '#e2bd72'
+  for (const [px, pz] of [[9.4, 4.7], [9.4, 10.1], [11.8, 4.7], [11.8, 10.1]]) m.cyl('wood', [px, 0, pz], 0.07, low + 0.1, '#d1a85c', { seg: 8, caps: 'none' })
   for (const [ex, sign] of [[eave0, 1], [eave1, -1]]) {
     const outer = [[ex, low, z0], [ex, low, z1], [ridge, top, z1], [ridge, top, z0]]
     const up = [sign * -(top - low), Math.abs(ridge - ex), 0]
@@ -90,7 +81,7 @@ export function front(m, solid) {
   m.box('paint', [eave0 - 0.03, low - 0.05, z0], [eave0 - 0.01, low - 0.03, z1], '#2a2c36')
 
   // Two torches where the terrace meets the pavement.
-  for (const tx of [7, 9.4]) {
+  for (const tx of [8.7, 10.5]) {
     m.cyl('wood', [tx, 0, 4.7], 0.04, 1.5, '#5a3d2b', { seg: 6, caps: 'none' })
     m.cyl('paint', [tx, 1.5, 4.7], 0.06, 0.16, '#2a2c36', { seg: 8, r2: 0.1 })
     m.cyl('glowOrange', [tx, 1.66, 4.7], 0.08, 0.3, WHITE, { seg: 8, r2: 0 })

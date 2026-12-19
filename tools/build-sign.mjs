@@ -10,7 +10,7 @@ const here = dirname(fileURLToPath(import.meta.url))
 const root = join(here, '..')
 const GOLD = '#e6bd5e', BLACK = '#050508', WHITE = '#ffffff'
 
-const panel = (art, name, W, H, F = 0.04, D = 0.06, glow = '#ffffff', strength = 3.4) => {
+const panel = (art, name, W, H, F = 0.04, D = 0.06, glow = '#ffffff', strength = 3.4, mime = 'image/jpeg') => {
   const materials = {
     ...MATERIALS,
     face: { tex: name, color: WHITE, glow, emissiveTex: true, strength, rough: 0.22 },
@@ -22,7 +22,7 @@ const panel = (art, name, W, H, F = 0.04, D = 0.06, glow = '#ffffff', strength =
     [-W / 2, y0, D], [W / 2, y0, D],
     [W / 2, y1, D], [-W / 2, y1, D],
   ], WHITE, { uvs: [[0, 1], [1, 1], [1, 0], [0, 0]] })
-  const glb = m.glb(name, { [name]: { png: art, mime: 'image/jpeg' } })
+  const glb = m.glb(name, { [name]: { png: art, mime } })
   writeFileSync(join(root, 'files', `${name}.glb`), glb)
   const { lo, hi } = m.bounds()
   console.log(`${name} ${m.triangles} triangles  ${(glb.length / 1024).toFixed(0)} KB  ${(hi[0] - lo[0]).toFixed(2)} x ${(hi[1] - lo[1]).toFixed(2)} x ${(hi[2] - lo[2]).toFixed(2)} m`)
@@ -31,3 +31,7 @@ const panel = (art, name, W, H, F = 0.04, D = 0.06, glow = '#ffffff', strength =
 // Black board on the tower is 11.10 x 2.54 m. This sheet sits inside the gold frame.
 panel(readFileSync(join(here, 'art', 'sign.jpg')), 'sign', 11.28, 3.72, 0.02, 0.05, '#ffffff', 3.8)
 panel(readFileSync(join(here, 'art', 'mark.jpg')), 'mark', 0.78, 0.78, 0.05, 0.06, '#ff4fa8', 2.2)
+// Roof billboard is 13.1 x 3.1 m. Same neon tubes as the front wordmark.
+panel(readFileSync(join(here, 'art', 'roof-sign.png')), 'roof-sign', 12.55, 2.86, 0.03, 0.04, '#ffffff', 3.8, 'image/png')
+
+// Club slots sign, paytable and reel frame: node tools/build-slots.mjs

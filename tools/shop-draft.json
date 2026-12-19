@@ -1,6 +1,6 @@
 {
   "name": "The House Of Passion",
-  "about": "A neon Miami highrise: bodyguards on the door, a red and black hall, a basement club, three apartments open to walk through, a rooftop pool, a beach bar and two supercars.",
+  "about": "A neon Miami highrise: bodyguards on the door, a red and black hall, a basement club, three apartments open to walk through, a rooftop pool, a beach bar and a four-car show on the drive.",
   "shop": {
     "mint-cooler": {
       "name": "Mint cooler at the beach bar",
@@ -29,14 +29,6 @@
     "pool-game": {
       "name": "Game of pool: one rack, solo",
       "party": 90
-    },
-    "supercar-lap": {
-      "name": "Lap of the driveway in the supercar",
-      "party": 150
-    },
-    "suv-lap": {
-      "name": "Lap of the driveway in the gold supercar",
-      "party": 120
     },
     "stay-a": {
       "name": "A night in Apartment A (this visit)",
