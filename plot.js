@@ -229,10 +229,10 @@ export default function (plot) {
   model('files/home-b.glb', [0, LEVEL.b, 0])
   model('files/home-ph.glb', [0, LEVEL.ph, 0])
   model('files/roof.glb')
-  // Neon Egyptian crown on the back deck, peak above the street silhouette. Hollow glass, so the pool stays open.
-  const roofPeak = model('files/pyramid.glb', [0, LEVEL.deck, -8.55], { glow: 0.55 })
-  const eyeFire = plot.ball({ at: spot([0, LEVEL.deck + 14.05, -8.55]), size: [0.72, 0.72, 0.72], color: PINK, glow: 4.2, solid: false })
-  box(-3.95, LEVEL.deck, -11.55, 3.95, LEVEL.deck + 1.12, -5.55, { solid: true, opacity: 0 })
+  // Hollow glass pyramid over the whole roof: same origin as tower/roof, pool stays open under it.
+  const PYR = { x: 0, z: -4.1, apex: 30.82 }
+  const roofPeak = model('files/pyramid.glb', [0, 0, 0], { glow: 0.7 })
+  const eyeFire = plot.ball({ at: spot([PYR.x, LEVEL.deck + PYR.apex, PYR.z]), size: [1.35, 1.35, 1.35], color: PINK, glow: 5, solid: false })
   const host = model('files/host.glb', [0, 0, -9.3])
   host.loaded((_, anims) => { if (anims.includes('Wave')) host.play('Wave'); else if (anims.includes('Idle')) host.play('Idle') })
   // Private security on the door. They turn on their feet and step up if you rush the glass.
@@ -623,10 +623,12 @@ export default function (plot) {
     color: '#120e08',
   })
   model('files/mark.glb', [0, 3.64, 2.5])
-  // Looping neon welcome on the apartment glass: wave, then beckon.
+  // Looping neon welcome on the apartment glass: wave, then a snack cucumber.
   const welcomeGif = [
     model('files/welcome-0.glb', [0, 12.04, 3.58], { glow: 0.85 }),
+    model('files/welcome-1.glb', [0, 12.04, 3.58], { glow: 0.85 }),
     model('files/welcome-2.glb', [0, 12.04, 3.58], { glow: 0.85 }),
+    model('files/welcome-3.glb', [0, 12.04, 3.58], { glow: 0.85 }),
   ]
   let welcomeFrame = 0
   welcomeGif.forEach((board, i) => { if (i) board.set({ visible: false }) })
@@ -676,32 +678,51 @@ export default function (plot) {
   const stageLamp = lamp(0, LEVEL.club + 3.8, -2.6, WHITE, 13, 2)
   lamp(-2.5, 24.55, -0.4, TEAL, 14, 1.6)
 
-  // ---------------------------------------------------------------- Zip line: west pylon, roof balcony to the drive and back up.
-  const ZA = [-8.62, LEVEL.deck + 0.95, 3.22], ZB = [-8.62, 1.05, 12.05]
+  // Zip: west front of the tower, beside the pool, down to the plaza left of the door. Lands on the roof deck, not in the pylon.
+  const ZA = [-8.15, LEVEL.deck + 2.28, 2.62], ZB = [-8.15, 2.32, 5.12]
+  const LAND_ROOF = [-8.15, LEVEL.deck + 0.16, 1.12], LAND_DRIVE = [-8.15, 0.14, 5.12]
   const zdx = ZB[0] - ZA[0], zdy = ZB[1] - ZA[1], zdz = ZB[2] - ZA[2]
   const zlen = Math.hypot(zdx, zdy, zdz)
   const zyaw = Math.atan2(zdx, zdz) * 180 / Math.PI
   const zpitch = Math.atan2(-zdy, Math.hypot(zdx, zdz)) * 180 / Math.PI
-  plot.box({
-    at: spot([(ZA[0] + ZB[0]) / 2, (ZA[1] + ZB[1]) / 2, (ZA[2] + ZB[2]) / 2]),
-    size: span([0.06, 0.06, zlen]),
+  const zipCable = (yOff, color, glow, thick) => plot.box({
+    at: spot([(ZA[0] + ZB[0]) / 2, (ZA[1] + ZB[1]) / 2 + yOff, (ZA[2] + ZB[2]) / 2]),
+    size: span([thick, thick, zlen]),
     turn: [zpitch, zyaw + quarter, 0],
-    color: GOLD, glow: 2.4, solid: false,
+    color, glow, solid: false,
   })
+  zipCable(0, GOLD, 2.8, 0.075)
+  zipCable(-0.045, PINK, 3.4, 0.038)
+  plot.cylinder({ at: spot([-8.15, LEVEL.deck + 1.1, 2.08]), size: [0.15, 1.42, 0.15], color: GOLD, glow: 2.2, solid: false })
+  plot.cylinder({ at: spot([-8.15, 0, 5.12]), size: [0.16, 2.32, 0.16], color: GOLD, glow: 2.2, solid: false })
+  box(-8.5, LEVEL.deck, 0.78, -7.8, LEVEL.deck + 0.12, 1.62, { color: GOLD, glow: 2.1, solid: true })
   let zipRide = null
-  const zipHang = u => {
-    const x = ZA[0] + zdx * u, y = ZA[1] + zdy * u, z = ZA[2] + zdz * u
-    return [x, y - 1.35, z]
+  const zipHang = along => {
+    const x = ZA[0] + zdx * along, y = ZA[1] + zdy * along - 1.12, z = ZA[2] + zdz * along
+    let px = x, py = y, pz = z
+    if (along < 0.16) {
+      const t = 1 - along / 0.16
+      px += (LAND_ROOF[0] - px) * t
+      py += (LAND_ROOF[1] - py) * t
+      pz += (LAND_ROOF[2] - pz) * t
+    }
+    if (along > 0.88) {
+      const t = (along - 0.88) / 0.12
+      px += (LAND_DRIVE[0] - px) * t
+      py += (LAND_DRIVE[1] - py) * t
+      pz += (LAND_DRIVE[2] - pz) * t
+    }
+    return [px, py, pz]
   }
   const rideZip = down => {
     if (zipRide || liftRide) return
-    zipRide = { t0: plot.time, dur: 5.2, down }
-    plot.say(down ? 'Hang on. Roof to the drive.' : 'Hang on. Zip to the roof.', 3)
+    zipRide = { t0: plot.time, dur: down ? 4.8 : 5.6, down }
+    plot.say(down ? 'Hang on. Roof to the door.' : 'Hang on. Zip to the roof.', 3)
     sound('spring', down ? ZA : ZB, 0.55)
     if (typeof plot.hold === 'function') plot.hold(true)
   }
-  pad(-8.62, LEVEL.deck, 3.22, 0.7, 1.3, 0.7, { opacity: 0.45, color: GOLD, glow: 1.6 }).use('zip to the drive', () => rideZip(true), { reach: 1.5 })
-  pad(-8.62, 0, 12.05, 0.7, 1.3, 0.7, { opacity: 0.45, color: GOLD, glow: 1.6 }).use('zip to the roof', () => rideZip(false), { reach: 1.8 })
+  pad(-8.15, LEVEL.deck, 1.12, 0.9, 1.4, 1.0, { opacity: 0.4, color: GOLD, glow: 1.8 }).use('zip to the drive', () => rideZip(true), { reach: 1.7 })
+  pad(-8.15, 0, 5.12, 0.9, 1.4, 1.0, { opacity: 0.45, color: GOLD, glow: 1.8 }).use('zip to the roof', () => rideZip(false), { reach: 1.9 })
 
   // Roof billboard: sit and type or paint. 1000 coins to post. Everyone sees plot.keep('ad').
   const AD_INK = ['#141018', GOLD, PINK, TEAL, WHITE, '#ff2d2d', '#2d6bff', '#2ecc55']
@@ -2926,7 +2947,7 @@ export default function (plot) {
     const p = here(), t = plot.time
     for (const r of rounds) { r.left -= dt; if (r.left <= 0) { r.left = r.seconds; r.fn() } }
     walkGuests()
-    const wf = [0, 1, 1, 0][Math.floor(t * 4) % 4]
+    const wf = Math.floor(t * 4) % welcomeGif.length
     if (wf !== welcomeFrame) {
       welcomeGif[welcomeFrame].set({ visible: false })
       welcomeFrame = wf
@@ -2943,16 +2964,17 @@ export default function (plot) {
       }
     }
     if (zipRide) {
+      if (typeof plot.hold === 'function') plot.hold(true)
       const u = Math.min(1, (t - zipRide.t0) / zipRide.dur)
-      const ease = u * u * (0.35 + 0.65 * u)
+      const ease = u * u * (0.28 + 0.72 * u)
       const along = zipRide.down ? ease : 1 - ease
-      plot.place(spot(zipHang(along)))
+      const land = zipRide.down ? LAND_DRIVE : LAND_ROOF
+      plot.place(spot(u >= 1 ? land : zipHang(along)))
       if (u >= 1) {
-        const land = zipRide.down ? [ZB[0], 0.12, ZB[2]] : [ZA[0], LEVEL.deck + 0.12, ZA[2]]
         zipRide = null
-        if (typeof plot.hold === 'function') plot.hold(false)
         plot.place(spot(land))
-        plot.say(land[1] > 10 ? 'The roof. Pool is yours.' : 'The drive. Watch the cars.', 3)
+        if (typeof plot.hold === 'function') plot.hold(false)
+        plot.say(land[1] > 10 ? 'The roof. Pool is yours.' : 'The door. Watch the cars.', 3)
         sound('hit', land, 0.4)
       }
     }

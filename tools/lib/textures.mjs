@@ -266,7 +266,7 @@ export const MATERIALS = {
   leaf: { rough: 0.7, double: true },
   board: { tex: 'dartboard', rough: 0.8 },
   glass: { rough: 0.04, alpha: 0.3, double: true },
-  pyramidGlass: { color: '#4a1530', glow: '#ff2d95', strength: 0.7, alpha: 0.46, rough: 0.08, double: true },
+  pyramidGlass: { color: '#5a1838', glow: '#ff2d95', strength: 0.9, alpha: 0.58, rough: 0.08, double: true },
   horus: { tex: 'horus', glow: '#ff4fa8', strength: 3.6, emissiveTex: true, rough: 0.22, double: true },
   water: { rough: 0.05, alpha: 0.55 },
   carpaint: { rough: 0.22, metal: 0.55 },

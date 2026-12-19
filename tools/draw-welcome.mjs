@@ -8,6 +8,7 @@ import { GOLD, distPoly, neon } from './lib/neon.mjs'
 
 const W = 1280, H = 1088
 const PINK = [1, 0.22, 0.62], TEAL = [0.1, 0.9, 0.85], WHITE = [1, 0.96, 0.98]
+const CUK = [1, 0.12, 0.40], STEM = [0.85, 0.05, 0.18]
 const BG = [0.015, 0.012, 0.02]
 const here = dirname(fileURLToPath(import.meta.url))
 mkdirSync(join(here, 'art'), { recursive: true })
@@ -68,22 +69,47 @@ const pose = k => {
   const wave = k < 2, high = k === 1, curl = k === 3
   const rsx = cx + 0.06, rsy = 0.665
   const lsx = cx - 0.06, lsy = 0.665
-  const right = wave
-    ? [[rsx, rsy], [rsx + 0.12, rsy + (high ? 0.08 : 0.03)], [rsx + 0.16, rsy + (high ? 0.17 : 0.12)], [rsx + 0.18, rsy + (high ? 0.21 : 0.15)]]
-    : [[rsx, rsy], [rsx + 0.16, rsy - 0.05], [rsx + 0.26, rsy - 0.07], curl
-      ? [rsx + 0.30, rsy - 0.13]
-      : [rsx + 0.32, rsy - 0.05]]
+  // Left hand free: wave, then beckon. Right hand feeds a snack cucumber into her mouth.
   const left = wave
-    ? [[lsx, lsy], [lsx - 0.14, lsy - 0.01], [lsx - 0.20, lsy - 0.07]]
-    : [[lsx, lsy], [lsx - 0.10, lsy - 0.07], [lsx - 0.06, lsy - 0.16]]
+    ? [[lsx, lsy], [lsx - 0.12, lsy + (high ? 0.08 : 0.03)], [lsx - 0.16, lsy + (high ? 0.17 : 0.12)], [lsx - 0.18, lsy + (high ? 0.21 : 0.15)]]
+    : [[lsx, lsy], [lsx - 0.16, lsy - 0.05], [lsx - 0.26, lsy - 0.07], curl
+      ? [lsx - 0.30, lsy - 0.13]
+      : [lsx - 0.32, lsy - 0.05]]
+  const chew = [0, 0.004, -0.002, 0.005][k]
+  const mouth = [hx + 0.026, hy - 0.024 + chew]
+  const tip = [hx + 0.102 + sway * 0.15, hy - 0.072]
+  const spine = bez(mouth, [hx + 0.050, hy - 0.038], [hx + 0.078, hy - 0.056], tip, 10)
+  const grip = spine[6]
+  const right = [[rsx, rsy], [rsx + 0.07, rsy + 0.03], [grip[0] + 0.008, grip[1] - 0.002]]
   const hair = bez([hx - 0.03, hy + 0.04], [hx - 0.12, hy + 0.06], [hx - 0.16, hy - 0.02], [hx - 0.10 + sway, hy - 0.10], 10)
+  const stem = bez(tip, [tip[0] + 0.006, tip[1] - 0.01], [tip[0] + 0.012, tip[1] - 0.016], [tip[0] + 0.016, tip[1] - 0.018], 5)
+  const lipsUpper = bez(
+    [mouth[0] - 0.012, mouth[1] + 0.001],
+    [mouth[0] + 0.002, mouth[1] + 0.010],
+    [mouth[0] + 0.010, mouth[1] + 0.010],
+    [mouth[0] + 0.016, mouth[1] + 0.002],
+    6,
+  )
+  const lipsLower = bez(
+    [mouth[0] - 0.011, mouth[1] - 0.001],
+    [mouth[0] + 0.002, mouth[1] - 0.009],
+    [mouth[0] + 0.010, mouth[1] - 0.009],
+    [mouth[0] + 0.016, mouth[1] + 0.000],
+    6,
+  )
   return {
     head: oval(hx, hy, 0.048, 0.055, 18),
     hair: thicken(hair, 0.018),
     dress: dress(cx, sway),
     left: thicken(left, 0.020),
-    right: thicken(right, 0.020),
+    right: thicken(right, 0.018),
     neck: thicken([[hx, hy - 0.052], [cx, 0.71]], 0.016),
+    hand: oval(grip[0], grip[1], 0.015, 0.013, 10),
+    lipsUpper: thicken(lipsUpper, 0.006),
+    lipsLower: thicken(lipsLower, 0.006),
+    cucumber: thicken(spine, 0.015),
+    cukeEnd: oval(tip[0], tip[1], 0.015, 0.014, 12),
+    stem,
   }
 }
 
@@ -138,23 +164,30 @@ const frame = k => {
   return png(W, H, (u, v, x, y) => {
     const px = x / W, py = 1 - y / H
     const edge = Math.min(px, 1 - px, py, 1 - py)
-    let d = distPoly(px, py, p.head)
-    d = Math.min(d, distPoly(px, py, p.hair), distPoly(px, py, p.dress), distPoly(px, py, p.neck))
-    d = Math.min(d, distPoly(px, py, p.left), distPoly(px, py, p.right))
-    for (const g of welcome) d = Math.min(d, distLetter(px, py, g))
+    let dLady = distPoly(px, py, p.head)
+    dLady = Math.min(dLady, distPoly(px, py, p.hair), distPoly(px, py, p.dress), distPoly(px, py, p.neck))
+    dLady = Math.min(dLady, distPoly(px, py, p.left), distPoly(px, py, p.right), distPoly(px, py, p.hand))
+    dLady = Math.min(dLady, distPoly(px, py, p.lipsUpper), distPoly(px, py, p.lipsLower))
+    let dCuke = distPoly(px, py, p.cucumber)
+    dCuke = Math.min(dCuke, distPoly(px, py, p.cukeEnd), distPoly(px, py, p.stem))
+    if (inside(px, py, p.head)) dCuke = 9
+    let dLet = 9
+    for (const g of welcome) dLet = Math.min(dLet, distLetter(px, py, g))
     const goldBar = Math.abs(edge - 0.018)
     const tealBar = Math.abs(edge - 0.048)
-    d = Math.min(d, goldBar, tealBar)
-    d *= Math.min(W, H)
+    const d = Math.min(dLady, dCuke, dLet, goldBar, tealBar) * Math.min(W, H)
     let col = PINK
-    if (py < 0.15 || goldBar < tealBar) col = GOLD
-    if (tealBar < goldBar && tealBar < 0.012) col = TEAL
-    const tube = col === PINK ? 13 : col === TEAL ? 7 : 10
-    const lit = neon(d, tube, 4, col === PINK ? 56 : 40, col)
+    if (dCuke <= dLady && dCuke <= dLet && dCuke <= goldBar && dCuke <= tealBar) col = distPoly(px, py, p.stem) < 0.008 ? STEM : CUK
+    else if (py < 0.15 || goldBar < tealBar) col = GOLD
+    if (tealBar < goldBar && tealBar < 0.012 && col !== CUK && col !== STEM) col = TEAL
+    const tube = col === PINK ? 13 : col === CUK ? 10 : col === STEM ? 6 : col === TEAL ? 7 : 10
+    const glowR = col === PINK ? 56 : 40
+    const lit = neon(d, tube, 4, glowR, col)
     if (lit) {
       if (col === GOLD) return [Math.min(1, lit[0] + WHITE[0] * 0.08), Math.min(1, lit[1] + WHITE[1] * 0.08), lit[2]]
       return lit
     }
+    if ((inside(px, py, p.cucumber) || inside(px, py, p.cukeEnd)) && !inside(px, py, p.head)) return [0.16, 0.01, 0.04]
     if (edge < 0.032) return [0.42, 0.28, 0.08]
     if (inside(px, py, p.dress) || inside(px, py, p.head)) return [0.07, 0.01, 0.04]
     return BG
