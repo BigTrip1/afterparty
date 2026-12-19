@@ -1,6 +1,13 @@
 // The textures, drawn by code so that none is anybody else's, and the materials that use them.
 // Most are pale and neutral: the models tint them with vertex colours, so one stucco does pink, teal and cream walls.
+// Felt, velvet, mahogany, carpet, marble and oak are photographs we made, loaded from tools/art/tex/.
+import { readFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { png } from './mesh.mjs'
+
+const ART = join(dirname(fileURLToPath(import.meta.url)), '..', 'art', 'tex')
+const jpeg = name => ({ png: readFileSync(join(ART, name)), mime: 'image/jpeg' })
 
 const hash = (x, y, s) => {
   let h = Math.imul(x | 0, 374761393) ^ Math.imul(y | 0, 668265263) ^ Math.imul(s | 0, 1442695041)
@@ -164,7 +171,16 @@ export function makeTextures() {
     stucco: [128, stucco], marble: [256, marble], wood: [128, wood], concrete: [128, concrete], asphalt: [128, asphalt], tile: [64, tile],
     fabric: [64, fabric], grille: [32, grille], brushed: [64, brushed], thatch: [64, thatch], dartboard: [256, dartboard],
   }
-  return Object.fromEntries(Object.entries(all).map(([name, [size, fn]]) => [name, { png: png(size, size, fn) }]))
+  const drawn = Object.fromEntries(Object.entries(all).map(([name, [size, fn]]) => [name, { png: png(size, size, fn) }]))
+  return {
+    ...drawn,
+    felt: jpeg('felt.jpg'),
+    velvet: jpeg('velvet.jpg'),
+    wood: jpeg('oak.jpg'),
+    mahogany: jpeg('mahogany.jpg'),
+    carpet: jpeg('carpet.jpg'),
+    marbleGold: jpeg('marble-gold.jpg'),
+  }
 }
 
 /** The materials. tile: metres one repeat of the texture covers. glow: lit from within, in that colour. alpha: see-through. */
@@ -183,11 +199,16 @@ export const MATERIALS = {
   mirror: { rough: 0.06, metal: 1 },
   stucco: { tex: 'stucco', rough: 0.92, tile: 2.5 },
   marble: { tex: 'marble', rough: 0.14, tile: 3 },
-  wood: { tex: 'wood', rough: 0.5, tile: 1.6 },
+  wood: { tex: 'wood', rough: 0.42, tile: 1.4 },
+  mahogany: { tex: 'mahogany', rough: 0.28, tile: 0.75 },
+  felt: { tex: 'felt', rough: 0.88, tile: 0.85 },
+  carpet: { tex: 'carpet', rough: 0.95, tile: 1.8 },
+  marbleGold: { tex: 'marbleGold', rough: 0.08, tile: 2.6 },
   concrete: { tex: 'concrete', rough: 0.9, tile: 2.4 },
   asphalt: { tex: 'asphalt', rough: 0.95, tile: 3 },
   tile: { tex: 'tile', rough: 0.2, tile: 0.6 },
   fabric: { tex: 'fabric', rough: 1, tile: 0.5 },
+  velvet: { tex: 'velvet', rough: 0.9, tile: 0.42 },
   grille: { tex: 'grille', rough: 0.7, tile: 0.25 },
   brushed: { tex: 'brushed', rough: 0.35, metal: 0.9, tile: 1 },
   thatch: { tex: 'thatch', rough: 1, tile: 1.2 },

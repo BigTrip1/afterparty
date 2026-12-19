@@ -849,10 +849,12 @@ export default function (plot) {
     paintAd()
   }, { reach: 8 })
   adBoard.opened(on => { ed.on = on; if (!on) paintAd() })
-  let onPlayKey = () => {}
+  let onPlayKey = () => {}, onRouKey = () => {}, onHud = () => {}
   if (typeof plot.input === 'function') {
     plot.input(e => {
       if (ed.on && adBoard && e.screen === adBoard.id && e.down && e.at) return tapAd(e.at[0], e.at[1])
+      if (e.hud) return onHud(e)
+      onRouKey(e)
       onPlayKey(e)
     }, { fire: 'play' })
   }
@@ -1411,7 +1413,7 @@ export default function (plot) {
   const channel = () => ((Number(plot.kept('tv')) || 0) % CHANNELS.length + CHANNELS.length) % CHANNELS.length
   let zapped = 0
   pad(-4.75, LEVEL.club, -9.75, 0.9, 0.45, 1.6).use('change the channel', () => {
-    if (APP.on === 'slots' || plot.time < zapped) return
+    if (GAME === 'slots' || plot.time < zapped) return
     zapped = plot.time + 1
     plot.keep('tv', (channel() + 1) % CHANNELS.length)
     sound('lever', [-4.75, LEVEL.club + 1, -9.7], 0.4)
@@ -1526,59 +1528,23 @@ export default function (plot) {
     plot.say(`${why}. Combo x${swimCombo}: ${n} coins.`, 3)
   }
 
-  // Sit once on the floor, facing the real board or table — same pattern as the Wet Bandit sofa. No fake phone wall.
-  const APP = { on: '', seat: [0, 0, 0], wall: [0, 0, 0] }
-  const appWall = plot.box({ size: span([6.8, 3.38, 0.12]), color: '#07060c', glow: 0.2, solid: false, visible: false })
-  const appFelt = plot.box({ size: span([2.2, 3.15, 0.05]), color: '#0b5a30', glow: 0.45, solid: false, visible: false })
-  const appPad = pad(0, LEVEL.club, 0, 2.8, 2.2, 2)
-  appPad.set({ visible: false })
+  // One HUD for pool, slots, and darts. back: null — fill opaque for pool/slots, draw only glass for darts.
+  const makeHud = () => (typeof plot.hud === 'function'
+    ? plot.hud({ pixels: plot.me && plot.me.tall ? [720, 1280] : [1280, 720], back: null })
+    : null)
+  let hud = makeHud()
+  let hudTall = !!(plot.me && plot.me.tall)
+  let GAME = ''
+  const poolDrag = { from: null, to: null, down: false }
+  const dartPtr = { x: 0, y: 80 }
+  const slotUi = { stake: 1, auto: false, turbo: false }
+  let rouSit = false
   const setView = how => { if (typeof plot.view === 'function') plot.view(how) }
   const holdMe = on => { if (typeof plot.hold === 'function') plot.hold(!!on) }
-  const chip = (k, v) => { if (typeof plot.stat === 'function') plot.stat(k, v) }
-  const bar = (k, f, t) => { if (typeof plot.meter === 'function') plot.meter(k, f, t) }
-  const clearHud = () => {
-    chip('Darts', null); chip('Hit', null); chip('Visit', null); chip('Best', null)
-    chip('8-ball', null); chip('Slots', null)
-    bar('Aim', null); bar('Power', null)
-  }
-  const playCam = () => {
-    if (typeof plot.view !== 'function' || !APP.on) return
-    if (APP.on === 'darts') {
-      setView({ at: spot([BOARD.x - 2.35, LEVEL.club + 1.58, BOARD.z]), look: spot([BOARD.x, BOARD.y, BOARD.z]), fov: 28 })
-    } else if (APP.on === 'slots') {
-      setView({ at: spot([-1.4, LEVEL.club + 1.78, -8.15]), look: spot([-1.4, LEVEL.club + 2.08, -11.18]), fov: 50 })
-    } else if (APP.on === 'pool') {
-      setView({ at: spot([T.x, LEVEL.club + 4.12, T.z + 0.04]), look: spot([T.x, T.y, T.z]), fov: 38 })
-    } else if (APP.on === 'roulette') {
-      setView({ at: spot([R.x, LEVEL.club + 2.85, R.z + 1.55]), look: spot([R.x, LEVEL.club + 0.92, R.z]), fov: 50 })
-    }
-  }
-  const openApp = (kind, seat) => {
-    APP.on = kind
-    APP.seat = seat
-    APP.wall = seat
-    appWall.set({ visible: false })
-    appFelt.set({ visible: false })
-    appPad.set({ at: spot([seat[0], LEVEL.club, seat[2]]), visible: true })
-    plot.place(spot(seat))
-    holdMe(kind === 'darts' || kind === 'slots' || kind === 'pool')
-    playCam()
-  }
-  const closeApp = () => {
-    const was = APP.on
-    APP.on = ''
-    appWall.set({ visible: false })
-    appFelt.set({ visible: false })
-    appPad.set({ visible: false })
-    holdMe(false)
-    setView('third')
-    clearHud()
-    if (was === 'darts' && dartboard) dartboard.set({ at: spot([8.685, BOARD.y, BOARD.z]), scale: 1, glow: 0 })
-  }
+  const shutHud = () => { if (hud && hud.on && typeof hud.close === 'function') hud.close() }
 
   // The Wet Bandit on the club screen. Three rows, payline on the middle. plot.pay caps a prize at 100.
   const SLOT_SPIN = 1.05, SLOT_STEP = 0.16, SLOT_COOL = 0.12, SLOT_HOLD = 1.45, SLOT_PAIR = 5
-  const slotWait = hold => SLOT_SPIN + SLOT_STEP * 2 + SLOT_COOL + (hold ? SLOT_HOLD : 0)
   const SLOT_SEAT = [-1.4, LEVEL.club + 0.12, -5.9]
   const SLOT_SYMS = [
     { file: 'files/reel-cherry.glb', three: 15, name: 'CHERRIES' },
@@ -1587,72 +1553,73 @@ export default function (plot) {
     { file: 'files/reel-bell.glb', three: 25, name: 'BELLS' },
     { file: 'files/reel-seven.glb', three: 100, name: '7S' },
   ]
-  const slot = { i: -1, from: -9, until: 0, idx: [0, 3, 4], stopped: [true, true, true], pay: 0, line: '', hold: false, tease: false }
+  const slot = { i: -1, from: -9, until: 0, idx: [0, 3, 4, 1, 2], stopped: [true, true, true, true, true], pay: 0, won: 0, line: '', hold: false, tease: false }
   const slotReelX = k => -1.4 + (k - 1) * 1.16
   const SLOT_Y = LEVEL.club + 2.1, SLOT_Z = -11.08, SLOT_FIT = 0.7, SLOT_SLIDE = 0.68
   const slotTiles = [0, 1, 2].map(k => SLOT_SYMS.map(s => model(s.file, [slotReelX(k), SLOT_Y, SLOT_Z], { fit: SLOT_FIT, glow: 2 })))
   const slotShown = label([-1.4, LEVEL.club + 1.18, -10.92], { size: 0.13, color: '#ff3040', glow: 3.2 })
   const sofaPad = pad(-1.4, LEVEL.club, -6.6, 3.8, 1.6, 2.6)
   const sitSlots = () => {
+    if (!hud) return plot.say('Reload the page to play.', 4)
     tellPlay('SLOTS')
-    openApp('slots', SLOT_SEAT)
-    appWall.set({ visible: false })
-    appFelt.set({ visible: false })
-    slotShown('E to spin')
-    slotHud()
+    GAME = 'slots'
+    hud.open()
+    holdMe(true)
+    slotShown('')
     bindSlot()
+    plot.say('Odds are on the glass. Pick a stake, then SPIN. You pay the stake. Prizes are coins, max 100.', 6)
   }
-  const slotHud = () => {
-    if (APP.on !== 'slots') return
-    const spinning = slot.i >= 0 && plot.time < slot.until
-    chip('Slots', slot.pay ? `+${slot.pay}` : (spinning ? '...' : 'E'))
-    bar('Spin', spinning ? Math.min(1, (plot.time - slot.from) / Math.max(0.05, slotWait(slot.hold))) : 0.12, spinning ? '...' : (slot.line && slot.pay ? slot.line : 'SPIN'))
+  const slotWait = hold => {
+    const spin = slotUi.turbo ? 0.45 : SLOT_SPIN
+    const step = slotUi.turbo ? 0.08 : SLOT_STEP
+    return spin + step * 4 + SLOT_COOL + (hold ? (slotUi.turbo ? 0.35 : SLOT_HOLD) : 0)
   }
   const pickSlot = () => {
+    const extra = () => Math.floor(Math.random() * 5)
+    const five = idx => idx.concat([extra(), extra()])
     const u = Math.random() * 100
-    if (u < 0.5) return { idx: [4, 4, 4], pay: SLOT_SYMS[4].three, line: 'THREE 7S' }
+    if (u < 0.5) return { idx: five([4, 4, 4]), pay: SLOT_SYMS[4].three, line: 'THREE 7S' }
     if (u < 2.2) {
       const s = Math.floor(Math.random() * 4)
-      return { idx: [s, s, s], pay: SLOT_SYMS[s].three, line: `THREE ${SLOT_SYMS[s].name}` }
+      return { idx: five([s, s, s]), pay: SLOT_SYMS[s].three, line: `THREE ${SLOT_SYMS[s].name}` }
     }
     if (u < 40) {
       const a = Math.floor(Math.random() * 5), b = (a + 1 + Math.floor(Math.random() * 4)) % 5, k = Math.random() < 0.65 ? 2 : Math.floor(Math.random() * 2)
       const idx = [a, a, a]; idx[k] = b
-      return { idx, pay: SLOT_PAIR, line: 'ANY PAIR' }
+      return { idx: five(idx), pay: SLOT_PAIR, line: 'ANY PAIR' }
     }
     let idx
     do { idx = [0, 1, 2].map(() => Math.floor(Math.random() * 5)) } while (idx[0] === idx[1] || idx[1] === idx[2] || idx[0] === idx[2])
-    return { idx, pay: 0, line: 'Nothing. Again.' }
+    return { idx: five(idx), pay: 0, line: 'Nothing. Again.' }
   }
-  const spinSlot = () => {
+  const doSpin = () => {
     if (plot.time - slot.from < slotWait(slot.hold)) return
     const row = pickSlot()
     const hold = row.idx[0] === row.idx[1]
     const wait = slotWait(hold)
-    Object.assign(slot, { i: 0, from: plot.time, until: plot.time + wait, idx: row.idx, stopped: [false, false, false], pay: row.pay, line: row.line, hold, tease: false })
-    if (APP.on !== 'slots') sitSlots()
+    Object.assign(slot, { i: 0, from: plot.time, until: plot.time + wait, idx: row.idx, stopped: [false, false, false, false, false], pay: row.pay, won: Math.min(100, row.pay * slotUi.stake), line: row.line, hold, tease: false })
     slotShown('')
     sound('lever', [-1.4, LEVEL.club + 1.5, -10.4], 0.55)
     sound('reel', [-1.4, LEVEL.club + 1.2, -11], 0.4)
     plot.after(wait, () => {
       const at = [-1.4, LEVEL.club + 1.1, -9.4]
       if (row.pay) {
-        award(row.pay, row.line, at)
-        slotShown(`${row.line}  +${row.pay}`)
-      } else slotShown('Nothing. E to spin.')
-      slotHud()
+        award(slot.won, row.line, at)
+        slotShown(`${row.line}  +${slot.won}`)
+      } else slotShown('Nothing. Spin again.')
       bindSlot()
     })
-    slotHud()
     bindSlot()
   }
+  const spinSlot = () => {
+    if (plot.time - slot.from < slotWait(slot.hold)) return
+    if (GAME !== 'slots') return
+    const price = slotUi.stake
+    if (DEV || typeof plot.charge !== 'function') return doSpin()
+    plot.charge(price, 'wet-bandit', ok => { if (ok) doSpin(); else plot.say('No spin without the stake.', 3) })
+  }
   const bindSlot = () => {
-    const ready = plot.time - slot.from >= slotWait(slot.hold)
-    const onSofa = () => { if (ready) spinSlot() }
-    if (APP.on === 'slots') {
-      sofaPad.use(ready ? 'spin' : 'the reels are still running', onSofa, { reach: 2.8 })
-      appPad.use(ready ? 'spin' : 'the reels are still running', onSofa, { reach: 2.8 })
-    } else sofaPad.use('play The Wet Bandit', sitSlots, { reach: 2.1 })
+    sofaPad.use(GAME === 'slots' ? 'spin' : 'play The Wet Bandit', GAME === 'slots' ? spinSlot : sitSlots, { reach: GAME === 'slots' ? 2.8 : 2.1 })
   }
   bindSlot()
   slotShown('')
@@ -1677,16 +1644,12 @@ export default function (plot) {
   // East club wall (inner face x=8.7). Kit has no plot.menu, so pegs on this wall are the game pick.
   const WALL_X = 8.52
   const dartEye = () => {
-    openApp('darts', DART_SEAT)
+    if (!hud) return plot.say('Reload the page to play.', 4)
+    GAME = 'darts'
+    hud.open()
+    holdMe(true)
+    setView({ at: spot([BOARD.x - 2.35, LEVEL.club + 1.58, BOARD.z]), look: spot([BOARD.x, BOARD.y, BOARD.z]), fov: 15, lock: true })
     dartboard.set({ at: spot([8.685, BOARD.y, BOARD.z]), scale: 1, glow: 1.05 })
-    appFelt.set({
-      visible: true,
-      at: spot([8.78, LEVEL.club + 0.55, BOARD.z]),
-      scale: [40, 1.05, 0.03],
-      color: '#050308',
-      glow: 0.28,
-    })
-    appWall.set({ visible: false })
   }
   const cross = plot.ball({ size: [0.07, 0.07, 0.07], color: WHITE, glow: 6, visible: false })
   let dartFly = null
@@ -1699,21 +1662,6 @@ export default function (plot) {
     { id: 'bull', name: 'first to bullseye', mark: 'BULL' },
     { id: 'world', name: 'around the world', mark: 'WORLD' },
   ]
-  const MODE_Z = [-0.48, -0.76, -1.04, -1.32]
-  const modePosts = [
-    post(WALL_X, LEVEL.club, MODE_Z[0], GOLD),
-    post(WALL_X, LEVEL.club, MODE_Z[1], PINK),
-    post(WALL_X, LEVEL.club, MODE_Z[2], TEAL),
-    post(WALL_X, LEVEL.club, MODE_Z[3], WHITE),
-  ]
-  const modeInk = GAMES.map((g, i) => words(g.mark, [WALL_X - 0.12, LEVEL.club + 1.08, MODE_Z[i]], { size: 0.1, color: '#111111', turn: -90 }))
-  const dartHud = (a, b, c, d) => {
-    chip('Darts', a || null)
-    chip('Hit', b || null)
-    chip('Best', d || null)
-    const aim = myThrow() && dg.aim === 'depth'
-    bar('Aim', aim ? Math.min(1, dg.rad / 455) : (myThrow() ? 0.12 : null), aim ? 'THROW' : (c || null))
-  }
   const dg = { mode: 'off', game: '501', log: [], left: 0, visit: 0, visitStart: 0, target: 1, n: 0, done: false, due: 0, queued: 0, until: 0, aim: 'spin', ang: 0, rad: 210, dirR: 1, last: null, visitHits: [], bust: false }
   const myThrow = () => !dg.done && dg.visit < 3 && dg.mode === 'solo'
   const dartWobble = () => {
@@ -1728,7 +1676,7 @@ export default function (plot) {
   const dartHot = h => h.dbl || h.pts === 50 || h.pts === 25 || (h.name && h.name.startsWith('Treble'))
   let dartAimName = ''
   const dartAim = dt => {
-    if (!myThrow() || dartFly) return
+    if (GAME === 'darts' || !myThrow() || dartFly) return
     const h = hit(...dartPoint())
     const slow = dartHot(h)
     if (dg.aim !== 'depth') dg.ang += dt * (slow ? 0.12 : 0.26)
@@ -1742,20 +1690,12 @@ export default function (plot) {
   }
   const tapDarts = () => {
     if (!myThrow() || dartFly) return
-    if (dg.aim !== 'depth') {
-      dg.aim = 'depth'
-      sound('tick', [BOARD.x, BOARD.y, BOARD.z], 0.35)
-      dartShow()
-      return
-    }
-    const [x, y] = dartPoint().map(Math.round)
-    dg.aim = 'spin'
-    landed(x, y)
+    const wob = 8
+    landed(Math.round(dartPtr.x + (Math.random() - 0.5) * wob), Math.round(dartPtr.y + (Math.random() - 0.5) * wob))
   }
   const best = key => Number(plot.kept(key)) || 0
   const nextWorld = () => (dg.target > 20 ? 'bull' : String(dg.target))
-  const leaveDarts = () => {
-    if (dg.mode === 'off') return
+  const stopDarts = () => {
     dg.mode = 'off'
     dg.log = []
     dg.done = false
@@ -1764,35 +1704,23 @@ export default function (plot) {
     dg.visitHits = []
     dg.bust = false
     clearDarts()
-    closeApp()
+    if (dartboard) dartboard.set({ at: spot([8.685, BOARD.y, BOARD.z]), scale: 1, glow: 0 })
     dartShow()
     dartsFree()
   }
+  const leaveDarts = () => {
+    if (dg.mode === 'off' && GAME !== 'darts') return
+    if (GAME === 'darts') return shutHud()
+    stopDarts()
+  }
   const dartShow = () => {
     const mine = myThrow()
-    if (mine) {
-      throwPad.set({ visible: true, at: spot([DART_SEAT[0], LEVEL.club, DART_SEAT[2]]) })
-      throwPad.use(dg.aim === 'depth' ? 'throw' : 'lock aim', tapDarts, { reach: 1.4 })
-      if (APP.on === 'darts') {
-        appPad.set({ at: spot([DART_SEAT[0], LEVEL.club, DART_SEAT[2]]), visible: true })
-        appPad.use(dg.aim === 'depth' ? 'throw' : 'lock aim', tapDarts, { reach: 2.8 })
-      }
-    } else {
-      throwPad.set({ visible: false, at: spot([0, -20, 0]) })
-      if (APP.on === 'darts' && dg.mode === 'pick') appPad.set({ visible: false, at: spot([0, -20, 0]) })
-    }
-    cross.set({ visible: mine })
+    throwPad.set({ visible: false, at: spot([0, -20, 0]) })
+    cross.set({ visible: false })
     const wallMenu = OPEN.darts && (dg.mode === 'off' || dg.mode === 'pick')
-    dartStand.set({ visible: wallMenu })
+    dartStand.set({ visible: wallMenu || dg.mode === 'solo' || dg.mode === 'shown' })
     if (dg.mode === 'solo' || dg.mode === 'shown') dartStand.use('leave darts', () => { leaveDarts(); plot.say('Left the board.', 2) }, { reach: 0.8 })
     else if (OPEN.darts && !dartsTaken()) dartStand.use('play darts', soloDarts, { reach: 1.6 })
-    modePosts.forEach((p, i) => {
-      p.set({ visible: wallMenu, at: spot([WALL_X, LEVEL.club, MODE_Z[i]]) })
-      modeInk[i].set({ visible: wallMenu, at: spot([WALL_X - 0.12, LEVEL.club + 1.08, MODE_Z[i]]) })
-      if (!wallMenu) return
-      p.use(`play ${GAMES[i].name}`, () => beginSolo(GAMES[i]), { reach: 1.5 })
-    })
-    dartBoard(mine)
   }
   const shortHit = h => {
     if (!h) return '—'
@@ -1814,34 +1742,12 @@ export default function (plot) {
     return game === 'bull' || game === 'world' ? `${game === 'bull' ? 'BULL' : 'WORLD'} BEST  ${n}` : `${game} BEST  ${n} DARTS`
   }
   const hitLine = (word, h) => h ? `${word}  ${shortHit(h)}  ${h.pts}` : word
-  const dartBoard = mine => {
-    const aim = mine ? hit(...dartPoint()) : null
-    const last = dg.last
-    const slots = [0, 1, 2].map(i => shortHit(dg.visitHits[i]))
-    const visit = `VISIT  ${slots.join('   ')}`
-    if (!OPEN.darts) {
-      dartHud('DARTS', 'OPENING SOON', '', '')
-      return
-    }
-    if (dg.mode === 'pick' || dg.mode === 'off') {
-      dartHud('DARTS', 'E PLAY DARTS', `${recBit('501', '501')}  ${recBit('301', '301')}`, `${recBit('bull', 'BULL')}  ${recBit('world', 'WORLD')}`)
-      return
-    }
-    if (dg.mode === 'solo' || dg.mode === 'shown') {
-      const over = dg.mode === 'shown'
-      const head = dg.game === 'bull'
-        ? (over ? `BULL  ${dg.n} DARTS` : 'BULL  INNER')
-        : dg.game === 'world'
-          ? (over ? `WORLD  ${dg.n} DARTS` : `WORLD  ON  ${nextWorld().toUpperCase()}`)
-          : (over && dg.left === 0 ? `GAME SHOT  ${dg.n}` : `${dg.game} LEFT  ${dg.left}`)
-      const hitBit = dg.bust && last ? hitLine('BUST', last)
-        : last ? hitLine('HIT', last)
-        : aim ? hitLine(dg.aim === 'depth' ? 'THROW' : 'AIM', aim)
-        : 'E LOCK, E THROW'
-      dartHud(head, hitBit, over ? `THROWN  ${dg.n}` : visit, recordLine(dg.game))
-      return
-    }
-    dartHud('DARTS', 'E PLAY DARTS', '', '')
+  const dartHead = () => {
+    const over = dg.mode === 'shown' || dg.done
+    if (dg.game === 'bull') return over ? `BULL  ${dg.n} DARTS` : 'BULL  ·  INNER'
+    if (dg.game === 'world') return over ? `WORLD  ${dg.n} DARTS` : `WORLD  ·  ${nextWorld().toUpperCase()}`
+    if (over && dg.left === 0) return `GAME SHOT  ${dg.n}`
+    return `${dg.game}  ·  ${dg.left}`
   }
   const clearDarts = () => { dartFly = null; dartThings.forEach(t => t.set({ visible: false })) }
   const beginVisit = () => {
@@ -1925,20 +1831,18 @@ export default function (plot) {
       : game.id === 'bull'
         ? 'First to the inner bullseye. Three darts a turn. Outer bull does not win.'
         : 'Around the world: 1 through 20, then bull. Three darts a turn. Single, double or treble all count.'
-    plot.say(`E locks aim, E throws. Hold for the ring, then let it go. ${line}`, 7)
+    plot.say(`Move to aim. Click or E to throw. ${line}`, 7)
     dartShow()
   }
   const soloDarts = () => {
+    if (!hud) return plot.say('Reload the page to play.', 4)
     if (dartsTaken()) { dg.queued++; return plot.say('Your game of darts starts as soon as the board is free.', 4) }
     const opts = GAMES.map(g => g.name)
     if (typeof plot.choose === 'function') {
       plot.choose('Play darts', opts, i => { if (i >= 0) beginSolo(GAMES[i]) })
       return
     }
-    dg.mode = 'pick'
-    dg.until = plot.time + 50
-    dartShow()
-    plot.say('Pick a colour on the wall: 501, 301, bullseye or around the world.', 6)
+    beginSolo(GAMES[0])
   }
   const dartsFree = () => { if (!dartsTaken() && dg.queued > 0) { dg.queued--; soloDarts() } }
   throwPad.use('throw a dart', tapDarts, { reach: 1.15 })
@@ -1970,7 +1874,12 @@ export default function (plot) {
   const powerFill = plot.box({ size: [0.12, 0.1, 0.12], color: WHITE, glow: 3.6, visible: false })
   // North of the table, the side you pay from. Place once on the floor — not every frame.
   const POOL_SEAT = [T.x, LEVEL.club + 0.12, T.z + T.hl + 0.85]
-  const poolEye = () => openApp('pool', POOL_SEAT)
+  const poolEye = () => {
+    if (!hud) return plot.say('Reload the page to play.', 4)
+    GAME = 'pool'
+    hud.open()
+    holdMe(true)
+  }
   const poolLabel = label([T.x, LEVEL.club + 3.22, T.z + T.hl + 0.58], { size: 0.13 })
   const poolRecord = label([T.x, LEVEL.club + 3.4, T.z + T.hl + 0.58], { size: 0.1, color: GOLD })
   const shootPad = pad(T.x, LEVEL.club, T.z, 3.8, 2.2, 5.0)
@@ -2012,38 +1921,33 @@ export default function (plot) {
     const str = [9, 10, 11, 12, 13, 14, 15].filter(i => !pg.balls[i]?.in).length
     return `S${sol} ${str}T`
   }
-  const leavePool = () => {
-    if (pg.mode === 'off') return
+  const stopPool = () => {
     pg.mode = 'off'
     pg.queued = 0
     rack()
-    closeApp()
     poolShow()
     poolFree()
   }
+  const leavePool = () => {
+    if (pg.mode === 'off' && GAME !== 'pool') return
+    if (GAME === 'pool') return shutHud()
+    stopPool()
+  }
   const poolShow = () => {
-    const mine = myShot()
-    if (mine) {
-      shootPad.use(pg.step === 'aim' ? 'lock aim' : 'shoot', press, { reach: 2.8 })
-      if (APP.on === 'pool') appPad.use(pg.step === 'aim' ? 'lock aim' : 'shoot', press, { reach: 2.8 })
-    }
-    shootPad.set({ visible: mine })
-    cue.set({ visible: mine })
-    ghost.set({ visible: mine })
-    aimLine.set({ visible: mine })
-    powerRail.set({ visible: mine })
-    powerFill.set({ visible: mine })
+    shootPad.set({ visible: false })
+    cue.set({ visible: false })
+    ghost.set({ visible: false })
+    aimLine.set({ visible: false })
+    powerRail.set({ visible: false })
+    powerFill.set({ visible: false })
     const canLeave = pg.mode === 'solo' || pg.mode === 'shown'
     poolStand.set({ visible: (OPEN.pool && !poolTaken()) || canLeave })
     if (canLeave) poolStand.use('leave 8-ball', () => { leavePool(); plot.say('Left the table.', 2) }, { reach: 0.8 })
     else if (OPEN.pool && !poolTaken()) poolStand.use('play 8-ball', soloPool, { reach: 1.6 })
     poolRecord(best('pool.best') ? `8-ball best: ${best('pool.best')} shots` : '8-ball best: —')
     if (!OPEN.pool) return poolLabel('Pool: opening soon')
-    if (pg.mode === 'solo' || pg.mode === 'shown') {
-      poolLabel(`${hudBalls()} · ${gName(pg.group)} · ${pg.shots}${mine ? (pg.step === 'aim' ? ' · LEFT/RIGHT AIM' : ' · E SHOOT') : ''}`)
-      chip('8-ball', pg.shots)
-      bar('Power', mine && pg.step === 'power' ? power() : (mine ? 0.08 : null), mine && pg.step === 'power' ? 'E' : (mine ? 'AIM' : null))
-    } else poolLabel(best('pool.best') ? `House 8-ball: ${best('pool.best')} shots` : '8-ball: first pot is your group, then the 8')
+    if (pg.mode === 'solo' || pg.mode === 'shown') poolLabel(`${hudBalls()} · ${gName(pg.group)} · ${pg.shots}`)
+    else poolLabel(best('pool.best') ? `House 8-ball: ${best('pool.best')} shots` : '8-ball: first pot is your group, then the 8')
   }
   const nextShot = () => { pg.step = 'aim'; pg.due = plot.time + 45; poolShow() }
   /** One step of the balls rolling. Returns whether any still moves. */
@@ -2156,24 +2060,16 @@ export default function (plot) {
   }
   const poolTaken = () => pg.mode !== 'off'
   const soloPool = () => {
+    if (!hud) return plot.say('Reload the page to play.', 4)
     if (poolTaken()) { pg.queued++; return plot.say('Your game of pool starts as soon as the table is free.', 4) }
     pg.mode = 'solo'
     tellPlay('POOL')
     rack()
     poolEye()
-    plot.say('Left and right aim. E locks, E shoots. Gold ghost is legal, red is not.', 6)
+    plot.say('Drag back from the cue ball and let go to shoot. First pot is your group, then the 8.', 6)
     nextShot()
   }
-  onPlayKey = e => {
-    if (!e.down) return
-    if (APP.on === 'pool' && myShot() && pg.step === 'aim') {
-      if (e.key === 'left') pg.angle -= 0.09
-      if (e.key === 'right') pg.angle += 0.09
-    }
-    if (APP.on === 'pool' && myShot() && (e.key === 'use' || e.key === 'fire')) press()
-    if (APP.on === 'darts' && myThrow() && (e.key === 'use' || e.key === 'fire')) tapDarts()
-    if (APP.on === 'slots' && (e.key === 'use' || e.key === 'fire') && plot.time - slot.from >= slotWait(slot.hold)) spinSlot()
-  }
+  onPlayKey = () => {}
   const poolFree = () => { if (!poolTaken() && pg.queued > 0) { pg.queued--; soloPool() } }
   poolStand.use('play 8-ball', soloPool, { reach: 1.6 })
   poolStand.sells('pool-game', soloPool, { reach: 1.6 })
@@ -2192,12 +2088,9 @@ export default function (plot) {
     } else if (myShot()) {
       const c = pg.balls[0]
       const p = here()
-      if (APP.on === 'pool' && p) appPad.set({ at: spot([p[0], LEVEL.club, p[2]]), visible: true })
-      if (pg.step === 'aim' && p && APP.on !== 'pool') {
-        const px = p[0] - T.x, pz = p[2] - T.z
-        const onFelt = Math.abs(px) < T.hw + 0.05 && Math.abs(pz) < T.hl + 0.05
-        const dist = Math.hypot(c.x - px, c.z - pz)
-        if (!onFelt && dist > 0.2) pg.angle = Math.atan2(c.x - px, c.z - pz)
+      if (GAME === 'pool') {
+        ghost.set({ visible: false }); aimLine.set({ visible: false }); powerFill.set({ visible: false }); powerRail.set({ visible: false }); cue.set({ visible: false })
+        return
       }
       const dx = Math.sin(pg.angle), dz = Math.cos(pg.angle)
       let reach = 2.4, aimI = 0
@@ -2246,130 +2139,255 @@ export default function (plot) {
   }
 
   // ---------------------------------------------------------------- Roulette
-  // Walk onto a colour on the felt, E spins. Even money only: red/black, even/odd, 1-18/19-36. 0 loses those.
+  // Sit at the felt (taps on phones, keys on desktop). European wheel, pick numbers and side bets, then spin.
   const REDS = new Set([1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36])
   const WHEEL = [0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26]
   const R = { x: -7.2, z: -7.5, y: LEVEL.club + 0.82, hw: 0.58, hl: 1.25 }
   const rouTable = plot.model('files/roulette-table.glb', { at: spot([R.x, LEVEL.club, R.z]), turn: [0, quarter, 0] })
   const rouWheel = plot.model('files/roulette-wheel.glb', { at: spot([R.x, R.y, R.z + 0.78]), turn: [0, quarter, 0] })
   const rouBall = plot.ball({ size: [0.045, 0.045, 0.045], color: WHITE, glow: 2.2, visible: false })
-  const rouChip = plot.cylinder({ size: [0.09, 0.025, 0.09], color: GOLD, glow: 2.4, visible: false })
   const rouStand = post(-8.52, LEVEL.club, -6.2, GOLD)
   const rouLabel = label([R.x, LEVEL.club + 2.12, R.z], { size: 0.12, turn: 90 })
   const rouBet = label([R.x, LEVEL.club + 1.92, R.z], { size: 0.1, color: GOLD, turn: 90 })
-  const ZONES = [
-    { id: 'red', name: 'RED', x0: -0.5, x1: -0.02, z0: 0.02, z1: 0.36, color: '#ff2d2d', win: n => REDS.has(n) },
-    { id: 'black', name: 'BLACK', x0: 0.02, x1: 0.5, z0: 0.02, z1: 0.36, color: '#15151a', win: n => n > 0 && !REDS.has(n) },
-    { id: 'even', name: 'EVEN', x0: -0.5, x1: -0.02, z0: -0.38, z1: -0.04, color: GOLD, win: n => n > 0 && n % 2 === 0 },
-    { id: 'odd', name: 'ODD', x0: 0.02, x1: 0.5, z0: -0.38, z1: -0.04, color: TEAL, win: n => n > 0 && n % 2 === 1 },
-    { id: 'low', name: '1-18', x0: -0.5, x1: -0.02, z0: -0.78, z1: -0.44, color: PINK, win: n => n >= 1 && n <= 18 },
-    { id: 'high', name: '19-36', x0: 0.02, x1: 0.5, z0: -0.78, z1: -0.44, color: WHITE, win: n => n >= 19 && n <= 36 },
-  ]
-  const ROU_SEAT = [R.x + 1.1, LEVEL.club + 0.12, R.z]
-  const rg = { mode: 'off', bet: null, n: -1, from: 0, until: 0, deg: 0, vel: 0, streak: 0, queued: 0 }
-  const rouTaken = () => rg.mode !== 'off'
-  const zoneAt = p => {
-    const lx = p[0] - R.x, lz = p[2] - R.z
-    const hit = ZONES.find(z => lx >= z.x0 - 0.2 && lx <= z.x1 + 0.2 && lz >= z.z0 - 0.2 && lz <= z.z1 + 0.2)
-    if (hit) return hit
-    let best = null, d = 0.9
-    for (const z of ZONES) {
-      const n = Math.hypot(lx - (z.x0 + z.x1) / 2, lz - (z.z0 + z.z1) / 2)
-      if (n < d) { d = n; best = z }
+  const ROU_W = 288, ROU_H = 512
+  const rouBoard = plot.screen({
+    at: spot([R.x + 0.42, LEVEL.club + 1.08, R.z - 0.12]),
+    turn: [0, 90 + quarter, 0],
+    size: [0.81, 1.44],
+    pixels: [ROU_W, ROU_H],
+    glow: 1.6,
+    color: '#07140e',
+  })
+  const ROU_CHIPS = [1, 2, 5, 10]
+  const rouCells = []
+  const rouAdd = o => { o.i = rouCells.length; rouCells.push(o) }
+  {
+    const gx = 84, gy = 106, cw = 64, rh = 26, ox = 6, ow = 44, dx = 50, dw = 32
+    rouAdd({ id: 'n0', kind: 'n', num: 0, label: '0', fill: '#0b8a3a', x: gx, y: 74, w: 198, h: 30 })
+    for (let n = 1; n <= 36; n++) {
+      const col = n % 3 === 1 ? 0 : n % 3 === 2 ? 1 : 2, row = Math.floor((n - 1) / 3)
+      rouAdd({ id: 'n' + n, kind: 'n', num: n, label: String(n), fill: REDS.has(n) ? '#c4122a' : '#141418', x: gx + col * 66, y: gy + row * rh, w: cw, h: rh - 2 })
     }
-    return best
+    const side = [
+      { id: 'low', kind: 'low', label: '1-18', fill: '#1a1a22' },
+      { id: 'even', kind: 'even', label: 'EVEN', fill: '#1a1a22' },
+      { id: 'red', kind: 'red', label: 'RED', fill: '#c4122a' },
+      { id: 'black', kind: 'black', label: 'BLACK', fill: '#141418' },
+      { id: 'odd', kind: 'odd', label: 'ODD', fill: '#1a1a22' },
+      { id: 'high', kind: 'high', label: '19-36', fill: '#1a1a22' },
+    ]
+    side.forEach((s, i) => rouAdd({ ...s, x: ox, y: gy + i * 52, w: ow, h: 50 }))
+    ;[{ id: 'd1', kind: 'd1', label: '1st 12' }, { id: 'd2', kind: 'd2', label: '2nd 12' }, { id: 'd3', kind: 'd3', label: '3rd 12' }].forEach((s, i) => {
+      rouAdd({ ...s, fill: '#152018', x: dx, y: gy + i * 104, w: dw, h: 102 })
+    })
+    ;[{ id: 'c1', kind: 'c1', label: '2to1' }, { id: 'c2', kind: 'c2', label: '2to1' }, { id: 'c3', kind: 'c3', label: '2to1' }].forEach((s, i) => {
+      rouAdd({ ...s, fill: '#152018', x: gx + i * 66, y: 418, w: cw, h: 26 })
+    })
+    ROU_CHIPS.forEach((n, i) => rouAdd({ id: 'chip' + n, kind: 'chip', chip: n, label: String(n), fill: '#3a2a10', x: 8 + i * 44, y: 456, w: 40, h: 46 }))
+    rouAdd({ id: 'undo', kind: 'undo', label: 'UNDO', fill: '#2a1820', x: 186, y: 456, w: 44, h: 46 })
+    rouAdd({ id: 'spin', kind: 'spin', label: 'SPIN', fill: '#0b5a3a', x: 234, y: 456, w: 48, h: 46 })
+  }
+  const rg = { mode: 'off', bets: [], chip: 1, cur: 0, n: -1, from: 0, until: 0, deg: 0, vel: 0, streak: 0, queued: 0, hist: [], dirty: true }
+  const rouTaken = () => rg.mode !== 'off'
+  const rouStake = () => rg.bets.reduce((s, b) => s + b.chip, 0)
+  const rouPay = (b, n) => {
+    if (b.kind === 'n') return b.num === n ? 36 : 0
+    if (!n) return 0
+    if (b.kind === 'red') return REDS.has(n) ? 2 : 0
+    if (b.kind === 'black') return REDS.has(n) ? 0 : 2
+    if (b.kind === 'even') return n % 2 === 0 ? 2 : 0
+    if (b.kind === 'odd') return n % 2 === 1 ? 2 : 0
+    if (b.kind === 'low') return n <= 18 ? 2 : 0
+    if (b.kind === 'high') return n >= 19 ? 2 : 0
+    if (b.kind === 'd1') return n <= 12 ? 3 : 0
+    if (b.kind === 'd2') return n >= 13 && n <= 24 ? 3 : 0
+    if (b.kind === 'd3') return n >= 25 ? 3 : 0
+    if (b.kind === 'c1') return n % 3 === 1 ? 3 : 0
+    if (b.kind === 'c2') return n % 3 === 2 ? 3 : 0
+    if (b.kind === 'c3') return n % 3 === 0 ? 3 : 0
+    return 0
   }
   const pocketAt = deg => {
     const step = 360 / WHEEL.length
     const i = ((Math.round(-deg / step) % WHEEL.length) + WHEEL.length) % WHEEL.length
     return WHEEL[i]
   }
-  const leaveRoulette = () => {
+  const paintRou = () => {
+    const c = rouBoard.ctx
+    if (!c) return
+    c.fillStyle = '#07140e'
+    c.fillRect(0, 0, ROU_W, ROU_H)
+    c.fillStyle = '#0a1c12'
+    c.fillRect(4, 4, 280, 38)
+    rg.hist.slice(0, 8).forEach((n, i) => {
+      const x = 8 + i * 34
+      c.fillStyle = n === 0 ? '#0b8a3a' : REDS.has(n) ? '#c4122a' : '#141418'
+      c.fillRect(x, 8, 30, 30)
+      c.fillStyle = WHITE
+      c.font = 'bold 13px Arial, sans-serif'
+      c.textAlign = 'center'
+      c.textBaseline = 'middle'
+      c.fillText(String(n), x + 15, 23)
+    })
+    c.fillStyle = GOLD
+    c.font = 'bold 13px Arial, sans-serif'
+    c.textAlign = 'center'
+    const line = rg.mode === 'spin' ? 'SPINNING' : rg.mode === 'shown' ? (rg.n === 0 ? 'ZERO' : `HIT  ${rg.n}`) : (rg.bets.length ? `BET  ${rouStake()}` : 'PLACE YOUR BETS')
+    c.fillText(line, 144, 58)
+    const on = id => rg.bets.find(b => b.id === id)
+    for (const cell of rouCells) {
+      const hit = on(cell.id)
+      const pick = rg.cur === cell.i
+      const chipOn = cell.kind === 'chip' && cell.chip === rg.chip
+      c.fillStyle = chipOn || pick ? '#2a4a38' : cell.fill
+      if (cell.kind === 'spin') c.fillStyle = rg.mode === 'spin' ? '#3a3a22' : '#0b8a3a'
+      c.fillRect(cell.x, cell.y, cell.w, cell.h)
+      c.strokeStyle = pick ? GOLD : (hit ? WHITE : '#2a3a30')
+      c.lineWidth = pick || hit ? 2 : 1
+      c.strokeRect(cell.x + 0.5, cell.y + 0.5, cell.w - 1, cell.h - 1)
+      c.fillStyle = cell.fill === '#c4122a' || cell.fill === '#141418' || cell.fill === '#0b8a3a' ? WHITE : GOLD
+      c.font = cell.kind === 'n' ? 'bold 14px Arial, sans-serif' : 'bold 11px Arial, sans-serif'
+      c.textAlign = 'center'
+      c.textBaseline = 'middle'
+      const rot = cell.kind === 'd1' || cell.kind === 'd2' || cell.kind === 'd3' || cell.kind === 'low' || cell.kind === 'high' || cell.kind === 'even' || cell.kind === 'odd' || cell.kind === 'red' || cell.kind === 'black'
+      if (rot && cell.h > 60) {
+        c.save()
+        c.translate(cell.x + cell.w / 2, cell.y + cell.h / 2)
+        c.rotate(-Math.PI / 2)
+        c.fillText(cell.label, 0, 0)
+        c.restore()
+      } else c.fillText(cell.label, cell.x + cell.w / 2, cell.y + cell.h / 2)
+      if (hit && cell.kind !== 'chip' && cell.kind !== 'spin' && cell.kind !== 'undo') {
+        c.beginPath()
+        c.fillStyle = GOLD
+        c.arc(cell.x + cell.w - 10, cell.y + 10, 7, 0, TAU)
+        c.fill()
+        c.fillStyle = '#111'
+        c.font = 'bold 9px Arial, sans-serif'
+        c.fillText(String(hit.chip), cell.x + cell.w - 10, cell.y + 10)
+      }
+    }
+    rouBoard.show()
+    rg.dirty = false
+  }
+  const hitRou = (x, y) => rouCells.find(cell => x >= cell.x && x <= cell.x + cell.w && y >= cell.y && y <= cell.y + cell.h)
+  const addRouBet = cell => {
+    if (!cell || rg.mode === 'spin') return
+    if (cell.kind === 'chip') { rg.chip = cell.chip; rg.cur = cell.i; paintRou(); return }
+    if (cell.kind === 'undo') { rg.bets.pop(); paintRou(); rouShow(); return }
+    if (cell.kind === 'spin') return spinRoulette()
+    if (rg.mode !== 'play') return
+    const amt = cell.kind === 'n' ? Math.min(rg.chip, 2) : rg.chip
+    if (cell.kind === 'n' && rg.chip > 2) plot.say('Numbers pay 35 to 1. Max 2 coins on a number.', 3)
+    const prev = rg.bets.find(b => b.id === cell.id)
+    if (prev) prev.chip += amt
+    else rg.bets.push({ id: cell.id, kind: cell.kind, num: cell.num, chip: amt, label: cell.label })
+    rg.cur = cell.i
+    sound('chips', [R.x, R.y, R.z], 0.45)
+    paintRou()
+    rouShow()
+  }
+  const leaveRoulette = fromClose => {
     if (rg.mode === 'off') return
     rg.mode = 'off'
-    rg.bet = null
+    rg.bets = []
     rg.queued = 0
     rg.vel = 0
     rouBall.set({ visible: false })
-    rouChip.set({ visible: false })
-    closeApp()
+    rouSit = false
+    if (!fromClose && typeof rouBoard.close === 'function') rouBoard.close()
     rouShow()
+    paintRou()
     rouFree()
   }
   const rouShow = () => {
-    const live = rg.mode === 'play' || rg.mode === 'spin'
-    const canLeave = live || rg.mode === 'shown'
-    rouStand.set({ visible: (OPEN.roulette && !rouTaken()) || canLeave })
-    if (rg.mode === 'play') {
-      const name = rg.bet ? rg.bet.name : 'a colour'
-      rouTable.use(`spin ${name}`, spinRoulette, { reach: 2.4 })
-      if (APP.on === 'roulette') appPad.use(`spin ${name}`, spinRoulette, { reach: 2.6 })
-      rouStand.use('leave roulette', () => { leaveRoulette(); plot.say('Left the table.', 2) }, { reach: 0.8 })
-    } else {
-      if (APP.on === 'roulette') appPad.set({ visible: false, at: spot([0, -20, 0]) })
-      if (canLeave) rouStand.use('leave roulette', () => { leaveRoulette(); plot.say('Left the table.', 2) }, { reach: 0.8 })
-      else if (OPEN.roulette && !rouTaken()) rouStand.use('play roulette', soloRoulette, { reach: 1.6 })
-    }
+    const live = rg.mode === 'play' || rg.mode === 'spin' || rg.mode === 'shown'
+    rouStand.set({ visible: (OPEN.roulette && !rouTaken()) || live })
+    if (live) rouStand.use('leave roulette', () => { leaveRoulette(); plot.say('Left the table.', 2) }, { reach: 0.8 })
+    else if (OPEN.roulette) rouStand.use('play roulette', () => plot.say('E the green board to sit and pick numbers.', 4), { reach: 1.6 })
     if (!OPEN.roulette) return rouLabel('Roulette: opening soon')
     if (rg.mode === 'spin') rouLabel('SPINNING')
     else if (rg.mode === 'shown') rouLabel(rg.n === 0 ? 'ZERO' : `HIT  ${rg.n}`)
-    else if (rg.mode === 'play') rouLabel(rg.bet ? `ON  ${rg.bet.name}` : 'WALK ONTO A COLOUR')
-    else rouLabel(best('roulette.best') ? `Roulette best: ${best('roulette.best')} wins` : 'Roulette: walk a colour, E spins')
-    rouBet(rg.streak ? `STREAK  ${rg.streak}` : (best('roulette.best') ? `BEST  ${best('roulette.best')}` : 'EVEN MONEY'))
+    else if (rg.mode === 'play') rouLabel(rg.bets.length ? `ON  ${rg.bets.map(b => b.label).join(' ')}`.slice(0, 60) : 'TAP A NUMBER')
+    else rouLabel(best('roulette.best') ? `Roulette best: ${best('roulette.best')} wins` : 'Roulette: sit, pick numbers, spin')
+    rouBet(rg.streak ? `STREAK  ${rg.streak}` : (rg.bets.length ? `STAKE  ${rouStake()}` : '35 TO 1'))
   }
-  const spinRoulette = () => {
-    if (rg.mode !== 'play') return
-    if (!rg.bet) return plot.say('Walk onto red, black, even, odd, 1-18 or 19-36, then E.', 4)
+  const beginSpin = () => {
     rg.mode = 'spin'
     rg.from = plot.time
     rg.until = plot.time + 3.6
     rg.vel = 420 + Math.random() * 180
     sound('reel', [R.x, R.y, R.z], 0.5)
+    paintRou()
     rouShow()
+  }
+  const spinRoulette = () => {
+    if (rg.mode !== 'play') return
+    if (!rg.bets.length) return plot.say('Tap a number or a side bet, then SPIN.', 4)
+    const stake = rouStake()
+    if (DEV) return beginSpin()
+    if (typeof plot.charge !== 'function') return beginSpin()
+    plot.charge(stake, 'roulette', ok => { if (ok) beginSpin(); else plot.say('No spin without the stake.', 3) })
   }
   const settleRoulette = n => {
     rg.n = n
+    rg.hist = [n, ...rg.hist].slice(0, 8)
     rg.mode = 'shown'
     rg.until = plot.time + 4
-    const win = rg.bet && rg.bet.win(n)
-    if (win) {
+    let pay = 0
+    const hits = []
+    for (const b of rg.bets) {
+      const m = rouPay(b, n)
+      if (m) { pay += b.chip * m; hits.push(b.label) }
+    }
+    if (pay) {
       rg.streak++
       if (rg.streak > best('roulette.best')) plot.keep('roulette.best', rg.streak)
-      award(12, 'roulette', [R.x, R.y, R.z])
-      plot.say(`${n}. ${rg.bet.name} wins. Streak ${rg.streak}.`, 4)
+      award(Math.min(100, pay), 'roulette', [R.x, R.y, R.z])
+      plot.say(`${n}. Pays ${Math.min(100, pay)}. Streak ${rg.streak}.`, 5)
       sound('level-up', [R.x, R.y, R.z], 0.45)
     } else {
       rg.streak = 0
-      plot.say(n === 0 ? 'Zero. Even money loses.' : `${n}. ${rg.bet ? rg.bet.name : 'That'} loses.`, 4)
+      plot.say(n === 0 ? 'Zero. Outside bets lose.' : `${n}. Those bets lose.`, 4)
       sound('tick', [R.x, R.y, R.z], 0.4)
     }
+    paintRou()
     rouShow()
   }
   const soloRoulette = () => {
-    if (rouTaken()) { rg.queued++; return plot.say('Your game of roulette starts as soon as the table is free.', 4) }
-    rg.mode = 'play'
-    rg.bet = null
-    rg.streak = 0
-    tellPlay('ROULETTE')
-    openApp('roulette', ROU_SEAT)
-    plot.say('Walk onto a colour: red, black, even, odd, 1-18 or 19-36. E spins. Zero loses even money.', 7)
+    if (rg.mode === 'spin') return
+    if (rg.mode === 'off') {
+      rg.bets = []
+      rg.chip = 1
+      rg.cur = 0
+      rg.streak = 0
+      tellPlay('ROULETTE')
+      rouSit = true
+    }
+    if (rg.mode !== 'spin') rg.mode = 'play'
+    plot.say('Tap numbers, dozens or even money. SPIN when you are in. Numbers max 2 coins.', 6)
+    paintRou()
     rouShow()
   }
   const rouFree = () => { if (!rouTaken() && rg.queued > 0) { rg.queued--; soloRoulette() } }
-  rouStand.use('play roulette', soloRoulette, { reach: 1.6 })
-  rouStand.sells('roulette-game', soloRoulette, { reach: 1.6 })
+  rouBoard.use(OPEN.roulette ? 'play roulette' : 'roulette soon', () => {}, { reach: 2.2 })
+  if (typeof rouBoard.opened === 'function') rouBoard.opened(on => { if (on) soloRoulette(); else leaveRoulette(true) })
+  rouStand.use('play roulette', () => plot.say('E the green board to sit and pick numbers.', 4), { reach: 1.6 })
+  rouStand.sells('roulette-game', () => plot.say('E the green board to sit and pick numbers.', 4), { reach: 1.6 })
   if (!OPEN.roulette) soon(rouStand)
+  onRouKey = e => {
+    if (!e.down || rg.mode === 'off') return
+    if (rouBoard && e.screen === rouBoard.id && e.at) return addRouBet(hitRou(e.at[0], e.at[1]))
+    if (rg.mode === 'spin') return
+    if (e.key === 'left') rg.cur = (rg.cur + rouCells.length - 1) % rouCells.length
+    else if (e.key === 'right') rg.cur = (rg.cur + 1) % rouCells.length
+    else if (e.key === 'up') rg.cur = (rg.cur + rouCells.length - 3) % rouCells.length
+    else if (e.key === 'down') rg.cur = (rg.cur + 3) % rouCells.length
+    else if (e.key === 'use' || e.key === 'fire' || e.key === 'jump') addRouBet(rouCells[rg.cur])
+    else return
+    paintRou()
+  }
   const playRoulette = dt => {
-    const p = here()
-    if (APP.on === 'roulette' && p && rg.mode === 'play') appPad.set({ at: spot([p[0], LEVEL.club, p[2]]), visible: true })
-    if (rg.mode === 'play' && p) {
-      const z = zoneAt(p)
-      if (z && z !== rg.bet) {
-        rg.bet = z
-        rouChip.set({ visible: true, color: z.color, glow: 3.2, at: spot([R.x + (z.x0 + z.x1) / 2, R.y + 0.03, R.z + (z.z0 + z.z1) / 2]) })
-        rouShow()
-      }
-    }
     if (rg.mode === 'spin') {
       const u = Math.min(1, (plot.time - rg.from) / 3.6)
       rg.vel = Math.max(40, rg.vel * (1 - dt * 0.85))
@@ -2380,6 +2398,7 @@ export default function (plot) {
         visible: true,
         at: spot([R.x + Math.sin(a) * rad, R.y + 0.13 - 0.04 * u, R.z + 0.78 + Math.cos(a) * rad]),
       })
+      if (plot.time * 12 % 1 < dt * 12) paintRou()
       if (u >= 1) {
         const n = pocketAt(rg.deg)
         const a0 = (WHEEL.indexOf(n) * 360 / WHEEL.length) * Math.PI / 180
@@ -2387,11 +2406,303 @@ export default function (plot) {
         sound('hit', [R.x, R.y, R.z], 0.4)
         settleRoulette(n)
       }
-    } else if (rg.mode !== 'play') {
-      if (rg.mode === 'off') { rouBall.set({ visible: false }); rouChip.set({ visible: false }) }
-    }
+    } else if (rg.mode === 'off') rouBall.set({ visible: false })
   }
 
+
+  const dartMap = (W, H) => {
+    const cx = W * 0.5, cy = H * 0.46, sc = Math.min(W, H) * 0.42 / 453
+    return { cx, cy, sc, toPx: (x, y) => [cx + x * sc, cy - y * sc], toBoard: (px, py) => [(px - cx) / sc, (cy - py) / sc] }
+  }
+  const poolMap = (W, H) => {
+    const mx = W * 0.07, my = H * 0.14, fw = W - mx * 2, fh = H - my - H * 0.14
+    return {
+      mx, my, fw, fh,
+      toPx: (x, z) => [mx + (x + T.hw) / (T.hw * 2) * fw, my + (z + T.hl) / (T.hl * 2) * fh],
+      toXZ: (px, py) => [((px - mx) / fw) * T.hw * 2 - T.hw, ((py - my) / fh) * T.hl * 2 - T.hl],
+    }
+  }
+  const slotLay = (W, H) => {
+    const pad = Math.max(10, W * 0.02)
+    const payH = Math.min(H * 0.2, 150)
+    const reelY = payH + 18
+    const reelH = Math.min(H * 0.36, 260)
+    const reelW = (W - pad * 6) / 5
+    const btnsY = reelY + reelH + 16
+    const bw = Math.min(160, W * 0.22), bh = Math.max(40, H * 0.055)
+    return {
+      pad, payH, reelY, reelH, reelW, btnsY, bw, bh, W, H,
+      spin: { x: W / 2 - bw, y: btnsY, w: bw * 2, h: bh + 6 },
+      minus: { x: pad, y: btnsY + bh + 18, w: bh + 8, h: bh },
+      plus: { x: pad + bh + 16 + 72, y: btnsY + bh + 18, w: bh + 8, h: bh },
+      auto: { x: W - pad - bw * 2 - 10, y: btnsY + bh + 18, w: bw, h: bh },
+      turbo: { x: W - pad - bw, y: btnsY + bh + 18, w: bw, h: bh },
+    }
+  }
+  const inBox = (b, x, y) => b && x >= b.x && y >= b.y && x <= b.x + b.w && y <= b.y + b.h
+  const drawSym = (c, kind, x, y, s) => {
+    c.save()
+    c.translate(x, y)
+    if (kind === 'cherry') {
+      c.fillStyle = '#e03040'
+      c.beginPath(); c.arc(-s * 0.18, s * 0.12, s * 0.28, 0, TAU); c.fill()
+      c.beginPath(); c.arc(s * 0.18, s * 0.12, s * 0.28, 0, TAU); c.fill()
+      c.strokeStyle = '#2ecc55'
+      c.lineWidth = Math.max(2, s * 0.06)
+      c.beginPath(); c.moveTo(0, -s * 0.32); c.lineTo(-s * 0.16, s * 0.02); c.moveTo(0, -s * 0.32); c.lineTo(s * 0.16, s * 0.02); c.stroke()
+    } else if (kind === 'lemon') {
+      c.fillStyle = '#f2d22e'
+      c.save(); c.rotate(0.2); c.scale(1.45, 0.9)
+      c.beginPath(); c.arc(0, 0, s * 0.3, 0, TAU); c.fill()
+      c.restore()
+    } else if (kind === 'gem') {
+      c.fillStyle = '#5ad0ff'
+      c.beginPath(); c.moveTo(0, -s * 0.42); c.lineTo(s * 0.38, 0); c.lineTo(0, s * 0.42); c.lineTo(-s * 0.38, 0); c.closePath(); c.fill()
+    } else if (kind === 'bell') {
+      c.fillStyle = '#ffc24a'
+      c.beginPath(); c.arc(0, -s * 0.08, s * 0.28, Math.PI, 0); c.lineTo(s * 0.36, s * 0.28); c.lineTo(-s * 0.36, s * 0.28); c.closePath(); c.fill()
+      c.fillStyle = '#c9a227'
+      c.fillRect(-s * 0.1, s * 0.28, s * 0.2, s * 0.12)
+    } else {
+      c.fillStyle = '#ff3040'
+      c.font = `bold ${Math.round(s * 1.15)}px Arial, sans-serif`
+      c.textAlign = 'center'
+      c.textBaseline = 'middle'
+      c.fillText('7', 0, 4)
+    }
+    c.restore()
+  }
+  const drawDartHud = (c, W, H) => {
+    const m = dartMap(W, H)
+    const [px, py] = m.toPx(dartPtr.x, dartPtr.y)
+    const aim = hit(dartPtr.x, dartPtr.y)
+    c.strokeStyle = 'rgba(255,255,255,0.9)'
+    c.lineWidth = 2
+    c.beginPath()
+    c.moveTo(px - 22, py); c.lineTo(px - 7, py); c.moveTo(px + 7, py); c.lineTo(px + 22, py)
+    c.moveTo(px, py - 22); c.lineTo(px, py - 7); c.moveTo(px, py + 7); c.lineTo(px, py + 22)
+    c.stroke()
+    c.beginPath(); c.arc(px, py, 6, 0, TAU); c.stroke()
+    c.fillStyle = 'rgba(0,0,0,0.5)'
+    c.fillRect(0, 0, W, 70)
+    c.fillRect(0, H - 58, W, 58)
+    c.fillStyle = GOLD
+    c.font = `bold ${Math.max(16, Math.round(W * 0.026))}px Arial, sans-serif`
+    c.textAlign = 'center'
+    c.textBaseline = 'middle'
+    c.fillText(dartHead(), W / 2, 26)
+    c.fillStyle = WHITE
+    c.font = `bold ${Math.max(13, Math.round(W * 0.018))}px Arial, sans-serif`
+    const last = dg.last
+    const line = dg.bust && last ? `BUST  ${shortHit(last)}` : last ? `HIT  ${shortHit(last)}  ${last.pts}` : (aim ? aim.name : 'AIM')
+    c.fillText(line, W / 2, 52)
+    const slots = [0, 1, 2].map(i => shortHit(dg.visitHits[i]))
+    c.fillText(`VISIT  ${slots.join('   ')}   ·   MOVE TO AIM, CLICK TO THROW`, W / 2, H - 28)
+  }
+  const drawPoolHud = (c, W, H) => {
+    c.fillStyle = '#07060c'
+    c.fillRect(0, 0, W, H)
+    const m = poolMap(W, H)
+    c.fillStyle = '#1a0e08'
+    c.fillRect(m.mx - 18, m.my - 18, m.fw + 36, m.fh + 36)
+    c.fillStyle = '#0b5a30'
+    c.fillRect(m.mx, m.my, m.fw, m.fh)
+    c.fillStyle = '#050308'
+    const pr = Math.max(10, m.fw * 0.028)
+    for (const [px, pz] of POCKETS) {
+      const [x, y] = m.toPx(px, pz)
+      c.beginPath(); c.arc(x, y, pr, 0, TAU); c.fill()
+    }
+    const br = Math.max(6, T.r / (T.hw * 2) * m.fw)
+    pg.balls.forEach((b, i) => {
+      if (b.in) return
+      const [x, y] = m.toPx(b.x, b.z)
+      c.fillStyle = COLOURS[i]
+      c.beginPath(); c.arc(x, y, br, 0, TAU); c.fill()
+      if (i === 8) {
+        c.fillStyle = GOLD
+        c.font = `bold ${Math.round(br)}px Arial, sans-serif`
+        c.textAlign = 'center'
+        c.textBaseline = 'middle'
+        c.fillText('8', x, y)
+      }
+    })
+    if (myShot() && poolDrag.from && poolDrag.to) {
+      const cueB = pg.balls[0]
+      if (cueB && !cueB.in) {
+        const [cx, cy] = m.toPx(cueB.x, cueB.z)
+        const a = m.toXZ(poolDrag.from[0], poolDrag.from[1])
+        const b = m.toXZ(poolDrag.to[0], poolDrag.to[1])
+        const sx = a[0] - b[0], sz = a[1] - b[1]
+        const len = Math.hypot(sx, sz) || 0.001
+        const pwr = Math.min(1, len / 0.55)
+        const [gx, gy] = m.toPx(cueB.x + (sx / len) * 0.4, cueB.z + (sz / len) * 0.4)
+        c.strokeStyle = pwr > 0.78 ? '#ff2d2d' : GOLD
+        c.lineWidth = 3
+        c.beginPath(); c.moveTo(cx, cy); c.lineTo(gx, gy); c.stroke()
+        c.fillStyle = 'rgba(255,255,255,0.4)'
+        c.beginPath(); c.arc(gx, gy, br + 4, 0, TAU); c.fill()
+        c.fillStyle = '#1a1420'
+        c.fillRect(W * 0.3, H - 48, W * 0.4, 12)
+        c.fillStyle = pwr > 0.78 ? '#ff2d2d' : pwr > 0.42 ? GOLD : '#7CFF6B'
+        c.fillRect(W * 0.3, H - 48, W * 0.4 * pwr, 12)
+      }
+    }
+    c.fillStyle = GOLD
+    c.font = `bold ${Math.max(16, Math.round(W * 0.024))}px Arial, sans-serif`
+    c.textAlign = 'center'
+    c.textBaseline = 'middle'
+    c.fillText(`8-BALL  ${pg.shots} SHOTS  ·  ${gName(pg.group)}  ·  ${hudBalls()}`, W / 2, 28)
+    c.fillStyle = WHITE
+    c.font = `bold ${Math.max(13, Math.round(W * 0.016))}px Arial, sans-serif`
+    c.fillText(pg.rolling ? 'ROLLING' : 'DRAG BACK FROM THE CUE, LET GO TO SHOOT', W / 2, H - 22)
+  }
+  const drawSlotHud = (c, W, H) => {
+    c.fillStyle = '#07060c'
+    c.fillRect(0, 0, W, H)
+    const L = slotLay(W, H)
+    c.fillStyle = GOLD
+    c.font = `bold ${Math.max(18, Math.round(W * 0.028))}px Arial, sans-serif`
+    c.textAlign = 'center'
+    c.textBaseline = 'middle'
+    c.fillText('THE WET BANDIT', W / 2, 26)
+    c.fillStyle = WHITE
+    c.font = `${Math.max(12, Math.round(W * 0.015))}px Arial, sans-serif`
+    const pay = ['3× 7s  100', '3× gems  50', '3× bells  25', '3× cherries  15', '3× lemons  10', 'any pair  5']
+    pay.forEach((t, i) => c.fillText(t, W / 6 + (i % 3) * (W / 3), 52 + Math.floor(i / 3) * 20))
+    c.fillStyle = '#ffb347'
+    c.fillText('1-coin stake. 3 sevens ~1 in 200. Pair ~2 in 5. House keeps the rest. Max prize 100. Pay the stake to spin.', W / 2, L.payH - 6)
+    const spinT = plot.time - slot.from
+    const wait = slotWait(slot.hold)
+    const spinningNow = slot.i >= 0 && spinT >= 0 && spinT < wait
+    const spin = slotUi.turbo ? 0.45 : SLOT_SPIN
+    const step = slotUi.turbo ? 0.08 : SLOT_STEP
+    const holdT = slotUi.turbo ? 0.35 : SLOT_HOLD
+    const kinds = ['cherry', 'lemon', 'gem', 'bell', 'seven']
+    for (let k = 0; k < 5; k++) {
+      const x = L.pad + k * (L.reelW + L.pad)
+      c.fillStyle = '#12080c'
+      c.fillRect(x, L.reelY, L.reelW, L.reelH)
+      c.strokeStyle = GOLD
+      c.strokeRect(x + 0.5, L.reelY + 0.5, L.reelW - 1, L.reelH - 1)
+      const extra = k === 4 && slot.hold ? holdT : 0
+      const stopAt = spin + step * k + extra
+      const spinning = spinningNow && spinT < stopAt
+      let center = slot.idx[k] || 0, f = 0
+      if (spinning) {
+        const u = spinT * (slotUi.turbo ? 28 : 18) + k * 2.4
+        center = ((Math.floor(u) % 5) + 5) % 5
+        f = u - Math.floor(u)
+      }
+      for (let d = -1; d <= 1; d++) {
+        const si = ((center + d) % 5 + 5) % 5
+        const yy = L.reelY + L.reelH / 2 + (d - (spinning ? f : 0)) * (L.reelH * 0.42)
+        drawSym(c, kinds[si], x + L.reelW / 2, yy, Math.min(L.reelW, L.reelH) * 0.36)
+      }
+      c.fillStyle = 'rgba(7,6,12,0.7)'
+      c.fillRect(x, L.reelY, L.reelW, L.reelH * 0.16)
+      c.fillRect(x, L.reelY + L.reelH * 0.84, L.reelW, L.reelH * 0.16)
+    }
+    const btn = (b, label, on) => {
+      c.fillStyle = on ? '#2a4a22' : '#1a1420'
+      c.fillRect(b.x, b.y, b.w, b.h)
+      c.strokeStyle = on ? GOLD : '#3a3040'
+      c.strokeRect(b.x + 0.5, b.y + 0.5, b.w - 1, b.h - 1)
+      c.fillStyle = WHITE
+      c.font = `bold ${Math.round(b.h * 0.4)}px Arial, sans-serif`
+      c.textAlign = 'center'
+      c.textBaseline = 'middle'
+      c.fillText(label, b.x + b.w / 2, b.y + b.h / 2)
+    }
+    btn(L.spin, spinningNow ? '...' : 'SPIN', !spinningNow)
+    btn(L.minus, '−', false)
+    btn(L.plus, '+', false)
+    btn(L.auto, slotUi.auto ? 'AUTO ON' : 'AUTO', slotUi.auto)
+    btn(L.turbo, slotUi.turbo ? 'TURBO ON' : 'TURBO', slotUi.turbo)
+    c.fillStyle = GOLD
+    c.font = `bold ${Math.max(18, Math.round(H * 0.028))}px Arial, sans-serif`
+    c.fillText(String(slotUi.stake), L.minus.x + L.minus.w + 40, L.minus.y + L.minus.h / 2)
+    c.fillStyle = WHITE
+    c.font = `${Math.max(13, Math.round(W * 0.016))}px Arial, sans-serif`
+    const result = slot.line ? (slot.pay ? `${slot.line}  +${slot.won}` : slot.line) : `STAKE ${slotUi.stake}  ·  odds above  ·  then SPIN`
+    c.fillText(result, W / 2, H - 22)
+  }
+  const paintHud = () => {
+    if (!hud || !hud.on || !hud.ctx || !GAME) return
+    const c = hud.ctx, W = hud.width, H = hud.height
+    c.clearRect(0, 0, W, H)
+    if (GAME === 'pool') drawPoolHud(c, W, H)
+    else if (GAME === 'slots') drawSlotHud(c, W, H)
+    else if (GAME === 'darts') drawDartHud(c, W, H)
+    hud.show()
+  }
+  const firePool = (from, to) => {
+    if (!myShot() || pg.rolling || !from || !to || !hud) return
+    const m = poolMap(hud.width, hud.height)
+    const a = m.toXZ(from[0], from[1])
+    const b = m.toXZ(to[0], to[1])
+    const sx = a[0] - b[0], sz = a[1] - b[1]
+    const len = Math.hypot(sx, sz)
+    if (len < 0.04) return
+    pg.angle = Math.atan2(sx, sz)
+    strike(Math.round(pg.angle * 1000), Math.round(Math.min(1, len / 0.55) * 1000), me)
+  }
+  onHud = e => {
+    if (!hud || !hud.on || !GAME) return
+    const W = hud.width, H = hud.height
+    const at = e.at
+    if (GAME === 'pool') {
+      if (e.key === 'move' && at && e.down && poolDrag.from) poolDrag.to = at
+      if (e.key === 'fire' && at) {
+        if (e.down) { poolDrag.from = at; poolDrag.to = at; poolDrag.down = true }
+        else {
+          poolDrag.to = at
+          poolDrag.down = false
+          firePool(poolDrag.from, poolDrag.to)
+          poolDrag.from = poolDrag.to = null
+        }
+      }
+      return
+    }
+    if (GAME === 'darts') {
+      if (e.key === 'move' && at) {
+        const [x, y] = dartMap(W, H).toBoard(at[0], at[1])
+        dartPtr.x = x
+        dartPtr.y = y
+      }
+      if (e.down && (e.key === 'fire' || e.key === 'use')) tapDarts()
+      return
+    }
+    if (GAME === 'slots') {
+      if (e.down && (e.key === 'fire' || e.key === 'use')) {
+        if (at) {
+          const L = slotLay(W, H)
+          if (inBox(L.spin, at[0], at[1]) || (!at && e.key === 'use')) spinSlot()
+          else if (inBox(L.auto, at[0], at[1])) slotUi.auto = !slotUi.auto
+          else if (inBox(L.turbo, at[0], at[1])) slotUi.turbo = !slotUi.turbo
+          else if (inBox(L.plus, at[0], at[1])) slotUi.stake = Math.min(5, slotUi.stake + 1)
+          else if (inBox(L.minus, at[0], at[1])) slotUi.stake = Math.max(1, slotUi.stake - 1)
+        } else spinSlot()
+      }
+    }
+  }
+  const bindHud = () => {
+    if (!hud || typeof hud.opened !== 'function') return
+    hud.opened(on => {
+      if (on) return
+      const was = GAME
+      GAME = ''
+      poolDrag.from = poolDrag.to = null
+      poolDrag.down = false
+      slotUi.auto = false
+      holdMe(false)
+      setView(null)
+      if (was === 'darts') stopDarts()
+      if (was === 'pool') stopPool()
+      if (was === 'slots') { slot.i = -1; slotShown(''); bindSlot() }
+    })
+  }
+  bindHud()
   // ---------------------------------------------------------------- What other screens say, and what happens every frame
   const ears = {
     engine: m => { const c = SHOW[m.i]; if (c) { sound(c.idle, [c.x, 1, c.z], 0.7); c.thing.set({ glow: 1.4 }) } },
@@ -2409,17 +2720,22 @@ export default function (plot) {
   plot.heard(m => { if (m && typeof m === 'object' && Object.hasOwn(ears, m.k)) ears[m.k](m) })
   plot.changed(key => { if (String(key).startsWith('darts.')) dartShow(); else if (key === 'pool.best') poolShow(); else if (key === 'roulette.best') rouShow(); else if (key === 'ad') paintAd() })
   each(0.5, () => {
+    if (hud && !hud.on && plot.me && !!plot.me.tall !== hudTall) {
+      hudTall = !!plot.me.tall
+      hud = makeHud()
+      bindHud()
+    }
     if (dg.mode === 'pick' && plot.time > dg.until) beginSolo(GAMES[0])
-    if (dg.mode === 'shown' && plot.time > dg.until) { dg.mode = 'off'; dg.log = []; clearDarts(); if (APP.on === 'darts') closeApp(); dartShow(); dartsFree() }
-    if (pg.mode === 'shown' && plot.time > pg.until) { pg.mode = 'off'; rack(); if (APP.on === 'pool') closeApp(); poolShow(); poolFree() }
-    if (rg.mode === 'shown' && plot.time > rg.until) { rg.mode = 'play'; rg.bet = null; rouChip.set({ visible: false }); rouShow() }
+    if (dg.mode === 'shown' && plot.time > dg.until) { if (GAME === 'darts') shutHud(); else stopDarts() }
+    if (pg.mode === 'shown' && plot.time > pg.until) { if (GAME === 'pool') shutHud(); else stopPool() }
+    if (rg.mode === 'shown' && plot.time > rg.until) { rg.mode = 'play'; rg.bets = []; paintRou(); rouShow() }
     showing('')
-    screen.set({ color: APP.on === 'slots' ? '#08060c' : '#10080c', glow: APP.on === 'slots' ? 0.45 : 0.3 })
+    screen.set({ color: GAME === 'slots' ? '#08060c' : '#10080c', glow: GAME === 'slots' ? 0.45 : 0.3 })
     playing(`Now playing: ${TRACKS[track()]}`)
     tillShown(`Till ${Math.floor(Number(plot.till) || 0)} coins`)
     nightClock(nightText())
   })
-  dartShow(); poolShow(); rouShow()
+  dartShow(); poolShow(); rouShow(); paintRou()
   plot.frame(dt => {
     const p = here(), t = plot.time
     for (const r of rounds) { r.left -= dt; if (r.left <= 0) { r.left = r.seconds; r.fn() } }
@@ -2602,23 +2918,8 @@ export default function (plot) {
       const spinT = t - slot.from
       const wait = slotWait(slot.hold)
       const spinningNow = live >= 0 && spinT >= 0 && spinT < wait
-      playCam()
-      if (APP.on === 'slots') slotHud()
-      if (APP.on === 'slots' && p && !spinningNow && Math.hypot(p[0] - APP.seat[0], p[2] - APP.seat[2]) > 3.2) {
-        slot.i = -1
-        closeApp()
-        slotShown('')
-        bindSlot()
-      }
-      if (APP.on === 'darts' && p && Math.hypot(p[0] - APP.seat[0], p[2] - APP.seat[2]) > 3.2) {
-        leaveDarts()
-        plot.say('Left the board.', 2)
-      }
-      if (APP.on === 'pool' && p && !pg.rolling && Math.hypot(p[0] - T.x, p[2] - T.z) > 4.8) {
-        leavePool()
-        plot.say('Left the table.', 2)
-      }
-      if (APP.on === 'roulette' && p && rg.mode !== 'spin' && Math.hypot(p[0] - R.x, p[2] - R.z) > 4.2) {
+      if (GAME === 'slots' && slotUi.auto && !spinningNow) spinSlot()
+      if (rouSit && p && rg.mode !== 'spin' && Math.hypot(p[0] - R.x, p[2] - R.z) > 4.2) {
         leaveRoulette()
         plot.say('Left the table.', 2)
       }
@@ -2700,18 +3001,17 @@ export default function (plot) {
         trick('a lap of the pool', p)
       }
     }
+    if (GAME) paintHud()
     if (floor !== 0 && floor !== 5) return
-    if (APP.on === 'darts' && dg.mode === 'off') closeApp()
-    if (APP.on === 'pool' && pg.mode === 'off') closeApp()
-    if (APP.on === 'roulette' && rg.mode === 'off') closeApp()
+    if (rouSit && rg.mode === 'off') rouSit = false
     if (floor === 0) {
       lightShow()
       dartAim(dt)
-      if ((myThrow() || dartFly) && !liftRide) {
+      if (GAME !== 'darts' && (myThrow() || dartFly) && !liftRide) {
         const [x, y] = dartFly ? [dartFly.x, dartFly.y] : dartPoint()
-        const s = dartFly ? 0.55 : dg.aim === 'depth' ? 1.7 + 0.28 * Math.sin(t * 8) : 1.25
-        cross.set({ at: onBoard(x, y, 0.07), scale: s, glow: dg.aim === 'depth' ? 7 : 5.5, color: dg.aim === 'depth' ? GOLD : WHITE, visible: true })
-      } else if (!myThrow()) cross.set({ visible: false })
+        const s = dartFly ? 0.55 : 1.25
+        cross.set({ at: onBoard(x, y, 0.07), scale: s, glow: 5.5, color: WHITE, visible: true })
+      } else cross.set({ visible: false })
       if (dartFly) {
         const u = Math.min(1, (t - dartFly.t0) / 0.4)
         const from = spot([DART_SEAT[0] + 0.3, LEVEL.club + 1.38, DART_SEAT[2]]), to = onBoard(dartFly.x, dartFly.y, 0.04)

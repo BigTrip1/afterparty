@@ -31,20 +31,20 @@ function kit(m, solid, dy = 0) {
     sofa(x0, z0, x1, z1, back, col, y = 0) {
       S(x0, y, z0, x1, y + 0.45, z1)
       m.box('paint', [x0, y, z0], [x1, y + 0.15, z1], BLACK)
-      m.box('fabric', [x0, y + 0.15, z0], [x1, y + 0.45, z1], col)
+      m.box('velvet', [x0, y + 0.15, z0], [x1, y + 0.45, z1], col)
       const t = 0.25, across = back === 'f' || back === 'b'
       const b = back === 'f' ? [x0, z1 - t, x1, z1] : back === 'b' ? [x0, z0, x1, z0 + t] : back === 'l' ? [x0, z0, x0 + t, z1] : [x1 - t, z0, x1, z1]
-      m.box('fabric', [b[0], y + 0.45, b[1]], [b[2], y + 0.88, b[3]], col)
+      m.box('velvet', [b[0], y + 0.45, b[1]], [b[2], y + 0.88, b[3]], col)
       for (const end of [0, 1]) {
-        if (across) m.box('fabric', [end ? x1 - 0.2 : x0, y + 0.45, z0], [end ? x1 : x0 + 0.2, y + 0.66, z1], col)
-        else m.box('fabric', [x0, y + 0.45, end ? z1 - 0.2 : z0], [x1, y + 0.66, end ? z1 : z0 + 0.2], col)
+        if (across) m.box('velvet', [end ? x1 - 0.2 : x0, y + 0.45, z0], [end ? x1 : x0 + 0.2, y + 0.66, z1], col)
+        else m.box('velvet', [x0, y + 0.45, end ? z1 - 0.2 : z0], [x1, y + 0.66, end ? z1 : z0 + 0.2], col)
       }
     },
     /** A round stool. */
     stool(x, z, col, y = 0, high = 0.72) {
       m.cyl('chrome', [x, y, z], 0.17, 0.03, '#e8eef2', { seg: 10 })
       m.cyl('chrome', [x, y + 0.03, z], 0.03, high - 0.03, '#e8eef2', { seg: 6, caps: 'none' })
-      m.cyl('fabric', [x, y + high, z], 0.19, 0.08, col, { seg: 12 })
+      m.cyl('velvet', [x, y + high, z], 0.19, 0.08, col, { seg: 12 })
     },
     /** The elevator's room: its walls, its light, and the panel of six buttons on the back wall. high: floor to ceiling. */
     lift(high, col, wall = col) {
@@ -60,7 +60,7 @@ function kit(m, solid, dy = 0) {
         const x = [6.52, 7.15, 7.78][i % 3], y = [1.42, 0.98][Math.floor(i / 3)]
         m.box(mat, [x - 0.16, y, LIFT.z0 + 0.08], [x + 0.16, y + 0.26, LIFT.z0 + 0.12], WHITE)
       })
-      m.box('fabric', [LIFT.x0 + 0.3, 0.02, LIFT.z0 + 0.3], [LIFT.x1 - 0.3, 0.03, LIFT.z1 - 0.2], RED, { skip: 'd' })
+      m.box('velvet', [LIFT.x0 + 0.3, 0.02, LIFT.z0 + 0.3], [LIFT.x1 - 0.3, 0.03, LIFT.z1 - 0.2], RED, { skip: 'd' })
     },
     /** A row of bottles, lit from within. */
     bottles(x, y, z0, z1, mats, seed = 0) {
@@ -126,7 +126,7 @@ export function lobby(m, solid) {
     m.box('glowWarm', [x - 0.8, H - 0.1, z - 0.8], [x + 0.8, H - 0.09, z + 0.8], WHITE, { skip: 'u' })
   }
   // The red carpet from the door to the desk, edged in gold, and gold columns on the walls.
-  m.box('fabric', [-1.3, 0.03, -7.4], [1.3, 0.045, 1.9], RED, { skip: 'd' })
+  m.box('velvet', [-1.3, 0.03, -7.4], [1.3, 0.045, 1.9], RED, { skip: 'd' })
   for (const s of [-1, 1]) m.box('chrome', [s * 1.36 - 0.03, 0.03, -7.4], [s * 1.36 + 0.03, 0.05, 1.9], GOLD, { skip: 'd' })
   for (const s of [-1, 1]) m.box('glowPink', [s * 1.42 - 0.02, 0.04, -7.4], [s * 1.42 + 0.02, 0.07, 1.9], WHITE, { skip: 'd' })
   for (const s of [-1, 1]) for (const z of [-2.9, -0.5, 1.6]) m.box('chrome', [s * 8.64 - 0.1, 0, z - 0.15], [s * 8.64 + 0.1, H - 0.06, z + 0.15], GOLD)
@@ -138,7 +138,7 @@ export function lobby(m, solid) {
       const z1 = from - i * tread, z0 = z1 - tread, y = rise * (i + 1)
       solid(xa, 0, z0, xb, y, z1)
       m.box('marble', [xa - g, 0, z0 - g], [xb + g, y + 0.01, z1 + g], BLACK)
-      m.box('fabric', [mid - 0.5, y + 0.01, z0], [mid + 0.5, y + 0.02, z1 + g], RED, { skip: 'd' })
+      m.box('velvet', [mid - 0.5, y + 0.01, z0], [mid + 0.5, y + 0.02, z1 + g], RED, { skip: 'd' })
       m.box('glowGold', [xa, y - 0.05, z1 + g], [xb, y - 0.02, z1 + g + 0.012], WHITE)
     }
     // A gold rail up the open side, on posts.
@@ -159,7 +159,7 @@ export function lobby(m, solid) {
   solid(mirror, under, IN.z0, lift, top, -10, true)
   const slab = (x0, z0, x1, z1) => {
     m.box('marble', [x0, top - 0.2, z0], [x1, top - 0.015, z1], BLACK)
-    m.box('fabric', [x0 + 0.15, top - 0.015, z0 + 0.15], [x1 - 0.15, top - 0.005, z1 - 0.15], RED, { skip: 'd' })
+    m.box('velvet', [x0 + 0.15, top - 0.015, z0 + 0.15], [x1 - 0.15, top - 0.005, z1 - 0.15], RED, { skip: 'd' })
     m.box('glowGold', [x0, top - 0.2, z1], [x1, top - 0.16, z1 + 0.012], WHITE)
   }
   slab(IN.x0, IN.z0, mirror + g, back + g)
@@ -183,12 +183,12 @@ export function lobby(m, solid) {
   m.box('glowGold', [LIFT.x0, under + 0.04, LIFT.z1 + 0.11], [IN.x1 - wide, under + 0.1, LIFT.z1 + 0.13], WHITE)
 
   // The wall behind the desk: red, framed in gold, with a setting sun in lights. The back door cuts the left of the panel.
-  m.box('fabric', [GATE.x1 + 0.06, 0.15, IN.z0 + 0.06], [4.4, 2.05, IN.z0 + 0.09], RED)
+  m.box('velvet', [GATE.x1 + 0.06, 0.15, IN.z0 + 0.06], [4.4, 2.05, IN.z0 + 0.09], RED)
   for (const [x0, y0, x1, y1] of [[GATE.x1, 0.1, 4.5, 0.16], [GATE.x1, 2.04, 4.5, 2.1], [GATE.x1, 0.1, GATE.x1 + 0.06, 2.1], [4.44, 0.1, 4.5, 2.1]]) m.box('chrome', [x0, y0, IN.z0 + 0.06], [x1, y1, IN.z0 + 0.11], GOLD)
   m.cyl('glowGold', [0, 1.2, IN.z0 + 0.09], 0.62, 0.03, WHITE, { axis: 'z', seg: 12, arc: [180, 360] })
   for (let i = 0; i < 4; i++) m.box('glowPink', [-0.95 + i * 0.12, 0.62 - i * 0.14 + 0.42, IN.z0 + 0.09], [0.95 - i * 0.12, 0.68 - i * 0.14 + 0.42, IN.z0 + 0.12], WHITE)
   // Gold portal on the back door, left of the desk, open door leaves, and a runner to it.
-  m.box('fabric', [GATE.x0, 0.03, IN.z0], [GATE.x1, 0.045, -7.5], RED, { skip: 'd' })
+  m.box('velvet', [GATE.x0, 0.03, IN.z0], [GATE.x1, 0.045, -7.5], RED, { skip: 'd' })
   for (const s of [-1, 1]) m.box('chrome', [(s < 0 ? GATE.x0 : GATE.x1) - 0.03, 0.03, IN.z0], [(s < 0 ? GATE.x0 : GATE.x1) + 0.03, 0.05, -7.5], GOLD, { skip: 'd' })
   m.box('chrome', [GATE.x0 - 0.08, 0, IN.z0], [GATE.x0, GATE.y1 + 0.08, IN.z0 + 0.08], GOLD)
   m.box('chrome', [GATE.x1, 0, IN.z0], [GATE.x1 + 0.08, GATE.y1 + 0.08, IN.z0 + 0.08], GOLD)
@@ -323,7 +323,7 @@ export function club(m, solid) {
   m.box('glass', [-2.22, 0.345, -9.82], [-0.58, 0.358, -9.28], '#9fe6e6')
 
   // The games room: a dark red carpet, the pool table's lamp, the dartboard's throwing line.
-  m.box('fabric', [2.2, 0.02, -8.3], [IN.x1 - 0.06, 0.03, -1.3], '#4a1018', { skip: 'd' })
+  m.box('carpet', [2.2, 0.02, -8.3], [IN.x1 - 0.06, 0.03, -1.3], WHITE, { skip: 'd' })
   solid(TABLE.x - TABLE.hw - 0.2, y, TABLE.z - TABLE.hl - 0.2, TABLE.x + TABLE.hw + 0.2, y + TABLE.top + 0.06, TABLE.z + TABLE.hl + 0.2)
   m.box('paint', [TABLE.x - 0.5, 2.5, TABLE.z - 1.1], [TABLE.x + 0.5, 2.62, TABLE.z + 1.1], '#0b0b0e')
   m.box('glowPurple', [TABLE.x - 0.44, 2.48, TABLE.z - 1.04], [TABLE.x + 0.44, 2.5, TABLE.z + 1.04], WHITE, { skip: 'u' })
@@ -364,11 +364,11 @@ export const HOMES = {
   },
   // The Penthouse, "Midnight Gold": black marble veined in gold, cream, gold metal, gold and violet light.
   ph: {
-    lux: 2, wall: '#3d3a44', trim: '#e6bd5e', ceiling: '#2a2830', floorMat: 'homesMarbleDark', floor: '#ffffff', floorTile: 3,
+    lux: 2, wall: '#3d3a44', trim: '#e6bd5e', ceiling: '#2a2830', floorMat: 'marbleGold', floor: '#ffffff', floorTile: 3,
     sofa: '#f3eee4', sofa2: '#d9b25a', accent: '#e6bd5e', accent2: '#7a4bb5', rug: '#f6f1e6', rugEdge: '#17171c',
-    cabinet: '#15151a', upper: '#15151a', upperMat: 'gloss', counter: '#ffffff', stone: ['homesMarbleDark', '#ffffff'], splash: ['mirror', '#d9b25a'],
+    cabinet: '#15151a', upper: '#15151a', upperMat: 'gloss', counter: '#ffffff', stone: ['marbleGold', '#ffffff'], splash: ['mirror', '#d9b25a'],
     bed: '#f3eee4', wood: '#5a4030', dark: '#111114', metal: '#e6bd5e', neon: 'glowGold', lift: '#e6bd5e', fridge: '#2c2c33',
-    bathFloor: ['homesMarbleDark', '#ffffff', 3], bathWall: ['tile', '#e6bd5e', 0.12], tub: '#17171c', leaf: ['#3b9a5c', '#2a7d48'], pot: '#e6bd5e',
+    bathFloor: ['marbleGold', '#ffffff', 3], bathWall: ['tile', '#e6bd5e', 0.12], tub: '#17171c', leaf: ['#3b9a5c', '#2a7d48'], pot: '#e6bd5e',
     art: { living: 2, bed: 2, bedTint: '#fff2cc', tv: 3 },
   },
 }
@@ -487,8 +487,8 @@ export function apartment(m, solid, y, P) {
   for (const x of [6.2, 7.4]) box('chrome', [x - 0.04, 0, LIFT.z1 - 0.02], [x + 0.04, 2.3, LIFT.z1 + 0.1], M)
   box('chrome', [6.16, 2.3, LIFT.z1 - 0.02], [7.44, 2.38, LIFT.z1 + 0.1], M)
   box(N, [LIFT.x0, H - 0.1, LIFT.z1 + 0.09], [IN.x1, H - 0.05, LIFT.z1 + 0.12], WHITE)
-  box('fabric', [6.25, 0.02, -8.4], [7.35, 0.032, -6.9], P.rugEdge, { skip: 'd' })
-  box('fabric', [6.37, 0.032, -8.28], [7.23, 0.036, -7.02], P.rug, { skip: 'd' })
+  box('velvet', [6.25, 0.02, -8.4], [7.35, 0.032, -6.9], P.rugEdge, { skip: 'd' })
+  box('velvet', [6.37, 0.032, -8.28], [7.23, 0.036, -7.02], P.rug, { skip: 'd' })
 
   // ---- The kitchen: units, a tall fridge and a hob under its hood along the right wall; a stone island with stools and lamps.
   const kx = 8.05 - g
@@ -545,8 +545,8 @@ export function apartment(m, solid, y, P) {
     m.cyl('chrome', [4.5, 0.02, z], 0.2, 0.025, M, { seg: 10, caps: 'top' })
     m.cyl('chrome', [4.5, 0.045, z], 0.03, 0.63, M, { seg: 6, caps: 'none' })
     m.cyl('chrome', [4.5, 0.3, z], 0.15, 0.02, M, { seg: 10 })
-    m.cyl('fabric', [4.5, 0.675, z], 0.17, 0.09, P.sofa, { seg: 10, r2: 0.2, caps: 'top' })
-    soft(m, 'fabric', [4.27, 0.765, z - 0.17], [4.35, 1.05, z + 0.17], P.sofa, 0.03)
+    m.cyl('velvet', [4.5, 0.675, z], 0.17, 0.09, P.sofa, { seg: 10, r2: 0.2, caps: 'top' })
+    soft(m, 'velvet', [4.27, 0.765, z - 0.17], [4.35, 1.05, z + 0.17], P.sofa, 0.03)
   }
   // Lamps over the island, kept up near the ceiling so that they never hang between the camera and the player.
   if (L < 2) for (const z of [-5.9, -5, -4.1]) {
@@ -566,28 +566,28 @@ export function apartment(m, solid, y, P) {
   plant(m, 5.45, 1.25, -5.75, 0.5, P.accent, P.leaf, { r: 0.05, pot: 0.05, leaves: 6 })
 
   // ---- The living room: a rug, a corner sofa heaped with cushions, a low table, the screen wall, and pictures.
-  box('fabric', [-3.2, 0.02, -5.05], [2.6, 0.031, -0.7], P.rugEdge, { skip: 'd' })
-  box('fabric', [-3, 0.031, -4.85], [2.4, 0.036, -0.9], P.rug, { skip: 'd' })
-  for (const z of [-4.6, -4.45]) box('fabric', [-3, 0.036, z], [2.4, 0.038, z + 0.07], P.accent, { skip: 'd' })
+  box('velvet', [-3.2, 0.02, -5.05], [2.6, 0.031, -0.7], P.rugEdge, { skip: 'd' })
+  box('velvet', [-3, 0.031, -4.85], [2.4, 0.036, -0.9], P.rug, { skip: 'd' })
+  for (const z of [-4.6, -4.45]) box('velvet', [-3, 0.036, z], [2.4, 0.038, z + 0.07], P.accent, { skip: 'd' })
   k.S(-2.4, 0, -1.9, 1.8, 0.45, -0.9)
   k.S(1.8, 0, -3.6, 2.8, 0.45, -0.9)
-  box('fabric', [-2.34, 0, -1.84], [2.74, 0.1, -0.96], P.sofa, { skip: 'du' })
-  box('fabric', [1.86, 0, -3.54], [2.74, 0.1, -1.84], P.sofa, { skip: 'du' })
-  box('fabric', [-2.4, 0.1, -1.9], [2.8, 0.42, -0.9], P.sofa)
-  box('fabric', [1.8, 0.1, -3.6], [2.8, 0.42, -1.9], P.sofa)
-  for (let i = 0; i < 3; i++) soft(m, 'fabric', [-2.16 + i * 1.32, 0.24, -1.9], [-0.86 + i * 1.32, 0.45, -1.14], P.sofa, 0.06)
-  soft(m, 'fabric', [1.8, 0.24, -1.9], [2.56, 0.45, -1.14], P.sofa, 0.06)
-  for (let i = 0; i < 2; i++) soft(m, 'fabric', [1.8, 0.24, -3.6 + i * 0.85], [2.56, 0.45, -2.77 + i * 0.85], P.sofa, 0.06)
-  for (let i = 0; i < 3; i++) soft(m, 'fabric', [-2.16 + i * 1.32, 0.24, -1.16], [-0.86 + i * 1.32, 0.92, -0.9], P.sofa, 0.07)
-  soft(m, 'fabric', [1.8, 0.24, -1.16], [2.8, 0.92, -0.9], P.sofa, 0.07)
-  for (let i = 0; i < 2; i++) soft(m, 'fabric', [2.54, 0.24, -3.6 + i * 1.22], [2.8, 0.92, -2.4 + i * 1.22], P.sofa, 0.07)
-  soft(m, 'fabric', [-2.4, 0.24, -1.9], [-2.14, 0.68, -0.9], P.sofa, 0.07)
+  box('velvet', [-2.34, 0, -1.84], [2.74, 0.1, -0.96], P.sofa, { skip: 'du' })
+  box('velvet', [1.86, 0, -3.54], [2.74, 0.1, -1.84], P.sofa, { skip: 'du' })
+  box('velvet', [-2.4, 0.1, -1.9], [2.8, 0.42, -0.9], P.sofa)
+  box('velvet', [1.8, 0.1, -3.6], [2.8, 0.42, -1.9], P.sofa)
+  for (let i = 0; i < 3; i++) soft(m, 'velvet', [-2.16 + i * 1.32, 0.24, -1.9], [-0.86 + i * 1.32, 0.45, -1.14], P.sofa, 0.06)
+  soft(m, 'velvet', [1.8, 0.24, -1.9], [2.56, 0.45, -1.14], P.sofa, 0.06)
+  for (let i = 0; i < 2; i++) soft(m, 'velvet', [1.8, 0.24, -3.6 + i * 0.85], [2.56, 0.45, -2.77 + i * 0.85], P.sofa, 0.06)
+  for (let i = 0; i < 3; i++) soft(m, 'velvet', [-2.16 + i * 1.32, 0.24, -1.16], [-0.86 + i * 1.32, 0.92, -0.9], P.sofa, 0.07)
+  soft(m, 'velvet', [1.8, 0.24, -1.16], [2.8, 0.92, -0.9], P.sofa, 0.07)
+  for (let i = 0; i < 2; i++) soft(m, 'velvet', [2.54, 0.24, -3.6 + i * 1.22], [2.8, 0.92, -2.4 + i * 1.22], P.sofa, 0.07)
+  soft(m, 'velvet', [-2.4, 0.24, -1.9], [-2.14, 0.68, -0.9], P.sofa, 0.07)
   // Scatter cushions, and a throw over the end of the long seat.
   for (const [x, z, ry, c] of [[-1.7, -1.28, 8, P.sofa2], [-1.15, -1.3, -12, P.accent], [0.9, -1.28, 10, P.accent2], [2.38, -1.5, 60, P.sofa2], [2.42, -2.9, 84, P.accent]]) {
-    m.group({ at: [x, 0.45, z], ry, rx: -16 }, () => soft(m, 'fabric', [-0.24, 0, -0.07], [0.24, 0.44, 0.07], c, 0.07, { tile: 0.3 }))
+    m.group({ at: [x, 0.45, z], ry, rx: -16 }, () => soft(m, 'velvet', [-0.24, 0, -0.07], [0.24, 0.44, 0.07], c, 0.07, { tile: 0.3 }))
   }
-  box('fabric', [1.78, 0.452, -3.62], [2.58, 0.47, -3.2], P.accent2, { skip: 'd' })
-  box('fabric', [1.78, 0.1, -3.625], [2.58, 0.47, -3.6], P.accent2, { skip: 'f' })
+  box('velvet', [1.78, 0.452, -3.62], [2.58, 0.47, -3.2], P.accent2, { skip: 'd' })
+  box('velvet', [1.78, 0.1, -3.625], [2.58, 0.47, -3.6], P.accent2, { skip: 'f' })
   // The low table.
   if (L === 0) {
     for (const [x, z, r, h] of [[-0.55, -3.15, 0.6, 0.36], [0.4, -2.75, 0.36, 0.46]]) {
@@ -667,13 +667,13 @@ export function apartment(m, solid, y, P) {
   }
   for (const x of [4.6, 5.6]) for (const s of [-1, 1]) {
     const z = -0.55 + s * 0.92
-    soft(m, 'fabric', [x - 0.24, 0.4, z - 0.22], [x + 0.24, 0.5, z + 0.22], P.sofa, 0.04)
-    m.group({ at: [x, 0.47, z + s * 0.2], rx: s * 9 }, () => soft(m, 'fabric', [-0.24, 0, -0.04], [0.24, 0.52, 0.04], P.sofa, 0.04))
+    soft(m, 'velvet', [x - 0.24, 0.4, z - 0.22], [x + 0.24, 0.5, z + 0.22], P.sofa, 0.04)
+    m.group({ at: [x, 0.47, z + s * 0.2], rx: s * 9 }, () => soft(m, 'velvet', [-0.24, 0, -0.04], [0.24, 0.52, 0.04], P.sofa, 0.04))
     for (const dx of [-0.2, 0.2]) for (const dz of [-0.18, 0.18]) m.cyl('chrome', [x + dx, 0.02, z + dz], 0.016, 0.39, M, { seg: 4, caps: 'none' })
     m.cyl('gloss', [x, 0.77, -0.55 + s * 0.33], 0.14, 0.012, '#ffffff', { seg: 10, caps: 'top' })
     m.cyl('chrome', [x, 0.782, -0.55 + s * 0.33], 0.09, 0.004, M, { seg: 8, caps: 'top' })
   }
-  box('fabric', [4.2, 0.77, -0.68], [6, 0.776, -0.42], P.accent, { skip: 'd' })
+  box('velvet', [4.2, 0.77, -0.68], [6, 0.776, -0.42], P.accent, { skip: 'd' })
   m.cyl('gloss', [5.1, 0.776, -0.55], 0.07, 0.26, L === 2 ? M : '#ffffff', { seg: 8, r2: 0.04 })
   plant(m, 5.1, 0.99, -0.55, 0.42, P.pot, [P.accent, P.leaf[0]], { r: 0.04, pot: 0.05, leaves: 7 })
   for (const x of [4.75, 5.45]) m.cyl('glowWarm', [x, 0.776, -0.55], 0.025, 0.14, WHITE, { seg: 6 })
@@ -692,27 +692,27 @@ export function apartment(m, solid, y, P) {
   }
 
   // ---- The master bedroom: a wide bed against a panelled wall, lamps each side, mirrored wardrobes, pictures.
-  box('fabric', [-8.15, 0.02, -10.75], [-3.45, 0.031, -7.45], P.rugEdge, { skip: 'd' })
-  box('fabric', [-7.97, 0.031, -10.57], [-3.63, 0.036, -7.63], P.rug, { skip: 'd' })
+  box('velvet', [-8.15, 0.02, -10.75], [-3.45, 0.031, -7.45], P.rugEdge, { skip: 'd' })
+  box('velvet', [-7.97, 0.031, -10.57], [-3.63, 0.036, -7.63], P.rug, { skip: 'd' })
   const head = L === 2 ? ['homesMarbleDark', '#ffffff', 3] : ['wood', P.wood, 0.5]
   box(head[0], [-8.35, 0, IN.z0 + 0.06], [-3.85, 3.42, IN.z0 + 0.09], head[1], { skip: 'bd', tile: head[2] })
   for (const x of [-8.4, -3.85]) box(N, [x, 0.12, IN.z0 + 0.06], [x + 0.05, 3.3, IN.z0 + 0.1], WHITE, { skip: 'b' })
   k.S(-7.3, 0, -11.4, -4.9, 0.3, -9)
   box('paint', [-7.22, 0, -11.38], [-4.98, 0.08, -9.08], DARK, { skip: 'du' })
-  box(L === 0 ? 'wood' : 'fabric', [-7.3 - g, 0.08, -11.4], [-4.9 + g, 0.3, -9 + g], L === 0 ? P.wood : P.sofa, { skip: 'b' })
+  box(L === 0 ? 'wood' : 'velvet', [-7.3 - g, 0.08, -11.4], [-4.9 + g, 0.3, -9 + g], L === 0 ? P.wood : P.sofa, { skip: 'b' })
   box(N, [-7.3, 0.02, -8.985], [-4.9, 0.06, -8.96], WHITE, { skip: 'b' })
   for (const x of [-7.345, -4.895]) box(N, [x, 0.02, -11.3], [x + 0.03, 0.06, -9], WHITE)
-  soft(m, 'fabric', [-7.2, 0.3, -11.3], [-5, 0.56, -9.08], '#ffffff', 0.07)
-  soft(m, 'fabric', [-7.25, 0.42, -10.5], [-4.95, 0.63, -9.04], P.bed, 0.06)
-  box('fabric', [-7.26, 0.6, -10.72], [-4.94, 0.65, -10.4], P.sofa2, { skip: 'd' })
-  soft(m, 'fabric', [-7.28, 0.5, -9.55], [-4.92, 0.665, -9.12], P.accent, 0.05)
-  for (const x of [-6.68, -5.52]) m.group({ at: [x, 0.56, -11.12], rx: 24 }, () => soft(m, 'fabric', [-0.52, 0, -0.09], [0.52, 0.5, 0.09], '#ffffff', 0.08))
-  for (const [x, c] of [[-6.6, P.sofa2], [-5.6, P.sofa2], [-6.1, P.accent2]]) m.group({ at: [x, 0.56, -10.86 + (c === P.accent2 ? 0.14 : 0)], rx: 22 }, () => soft(m, 'fabric', [-0.3, 0, -0.07], [0.3, c === P.accent2 ? 0.3 : 0.4, 0.07], c, 0.07, { tile: 0.3 }))
+  soft(m, 'velvet', [-7.2, 0.3, -11.3], [-5, 0.56, -9.08], '#ffffff', 0.07)
+  soft(m, 'velvet', [-7.25, 0.42, -10.5], [-4.95, 0.63, -9.04], P.bed, 0.06)
+  box('velvet', [-7.26, 0.6, -10.72], [-4.94, 0.65, -10.4], P.sofa2, { skip: 'd' })
+  soft(m, 'velvet', [-7.28, 0.5, -9.55], [-4.92, 0.665, -9.12], P.accent, 0.05)
+  for (const x of [-6.68, -5.52]) m.group({ at: [x, 0.56, -11.12], rx: 24 }, () => soft(m, 'velvet', [-0.52, 0, -0.09], [0.52, 0.5, 0.09], '#ffffff', 0.08))
+  for (const [x, c] of [[-6.6, P.sofa2], [-5.6, P.sofa2], [-6.1, P.accent2]]) m.group({ at: [x, 0.56, -10.86 + (c === P.accent2 ? 0.14 : 0)], rx: 22 }, () => soft(m, 'velvet', [-0.3, 0, -0.07], [0.3, c === P.accent2 ? 0.3 : 0.4, 0.07], c, 0.07, { tile: 0.3 }))
   // The headboard: buttoned panels, taller as the homes get richer.
   const high = [1.5, 1.95, 2.3][L]
-  for (let i = 0; i < 5; i++) soft(m, 'fabric', [-7.55 + i * 0.58, 0.3, IN.z0 + 0.09], [-7.0 + i * 0.58 + 0.01, high, IN.z0 + 0.22], i % 2 || L === 2 ? P.sofa : P.sofa2, 0.05, { tile: 0.3 })
-  if (L > 0) for (const x of [-7.63, -4.65]) box(L === 2 ? 'chrome' : 'fabric', [x, 0, IN.z0 + 0.09], [x + 0.08, high + 0.06, IN.z0 + 0.36], L === 2 ? M : P.sofa)
-  if (L > 0) box(L === 2 ? 'chrome' : 'fabric', [-7.63, high, IN.z0 + 0.09], [-4.57, high + 0.06, IN.z0 + 0.26], L === 2 ? M : P.sofa)
+  for (let i = 0; i < 5; i++) soft(m, 'velvet', [-7.55 + i * 0.58, 0.3, IN.z0 + 0.09], [-7.0 + i * 0.58 + 0.01, high, IN.z0 + 0.22], i % 2 || L === 2 ? P.sofa : P.sofa2, 0.05, { tile: 0.3 })
+  if (L > 0) for (const x of [-7.63, -4.65]) box(L === 2 ? 'chrome' : 'velvet', [x, 0, IN.z0 + 0.09], [x + 0.08, high + 0.06, IN.z0 + 0.36], L === 2 ? M : P.sofa)
+  if (L > 0) box(L === 2 ? 'chrome' : 'velvet', [-7.63, high, IN.z0 + 0.09], [-4.57, high + 0.06, IN.z0 + 0.26], L === 2 ? M : P.sofa)
   if (L === 2) {
     // The Penthouse's bed has four gold posts and a canopy rail, hung with sheer curtains at its head.
     for (const x of [-7.27, -4.93]) for (const z of [-11.2, -9.04]) box('chrome', [x - 0.035, 0.3, z - 0.035], [x + 0.035, 2.62, z + 0.035], M, { skip: 'd' })
@@ -751,7 +751,7 @@ export function apartment(m, solid, y, P) {
   plant(m, -2.2, 0.02, -10.75, 1.4, P.pot, P.leaf, { turn: 3 })
   if (L === 2) {
     // A bench at the foot of the Penthouse's bed.
-    soft(m, 'fabric', [-6.9, 0.2, -8.82], [-5.3, 0.46, -8.4], P.accent2, 0.05)
+    soft(m, 'velvet', [-6.9, 0.2, -8.82], [-5.3, 0.46, -8.4], P.accent2, 0.05)
     for (const x of [-6.8, -5.4]) for (const z of [-8.74, -8.48]) box('chrome', [x - 0.02, 0.02, z - 0.02], [x + 0.02, 0.2, z + 0.02], M, { skip: 'ud' })
   }
 
@@ -781,7 +781,7 @@ export function apartment(m, solid, y, P) {
     box('mirror', [-0.56, 1.24, IN.z0 + 0.075], [2.16, 2.36, IN.z0 + 0.1], '#bdd2da', { skip: 'b' })
   }
   m.cyl('gloss', [0.8, 0.91, -11.2], 0.05, 0.2, P.accent, { seg: 6, r2: 0.03 })
-  box('fabric', [2.02, 0.91, -11.3], [2.34, 1.0, -10.98], '#ffffff')
+  box('velvet', [2.02, 0.91, -11.3], [2.34, 1.0, -10.98], '#ffffff')
   // The shower: tiled, behind a sheet of glass, with a wide head and a lit shelf.
   box(bw, [3.3, 0.03, IN.z0], [LIFT.x0 - 0.3, 0.06, -9.4], bwc, { skip: 'd', tile: bwt })
   box(bw, [3.3, 0, IN.z0 + 0.06], [LIFT.x0 - 0.3 - g, 3, IN.z0 + 0.08], bwc, { skip: 'bd', tile: bwt })
@@ -821,7 +821,7 @@ export function apartment(m, solid, y, P) {
   box('wood', [2.05, 0.605, -7.72], [2.35, 0.63, -6.73], P.wood, { tile: 0.5 })
   m.cyl('glowWarm', [2.2, 0.63, -7.5], 0.035, 0.09, WHITE, { seg: 6 })
   m.cyl('gloss', [2.2, 0.63, -6.95], 0.04, 0.16, P.accent, { seg: 6, r2: 0.025 })
-  box('fabric', [1.45, 0.03, -8.45], [2.95, 0.045, -7.85], P.accent, { skip: 'd', tile: 0.3 })
+  box('velvet', [1.45, 0.03, -8.45], [2.95, 0.045, -7.85], P.accent, { skip: 'd', tile: 0.3 })
   // The toilet, a rail of towels, and a plant.
   box('gloss', [4.27, 0.36, -6.52], [4.73, 0.86, -6.34], '#ffffff')
   hoop(m, 'gloss', [4.5, -6.72], [0.02, 0.13, 0.2], [0.38, 0.2, 0.27], '#ffffff', { seg: 10, lean: -0.3 })
@@ -830,7 +830,7 @@ export function apartment(m, solid, y, P) {
   hoop(m, 'gloss', [4.5, -6.72], [0.38, 0.21, 0.28], [0.4, 0.21, 0.28], '#ffffff', { seg: 10 })
   box('chrome', [4.42, 0.9, -6.345], [4.58, 0.98, -6.335], M)
   for (const h of [1.0, 1.5]) box('chrome', [LIFT.x0 - 0.3 - g - 0.06, h, -8.9], [LIFT.x0 - 0.3 - g - 0.04, h + 0.02, -7.5], M)
-  for (const [z, c, h] of [[-8.7, '#ffffff', 1.0], [-8.2, P.accent, 1.0], [-8.5, P.accent, 1.5], [-7.95, '#ffffff', 1.5]]) box('fabric', [LIFT.x0 - 0.3 - g - 0.09, h - 0.42, z], [LIFT.x0 - 0.3 - g - 0.02, h + 0.03, z + 0.4], c, { skip: 'r', tile: 0.3 })
+  for (const [z, c, h] of [[-8.7, '#ffffff', 1.0], [-8.2, P.accent, 1.0], [-8.5, P.accent, 1.5], [-7.95, '#ffffff', 1.5]]) box('velvet', [LIFT.x0 - 0.3 - g - 0.09, h - 0.42, z], [LIFT.x0 - 0.3 - g - 0.02, h + 0.03, z + 0.4], c, { skip: 'r', tile: 0.3 })
   plant(m, -0.55, 0.03, -6.95, 1.2, P.pot, P.leaf, { turn: 4 })
 }
 
@@ -864,16 +864,16 @@ export function roof(m, solid) {
   const lounger = (x, z, turn) => m.group({ at: [x, y, z], ry: turn }, () => {
     m.box('wood', [-0.35, 0.18, -1], [0.35, 0.28, 0.5], '#e8c99a')
     m.face('wood', [[-0.35, 0.28, 0.5], [0.35, 0.28, 0.5], [0.35, 0.75, 1], [-0.35, 0.75, 1]], '#e8c99a')
-    m.face('fabric', [[-0.3, 0.3, 0.5], [0.3, 0.3, 0.5], [0.3, 0.77, 0.98], [-0.3, 0.77, 0.98]], '#f4c4d4', { normals: [0, 1, 2, 3].map(() => [0, 1, -1]) })
-    m.box('fabric', [-0.3, 0.28, -0.95], [0.3, 0.33, 0.5], '#f7dde6')
-    m.box('fabric', [-0.12, 0.33, -0.9], [0.12, 0.4, -0.55], '#e8f6f4')
+    m.face('velvet', [[-0.3, 0.3, 0.5], [0.3, 0.3, 0.5], [0.3, 0.77, 0.98], [-0.3, 0.77, 0.98]], '#f4c4d4', { normals: [0, 1, 2, 3].map(() => [0, 1, -1]) })
+    m.box('velvet', [-0.3, 0.28, -0.95], [0.3, 0.33, 0.5], '#f7dde6')
+    m.box('velvet', [-0.12, 0.33, -0.9], [0.12, 0.4, -0.55], '#e8f6f4')
     for (const lx of [-0.3, 0.3]) for (const lz of [-0.9, 0.4]) m.box('chrome', [lx - 0.02, 0, lz - 0.02], [lx + 0.02, 0.2, lz + 0.02], '#e8eef2')
   })
   for (const x of [-6.6, -5.2, -0.6, 0.8]) { lounger(x, -4.6, 180); solid(x - 0.35, y, -5.6, x + 0.35, y + 0.3, -3.6) }
   for (const z of [-1.6, 0.2]) { lounger(5.2, z, -90); solid(4.2, y, z - 0.35, 6.2, y + 0.3, z + 0.35) }
   for (const [x, z] of [[-5.9, -5.4], [6.9, -0.7]]) {
     m.cyl('chrome', [x, y, z], 0.035, 2.28, '#e8eef2', { seg: 6 })
-    m.cyl('fabric', [x, y + 2.05, z], 1.3, 0.45, '#19c9bb', { seg: 12, r2: 0.05, capMat: 'fabric' })
+    m.cyl('velvet', [x, y + 2.05, z], 1.3, 0.45, '#19c9bb', { seg: 12, r2: 0.05, capMat: 'velvet' })
   }
   // The roof bar: a white counter with a pink light, shelves on the back wall, a pergola over it.
   k.lump('stucco', -8.2, y, -10.1, -4.6, y + 1.05, -9.5, WHITE)

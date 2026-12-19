@@ -9,7 +9,8 @@ import { APARTMENTS } from './models/layout.mjs'
 import { tower } from './models/tower.mjs'
 import { front } from './models/front.mjs'
 import { lobby, club, apartment, roof, HOMES } from './models/interiors.mjs'
-import { host } from './models/props.mjs'
+import { host, poolTable, dartboard } from './models/props.mjs'
+import { chair, rouletteTable, rouletteWheel } from './models/casino.mjs'
 import {
   guard, ticket, guestSit, guestSit2, guestSit3, guestWade, guestDance, guestDance2, guestDance3, guestCrew, lounge, gownRed, tuxIvory,
 } from './models/people.mjs'
@@ -27,6 +28,11 @@ const models = {
   'home-ph': m => apartment(m, solid, APARTMENTS[2], HOMES.ph),
   roof: m => roof(m, solid),
   host,
+  'pool-table': poolTable,
+  dartboard,
+  chair,
+  'roulette-table': rouletteTable,
+  'roulette-wheel': rouletteWheel,
   guard,
   ticket,
   'npc-club-a': guestDance,

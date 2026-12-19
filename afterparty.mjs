@@ -49,7 +49,7 @@ function wornOf(o) {
   const at = v3(o.at, -0.6, 0.6), turn = v3(o.turn, -360, 360); if (at) d.at = at; if (turn) d.turn = turn
   return d
 }
-export const LIMITS = { screens: 4, pixels: 512, frames: 15, choices: 9, choice: 40, chips: 4, acted: 4, pictures: 12, calm: 5, worn: 1_500_000, wornTriangles: 20_000, things: 400, lamps: 6, triangles: 200_000, words: 60, say: 120, keys: 100, value: 1_000, push: 25, price: 100_000, prize: 100, items: 12, fit: 1.5, sounds: 8, late: 3, message: 1_000, files: 200, bytes: 20_000_000, file: 8_000_000, code: 200_000 }
+export const LIMITS = { hud: 1920, hudPhone: 1280, fingers: 4, screens: 4, pixels: 512, frames: 15, choices: 9, choice: 40, chips: 4, acted: 4, pictures: 12, calm: 5, worn: 1_500_000, wornTriangles: 20_000, things: 400, lamps: 6, triangles: 200_000, words: 60, say: 120, keys: 100, value: 1_000, push: 25, price: 100_000, prize: 100, items: 12, fit: 1.5, sounds: 8, late: 3, message: 1_000, files: 200, bytes: 20_000_000, file: 8_000_000, code: 200_000 }
 export const UPLOAD = /^(plot\.js|plot\.json|files\/[\w-]{1,40}(\/[\w-]{1,40}){0,2}\.(glb|png|jpg|webp|mp3))$/
 const SOUNDS = 'crack chips coins gong bell splash-small splash splash-big spring spring-low blast thrust tick lever reel reel-stop level-up drop hit step'.split(' ')
 const PROPS = 'wooden-crate-01 plastic-crate-01 barrel-01 wine-barrel-01 old-tyre plastic-monobloc-chair-01 sofa-01 wooden-picnic-table boombox street-lamp-01 lantern-01 garden-gnome concrete-road-barrier wet-floor-sign-01 television-01 treasure-chest bronze-shark-statue horse-statue-01'.split(' ')
@@ -98,16 +98,20 @@ export function shopIn(about, files = null) {
 /** How big a plot is, in metres: wide, high and deep. A double one is two with the 6 m road between them. */
 export const sizeOf = double => [double ? 54 : 24, 32, 24]
 /** When the guide last changed in a way a builder should hear about. Kits send theirs, so the game can tell an old one what is new. */
-export const GUIDE_DATE = '2026-12-19 20:00'
+export const GUIDE_DATE = '2026-12-19 22:00'
 /** What is new since then, in a line or two: shown to kits whose guide is older, when they push or ask for the status. */
-export const NEWS = `New for plots (${GUIDE_DATE}): games, screens and menus. plot.view can now look from a spot of yours, or follow the player ({ at, look } or { follow }), for first-person games; plot.hold keeps them still. plot.screen is a screen you draw on with a canvas: E sits the player down at it, as at the trading desks, and their keys and taps come to plot.input, for a TV, an arcade machine or a shop window. plot.choose shows a short list after E, such as a lift's floors; plot.charge asks for coins in a game; plot.stat and plot.meter show a score or a timer; plot.picture draws your own images; plot.using says which of your kept things the player has in use. Esc or stepping off always gives the player back their view and their legs. And a new kind to keep: hammer (X swings it, and whoever is in front flies). Before that: a version is live the moment you push it. Nothing waits for a person any more: the checks run when you send, and say at once what to put right; the review looks afterwards and takes a version down only if it breaks the rules. You can push again 20 seconds later. Also: something a player keeps can now bounce: the kind "bounce" makes its wearer an exercise ball, anywhere in the world: whoever runs into them bounces off and flies, with a comic burst. A look that is already sold may become one under the same name. What plot.js does (plot.push, plot.frame) stops at the edge of your plot: for an effect that goes with the player across the whole game, give the thing they keep the kind that does it. And as before: a plot can sell things players keep and use anywhere in the world: a boost (X for turbo), a spring (higher jumps), a jetpack, a vape (a hit and turbo), hats and whole-body suits, for coins or for $PARTY, and players keep them in a bag (I). A suit made on the people's bones moves with whoever wears it, and owners colour the parts named paint. To read how: download the kit again from your game address (curl -fsSL <game address>build/afterparty.mjs -o afterparty.mjs), run "node afterparty.mjs guide" and read "Things to keep" in AFTERPARTY.md.`
+export const NEWS = `New for plots (${GUIDE_DATE}): plot.hud, a game that fills the player's screen. const hud = plot.hud({ pixels: [1280, 720] }) is a canvas of your own over the whole game, drawn as fast as the game draws; hud.open() pops it up after the player's E at one of your things, the game's buttons are put away, and every key and every press, drag and finger on it comes to plot.input ({ hud: true, at, finger, from, by }, with the new key 'move'). Esc or the game's × closes it. plot.view({ at, look, fov, lock: true }) keeps the player's own looking about from turning anything, and fov may go down to 15. While you hold the player still, E comes to plot.input as 'use'. plot.me.tall says their window is upright, for a hud of that shape. Download the kit again and run \`node afterparty.mjs guide\`: see "A game that fills the screen". Before that: games, screens and menus. plot.view can now look from a spot of yours, or follow the player ({ at, look } or { follow }), for first-person games; plot.hold keeps them still. plot.screen is a screen you draw on with a canvas: E sits the player down at it, as at the trading desks, and their keys and taps come to plot.input, for a TV, an arcade machine or a shop window. plot.choose shows a short list after E, such as a lift's floors; plot.charge asks for coins in a game; plot.stat and plot.meter show a score or a timer; plot.picture draws your own images; plot.using says which of your kept things the player has in use. Esc or stepping off always gives the player back their view and their legs. And a new kind to keep: hammer (X swings it, and whoever is in front flies). Before that: a version is live the moment you push it. Nothing waits for a person any more: the checks run when you send, and say at once what to put right; the review looks afterwards and takes a version down only if it breaks the rules. You can push again 20 seconds later. Also: something a player keeps can now bounce: the kind "bounce" makes its wearer an exercise ball, anywhere in the world: whoever runs into them bounces off and flies, with a comic burst. A look that is already sold may become one under the same name. What plot.js does (plot.push, plot.frame) stops at the edge of your plot: for an effect that goes with the player across the whole game, give the thing they keep the kind that does it. And as before: a plot can sell things players keep and use anywhere in the world: a boost (X for turbo), a spring (higher jumps), a jetpack, a vape (a hit and turbo), hats and whole-body suits, for coins or for $PARTY, and players keep them in a bag (I). A suit made on the people's bones moves with whoever wears it, and owners colour the parts named paint. To read how: download the kit again from your game address (curl -fsSL <game address>build/afterparty.mjs -o afterparty.mjs), run "node afterparty.mjs guide" and read "Things to keep" in AFTERPARTY.md.`
 /** The guide the kit writes as AFTERPARTY.md, and the heart of the page at /build/<plot>. */
 export const guideFor = double => `# Building an Afterparty plot
 
 Afterparty is a multiplayer game in the browser that an AI swarm builds from what players ask for. Its world has plots: pieces of land
 that belong to someone, who builds on them with code. This folder is one plot. Everything on it comes from \`plot.js\`.
 
-**New (${GUIDE_DATE}):** games, screens and menus. Your plot can take the player's view (first person, or a camera of your own), keep them
+**New (${GUIDE_DATE}):** a game that fills the screen. \`plot.hud\` is a canvas of your own over the whole game, opened by the player's E, with
+their presses, drags and keys coming to \`plot.input\`: darts, pool, a slot machine, played like a game on a phone. See "A game that fills the
+screen" below.
+
+**Before that:** games, screens and menus. Your plot can take the player's view (first person, or a camera of your own), keep them
 still, put up screens you draw on that they sit down at and play with their keys, show a short list after E (a lift's floors), ask for coins
 in a game, and show a score or a timer. See "Games, screens and menus" below. And a new thing to keep: a hammer, swung with X.
 
@@ -224,8 +228,9 @@ Things: \`at\` is the middle of a thing's underside. \`size\` is [width, height,
 | \`plot.say(text, seconds)\` | A line on the screen of the player on the plot. |
 | \`plot.push([x, y, z])\` | Throw the player on the plot, up to ${LIMITS.push} m/s: a jump pad, a cannon. Only on your plot: for a bounce or a boost that goes with the player everywhere, sell a thing to keep (below). |
 | \`plot.place([x, y, z])\` | Move the player on the plot to a spot on it. |
-| \`plot.view(how)\` | \`'first'\`: the player on the plot sees through their own eyes, for a room to look round or a shooting gallery. \`'third'\`: from behind again. \`{ at, look, fov }\`: from a spot of your plot, looking at another. \`{ follow: [x, y, z], fov }\`: from that far from the player, going with them (\`[0, 14, 0.1]\` is from above). \`null\`: their own view. It lasts while they are on the plot: stepping off, or Esc, gives them back their own view. See "Games, screens and menus". |
+| \`plot.view(how)\` | \`'first'\`: the player on the plot sees through their own eyes, for a room to look round or a shooting gallery. \`'third'\`: from behind again. \`{ at, look, fov, lock }\`: from a spot of your plot, looking at another; \`fov\` 15 to 100 (15 looks closely: a dartboard from the oche), and with \`lock: true\` their own looking about turns nothing meanwhile, so they face the same way when it ends. \`{ follow: [x, y, z], fov }\`: from that far from the player, going with them (\`[0, 14, 0.1]\` is from above). \`null\`: their own view. It lasts while they are on the plot: stepping off, or Esc, gives them back their own view. See "Games, screens and menus". |
 | \`plot.screen(o)\`, \`plot.choose\`, \`plot.charge\`, \`plot.hold\`, \`plot.input\`, \`plot.stat\`, \`plot.meter\`, \`plot.picture\` | See "Games, screens and menus". |
+| \`plot.hud(o)\` | A canvas of your own over the whole game. See "A game that fills the screen". |
 | \`plot.using(item)\` | Whether the player has one of your plot's kept things in use now, worn or in hand, not only owned: \`plot.using('gravity-hammer')\`. Only your own plot's things. |
 | \`plot.every(s, fn)\`, \`plot.after(s, fn)\` | Return a function that stops them. |
 | \`plot.frame(dt => ...)\` | Every frame. |
@@ -268,9 +273,55 @@ plot.input(e => { if (e.key === 'fire' && e.down && targets.some(t => t.id === e
 | \`plot.choose(title, options, pick)\` | A short list (up to ${LIMITS.choices}, ${LIMITS.choice} characters each) beside where E is shown; 1 to ${LIMITS.choices} on the keyboard or a tap picks. \`pick(i)\` gets the number, or -1 if they walked off or pressed Esc. Only within ${LIMITS.acted} seconds of the player pressing E on your plot, picking in one of its lists, or pressing at one of its screens: not after keys it hears in the world. |
 | \`plot.charge(coins, what, done)\` | Ask the player for coins for something in a game or on a screen: the game shows what and how much, they say yes or no ("No" comes first, and nothing is picked in its first moment), and \`done(true)\` once paid into your till. Coins only, up to ${LIMITS.price.toLocaleString('en')}, and only just after they did something, as with \`choose\`. For something on a thing, \`thing.use(..., { price })\` is simpler. |
 | \`plot.hold(on)\` | \`true\` keeps the player where they are: for a seat, a scene, a game played with the keys. \`false\` lets them walk. Esc lets them go too, and for ${LIMITS.calm} seconds after it your \`hold(true)\` and \`view\` do nothing. |
-| \`plot.input(fn, { fire })\` | Their keys, while they are on the plot: \`fn({ key, down, screen, at, hit, point })\`. \`key\` is up, down, left, right (arrows or WASD), jump (Space), use (E or Enter, only at a screen), fire, escape. With \`{ fire: 'shoot' }\`, a click (or a button with that word on phones) is \`fire\`, with \`hit\`, the \`id\` of the thing of yours it hit, and \`point\`, where. Without a screen open, their keys still move them as always unless you \`hold\` them. |
+| \`plot.input(fn, { fire })\` | Their keys, while they are on the plot: \`fn({ key, down, screen, at, hit, point })\`. \`key\` is up, down, left, right (arrows or WASD), jump (Space), use (E or Enter: at a screen, on the hud, or while you \`hold\` them; walking about, E stays the game's), fire, escape, and move (on the hud). With \`{ fire: 'shoot' }\`, a click (or a button with that word on phones) is \`fire\`, with \`hit\`, the \`id\` of the thing of yours it hit, and \`point\`, where. Without a screen open, their keys still move them as always unless you \`hold\` them. |
 | \`plot.stat(label, value)\`, \`plot.meter(label, fraction, text)\` | A score or a timer at the top left while they are on the plot: \`plot.stat('Score', 12)\`, \`plot.meter('Time', 0.4, '12 s')\`. \`null\` takes it away. At most ${LIMITS.chips} together. |
-| \`plot.picture(file, fn)\` | One of your own images (png, jpg or webp under files/) to draw on a screen: \`fn(bitmap)\`, then \`ctx.drawImage(bitmap, x, y)\`. null when there is none. Each file is fetched once and the same bitmap given every time after: do not close it. At most ${LIMITS.pictures} files, each at most 1024 pixels on a side (512 on phones): put many small pictures on one sheet. |
+| \`plot.picture(file, fn)\` | One of your own images (png, jpg or webp under files/) to draw on a screen or the hud: \`fn(bitmap)\`, then \`ctx.drawImage(bitmap, x, y)\`. null when there is none. Each file is fetched once and the same bitmap given every time after: do not close it. At most ${LIMITS.pictures} files, each at most 1024 pixels on a side (512 on phones): put many small pictures on one sheet. |
+
+## A game that fills the screen
+
+\`plot.hud\` is a canvas of your own over the whole game: darts seen from the oche, a pool table from above, a slot machine. You draw it in
+\`plot.js\` as you draw a screen, and the game puts it on the player's screen as fast as it draws its own picture. While it is open the
+game's own buttons are put away, the player stands where they are, and every key and every press on it is yours.
+
+\`\`\`js
+// Pool: E at the table opens the hud. Drag back from the cue ball to aim, let go to shoot.
+const table = plot.box({ at: [0, 0.8, 0], size: [2.6, 0.2, 1.4], color: '#0a5c36' })
+// A page opened before the hud was added has no plot.hud: ask first, or your whole plot fails there.
+const hud = plot.hud ? plot.hud({ pixels: plot.me.tall ? [720, 1280] : [1280, 720] }) : null
+let aim = null // { from, to } while a finger or the mouse is pressed
+table.use('play pool', () => (hud ? hud.open() : plot.say('Reload the page to play pool')))
+hud?.opened(on => { if (!on) aim = null })
+plot.input(e => {
+  if (!e.hud) return
+  if (e.key === 'fire' && e.down) aim = { from: e.at, to: e.at }
+  if (e.key === 'move' && e.down && aim) aim.to = e.at
+  if (e.key === 'fire' && !e.down && aim) { shoot(aim.from[0] - aim.to[0], aim.from[1] - aim.to[1]); aim = null }
+})
+plot.frame(dt => {
+  const c = hud?.ctx; if (!c || !hud.on) return
+  c.fillStyle = '#0a5c36'; c.fillRect(0, 0, hud.width, hud.height)
+  if (aim) { c.strokeStyle = '#fff'; c.lineWidth = 3; c.beginPath(); c.moveTo(...aim.from); c.lineTo(...aim.to); c.stroke() }
+  hud.show()
+})
+\`\`\`
+
+| | |
+|---|---|
+| \`plot.hud({ pixels, back })\` | The hud. A page a player opened before the hud was added has no \`plot.hud\`, and calling it there stops your plot for them: write \`if (plot.hud)\` round what uses it, as above. \`pixels\` [width, height], up to ${LIMITS.hud} on a side; on a phone at most ${LIMITS.hudPhone}, and then you get fewer pixels in the same shape, so lay out from \`hud.width\` and \`hud.height\`, never from fixed numbers. \`back\` is the colour behind and around it, \`'#000'\` unless you say; \`null\` lets the game's own picture show wherever you drew nothing, for a crosshair over your own camera (\`plot.view\`). It is shown whole, as big as fits under the game's bar. One at a time: ask again and the one before is gone. \`plot.me.tall\` says the player's window is upright (a phone held that way), for a hud of that shape. |
+| \`hud.canvas\`, \`hud.ctx\`, \`hud.width\`, \`hud.height\`, \`hud.show()\` | A 2D canvas, as a screen's (null only in a browser too old to draw outside the page). \`show()\` puts what is on it on the player's screen: call it each frame you drew something new. There is no 15-a-second limit here: the newest goes on the screen each time the game draws. With a \`back\` colour the game stops drawing its own world behind your hud, so all of the frame is yours; with \`back: null\` both are drawn, so keep such a hud light. |
+| \`hud.open()\` | Pops it up. Only within ${LIMITS.acted} seconds of the player pressing E at one of your things (or picking in a list that E opened), and once for each E: after it closes it takes a new E. Not while they fly or lie knocked out. \`hud.opened(on => ...)\` is told \`true\` when it is up, and \`false\` when it closes or could not open. \`hud.on\` says whether it is open. |
+| \`hud.close()\` | Close it from your code: the game is over. The player closes it with Esc or the × on the game's bar, and stepping or being thrown off, the menu and your plot stopping close it too. When the player closed it, their view and legs are their own again as after any Esc, and for ${LIMITS.calm} seconds your \`hold\` and \`view\` do nothing. |
+| presses | \`plot.input\` gets \`{ key: 'fire', down, hud: true, at: [x, y], finger }\` when a press on the hud begins and when it ends. \`at\` is in the hud's pixels; it can be past an edge when a press is dragged off. \`finger\` is 0 for the mouse or the first finger, then 1, 2, 3: two fingers are two presses, for aim and power. |
+| moves | \`{ key: 'move', hud: true, at, by, down, from, finger }\` as the mouse or a finger goes over it, once a frame at most: \`by\` is how far since the last one, \`down\` whether it is pressed, and while it is, \`from\` is where that press began. A mouse that is not pressed still moves: aim with it. |
+| keys | up, down, left, right, jump, use (E or Enter) and escape, each with \`hud: true\`. No other key is told, and nothing the player types: a hud has no words to ask for. |
+| coins | \`plot.charge\` as always, within ${LIMITS.acted} seconds of a press or a key on the hud. The game asks, in its own box over your hud, with your plot's name: until the player answers, your picture stands still and dim and you hear nothing, and the box takes no answer until they have stopped pressing for a moment. Show the price on the hud before you ask, and ask when the player chose to pay, never in the middle of play. A mouse going over the hud, or a key let go, is not a press: \`charge\` needs one that began. \`plot.choose\` is not shown over a hud: draw your own menu. |
+| pictures | \`plot.picture\` bitmaps draw on \`hud.ctx\` as on a screen. \`plot.stat\` and \`plot.meter\` are put away with the game's other chips while it is open: draw your own score. |
+
+The game's bar stays above your hud, with your plot's name and the ×, and your picture never covers it. A hud may not look like the game's
+own screens or anything of the wallet's: no sign-in, no balances made to look like the game's, no box that looks like the one that asks for
+coins, no keyboard and nothing that asks for words, codes or keys, no web addresses and no QR codes, and nothing that flashes the whole
+screen fast. A game of chance that takes coins must show its odds before the player pays and must pay as it shows; prizes are coins or
+your plot's own items, never $PARTY or SOL.
 
 ## Things to keep
 
@@ -330,10 +381,12 @@ export interface ShapeOptions extends Look { size?: V3; solid?: boolean }
 export interface ModelOptions extends Look { fit?: number; solid?: boolean }
 export interface WordsOptions extends Look { size?: number }
 export interface ScreenOptions extends Look { size?: [number, number]; pixels?: [number, number] }
-export type View = 'first' | 'third' | { at: V3; look: V3; fov?: number } | { follow: V3; fov?: number } | null
-export type Key = 'up' | 'down' | 'left' | 'right' | 'jump' | 'use' | 'fire' | 'escape'
-/** A key or a tap. screen: the id of the screen they sit at; at: the pixel tapped on it; hit: the id of your thing a fire hit; point: where. */
-export interface Press { key: Key; down: boolean; screen?: number; at?: [number, number]; hit?: number | null; point?: V3 | null }
+export type View = 'first' | 'third' | { at: V3; look: V3; fov?: number; lock?: boolean } | { follow: V3; fov?: number } | null
+export type Key = 'up' | 'down' | 'left' | 'right' | 'jump' | 'use' | 'fire' | 'escape' | 'move'
+/** A key or a tap. screen: the id of the screen they sit at; at: the pixel tapped on it; hit: the id of your thing a fire hit; point: where.
+ *  hud: on your open hud, with at in its pixels; finger: which pointer, 0 the mouse or the first finger; for move, by is how far since the
+ *  last one, down whether it is pressed, and from where that press began. */
+export interface Press { key: Key; down: boolean; screen?: number; at?: [number, number]; hit?: number | null; point?: V3 | null; hud?: true; finger?: number; from?: [number, number]; by?: [number, number] }
 export interface Thing {
   readonly id: number
   set(look: Look): Thing
@@ -354,9 +407,21 @@ export interface Screen extends Thing {
   opened(fn: (on: boolean) => void): Screen
   close(): void
 }
+/** A canvas of your own over the whole game: draw on ctx, then show(). open() pops it up after the player's E; Esc or the game's × closes it. */
+export interface Hud {
+  readonly canvas: OffscreenCanvas | null
+  readonly ctx: OffscreenCanvasRenderingContext2D | null
+  readonly width: number
+  readonly height: number
+  readonly on: boolean
+  open(): Hud
+  show(): Hud
+  opened(fn: (on: boolean) => void): Hud
+  close(): void
+}
 export interface Plot {
   readonly id: number; readonly size: V3; readonly name: string; readonly time: number
-  readonly me: { at: V3 | null; inside: boolean }
+  readonly me: { at: V3 | null; inside: boolean; tall: boolean }
   box(o?: ShapeOptions): Thing; ball(o?: ShapeOptions): Thing; cylinder(o?: ShapeOptions): Thing; cone(o?: ShapeOptions): Thing
   model(file: string, o?: ModelOptions): Thing
   words(text: string, o?: WordsOptions): Thing
@@ -367,6 +432,7 @@ export interface Plot {
   place(at: V3): void
   view(how: View): void
   screen(o?: ScreenOptions): Screen
+  hud(o?: { pixels?: [number, number]; back?: string | null }): Hud
   choose(title: string, options: string[], pick: (i: number) => void): void
   charge(coins: number, what: string, done: (ok: boolean) => void): void
   stat(label: string, value: string | number | null): void
@@ -499,10 +565,11 @@ async function tryRun(double) {
   let time = 0, inside = false
   const thing = () => { counts.things++; counts.most = Math.max(counts.most, counts.things); const t = { id: counts.most, set: () => t, play: () => t, use: () => t, sells: () => t, loaded: () => t, remove: () => { counts.things-- } }; return t }
   const plot = {
-    id: 1, size: sizeOf(double), name: 'Preview', get time() { return time }, get me() { return { at: inside ? [0, 0, 8] : null, inside } },
+    id: 1, size: sizeOf(double), name: 'Preview', get time() { return time }, get me() { return { at: inside ? [0, 0, 8] : null, inside, tall: false } },
     box: thing, ball: thing, cylinder: thing, cone: thing, model: thing, words: thing, lamp: () => { if (++counts.lamps > LIMITS.lamps) errors.push(`more than ${LIMITS.lamps} lamps`); return thing() },
     sound() {}, say() {}, push() {}, place() {}, view() {}, owns: () => false, using: () => false, till: PLOT_TILL,
     screen: (o = {}) => { if (++counts.screens > LIMITS.screens) errors.push(`more than ${LIMITS.screens} screens`); const [w, h] = Array.isArray(o.pixels) ? o.pixels : [320, 180], ctx = new Proxy({}, { get: (c, k) => (k in c ? c[k] : () => ({})), set: (c, k, v) => { c[k] = v; return true } }); return Object.assign(thing(), { canvas: { width: w, height: h, getContext: () => ctx }, ctx, width: w, height: h, show() { return this }, opened() { return this }, close() {} }) },
+    hud: (o = {}) => { const a = Array.isArray(o.pixels) ? o.pixels : [1280, 720], k = Math.min(1, LIMITS.hud / Math.max(Number(a[0]) || 1280, Number(a[1]) || 720)), w = Math.max(16, Math.round((Number(a[0]) || 1280) * k)), h = Math.max(16, Math.round((Number(a[1]) || 720) * k)), ctx = new Proxy({}, { get: (c, key) => (key in c ? c[key] : () => ({})), set: (c, key, v) => { c[key] = v; return true } }); return { canvas: { width: w, height: h, getContext: () => ctx }, ctx, width: w, height: h, on: false, open() { return this }, show() { return this }, opened() { return this }, close() {} } },
     choose() {}, charge() {}, stat() {}, meter() {}, hold() {}, input() {}, picture: (f, fn) => { pictures.add(String(f)); if (pictures.size > LIMITS.pictures && errors.every(e => !e.includes('pictures'))) errors.push(`more than ${LIMITS.pictures} pictures: put them on one sheet`); fn?.(null) }, pay() {}, enter: f => enters.push(f), leave() {}, frame: f => frames.push(f), changed() {}, send() {}, heard() {},
     every: (s, f) => { const t = { at: Math.max(0.05, s), every: Math.max(0.05, s), f }; timers.push(t); return () => timers.splice(timers.indexOf(t), 1) },
     after: (s, f) => { const t = { at: s, every: 0, f }; timers.push(t); return () => timers.splice(timers.indexOf(t), 1) },
@@ -538,7 +605,7 @@ export function preview({ dir = here, host, double = false, port = 4400, quiet =
       }
       const m = /^plots\/1\/v\d+\/(.+)$/.exec(path)
       if (m) { if (!UPLOAD.test(m[1]) || !existsSync(join(dir, m[1]))) return r.writeHead(404).end(); return r.writeHead(200, { 'content-type': types[extname(m[1])], 'cache-control': 'no-store' }).end(readFileSync(join(dir, m[1]))) }
-      if (!/^(preview\.html|assets\/[\w.-]+|people\/[\w./-]+|props\/[\w./-]+|sounds\/[\w.-]+|fonts\/[\w.-]+|wear\/[\w./-]+)$/.test(path) || path.includes('..')) return r.writeHead(404).end()
+      if (!/^(preview\.html|assets\/[\w.-]+|people\/[\w./-]+|props\/[\w./-]+|sounds\/[\w.-]+|fonts\/[\w.-]+)$/.test(path) || path.includes('..')) return r.writeHead(404).end()
       let got = cache.get(path)
       if (!got) { const a = await fetch(new URL(path, host)); if (!a.ok) return r.writeHead(a.status).end(path === 'preview.html' ? 'This game has no preview yet. Ask the Afterparty team.' : ''); got = { type: a.headers.get('content-type') ?? 'application/octet-stream', body: Buffer.from(await a.arrayBuffer()) }; if (path !== 'preview.html') cache.set(path, got) }
       const head = { 'content-type': got.type, 'cache-control': 'no-store' }

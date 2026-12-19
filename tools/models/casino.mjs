@@ -48,7 +48,7 @@ export function slot(m) {
 /** A low casino chair: black cushion, gold legs, a back behind the sitter (facing +z). */
 export function chair(m) {
   m.box('satin', [-0.28, 0.42, -0.28], [0.28, 0.5, 0.28], BLACK)
-  m.box('fabric', [-0.26, 0.5, -0.24], [0.26, 0.56, 0.24], '#1a1a22')
+  m.box('velvet', [-0.26, 0.5, -0.24], [0.26, 0.56, 0.24], '#1a1a22')
   m.box('satin', [-0.28, 0.5, -0.28], [0.28, 1.08, -0.16], BLACK)
   m.box('glowGold', [-0.29, 0.94, -0.29], [0.29, 0.98, -0.15], WHITE)
   m.box('chrome', [-0.28, 0.48, -0.04], [-0.24, 0.7, 0.04], GOLD)
@@ -65,8 +65,8 @@ const WHEEL = [0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23
 /** Felt table, origin at the feet, long side along +z. Six even-money zones; the wheel sits in plot.js at the +z end. */
 export function rouletteTable(m) {
   const top = 0.82, hw = 0.58, hl = 1.25, wood = '#1a0e08'
-  m.box('wood', [-hw - 0.08, 0, -hl - 0.08], [hw + 0.08, top - 0.04, hl + 0.08], wood)
-  m.box('satin', [-hw, top - 0.04, -hl], [hw, top, hl], '#0b5a3a')
+  m.box('mahogany', [-hw - 0.08, 0, -hl - 0.08], [hw + 0.08, top - 0.04, hl + 0.08], wood)
+  m.box('felt', [-hw, top - 0.04, -hl], [hw, top, hl], WHITE)
   m.box('chrome', [-hw - 0.09, top - 0.02, -hl - 0.09], [hw + 0.09, top + 0.03, -hl], GOLD)
   m.box('chrome', [-hw - 0.09, top - 0.02, hl], [hw + 0.09, top + 0.03, hl + 0.09], GOLD)
   for (const s of [-1, 1]) m.box('chrome', [s * (hw + 0.04) - 0.05, top - 0.02, -hl], [s * (hw + 0.04) + 0.05, top + 0.03, hl], GOLD)

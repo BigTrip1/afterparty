@@ -65,27 +65,28 @@ export function host(m) {
   m.loft('satin', [oval(1.7, 0.1, 0.05, 0, -0.08), oval(1.5, 0.12, 0.048, 0, -0.1), oval(1.28, 0.1, 0.032, 0, -0.1)], hair)
 }
 
-/** The pool table: red cloth, dark wood rails, silver corners, six pockets. Its long side runs along z. */
+/** The pool table: championship green cloth, mahogany rails, gold corners, six pockets. Its long side runs along z. */
 export function poolTable(m) {
   const { hw, hl, top } = TABLE, c = 0.05, W = hw + 0.2, L = hl + 0.2
-  const wood = '#24140e', cloth = '#e53935', rail = '#1c100c', silver = '#d8dee6'
-  m.box('satin', [-hw, top - 0.04, -hl], [hw, top, hl], cloth, { skip: 'd' })
+  const rail = '#2a140c', silver = '#e8c56a'
+  m.box('felt', [-hw, top - 0.04, -hl], [hw, top, hl], WHITE, { skip: 'd' })
   for (const s of [-1, 1]) {
-    m.box('satin', [s < 0 ? -hw - c : hw, top - 0.02, -hl - c], [s < 0 ? -hw : hw + c, top + 0.055, hl + c], rail)
-    m.box('satin', [-hw, top - 0.02, s < 0 ? -hl - c : hl], [hw, top + 0.055, s < 0 ? -hl : hl + c], rail)
-    m.box('wood', [s < 0 ? -W : hw + c, top - 0.16, -L], [s < 0 ? -hw - c : W, top + 0.065, L], wood)
-    m.box('wood', [-hw - c, top - 0.16, s < 0 ? -L : hl + c], [hw + c, top + 0.065, s < 0 ? -hl - c : L], wood)
-    m.box('satin', [s < 0 ? -W : hw + c, top + 0.065, -L], [s < 0 ? -hw - c : W, top + 0.078, L], silver)
-    m.box('satin', [-hw - c, top + 0.065, s < 0 ? -L : hl + c], [hw + c, top + 0.078, s < 0 ? -hl - c : L], silver)
-    for (const z of [-0.87, -0.43, 0.43, 0.87]) m.box('satin', [s * (hw + 0.125) - 0.015, top + 0.065, z - 0.015], [s * (hw + 0.125) + 0.015, top + 0.078, z + 0.015], WHITE, { skip: 'd' })
-    m.box('glowWhite', [s * (W - 0.1) - 0.01, top - 0.42, -L + 0.2], [s * (W - 0.1) + 0.01, top - 0.38, L - 0.2], WHITE)
+    m.box('mahogany', [s < 0 ? -hw - c : hw, top - 0.02, -hl - c], [s < 0 ? -hw : hw + c, top + 0.055, hl + c], rail)
+    m.box('mahogany', [-hw, top - 0.02, s < 0 ? -hl - c : hl], [hw, top + 0.055, s < 0 ? -hl : hl + c], rail)
+    m.box('mahogany', [s < 0 ? -W : hw + c, top - 0.16, -L], [s < 0 ? -hw - c : W, top + 0.065, L], WHITE)
+    m.box('mahogany', [-hw - c, top - 0.16, s < 0 ? -L : hl + c], [hw + c, top + 0.065, s < 0 ? -hl - c : L], WHITE)
+    m.box('chrome', [s < 0 ? -W : hw + c, top + 0.065, -L], [s < 0 ? -hw - c : W, top + 0.078, L], silver)
+    m.box('chrome', [-hw - c, top + 0.065, s < 0 ? -L : hl + c], [hw + c, top + 0.078, s < 0 ? -hl - c : L], silver)
+    for (const z of [-0.87, -0.43, 0.43, 0.87]) m.box('glowGold', [s * (hw + 0.125) - 0.015, top + 0.065, z - 0.015], [s * (hw + 0.125) + 0.015, top + 0.078, z + 0.015], WHITE, { skip: 'd' })
+    m.box('glowGold', [s * (W - 0.1) - 0.01, top - 0.42, -L + 0.2], [s * (W - 0.1) + 0.01, top - 0.38, L - 0.2], WHITE)
     for (const z of [-L + 0.25, L - 0.25]) m.box('paint', [s * (W - 0.25) - 0.11, 0, z - 0.11], [s * (W - 0.25) + 0.11, top - 0.36, z + 0.11], BLACK)
   }
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
     m.box('chrome', [sx * (W - 0.18), top + 0.05, sz * (L - 0.18)], [sx * (W + 0.01), top + 0.09, sz * (L + 0.01)], silver)
+    m.box('glowGold', [sx * (W - 0.09) - 0.04, top + 0.078, sz * (L - 0.09) - 0.04], [sx * (W - 0.09) + 0.04, top + 0.09, sz * (L - 0.09) + 0.04], WHITE)
   }
   for (const x of [-hw, hw]) for (const z of [-hl, 0, hl]) m.cyl('paint', [x, top + 0.001, z], 0.095, 0.066, '#050506', { seg: 14 })
-  m.box('wood', [-W + 0.06, top - 0.38, -L + 0.06], [W - 0.06, top - 0.16, L - 0.06], BLACK)
+  m.box('mahogany', [-W + 0.06, top - 0.38, -L + 0.06], [W - 0.06, top - 0.16, L - 0.06], '#1a0c08')
 }
 
 /** The dartboard, about its middle and facing +z: 1.2 m across so it can be read from the throwing line, in a black case with a ring of white light. */

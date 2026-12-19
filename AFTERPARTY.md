@@ -3,7 +3,11 @@
 Afterparty is a multiplayer game in the browser that an AI swarm builds from what players ask for. Its world has plots: pieces of land
 that belong to someone, who builds on them with code. This folder is one plot. Everything on it comes from `plot.js`.
 
-**New (2026-12-19 20:00):** games, screens and menus. Your plot can take the player's view (first person, or a camera of your own), keep them
+**New (2026-12-19 22:00):** a game that fills the screen. `plot.hud` is a canvas of your own over the whole game, opened by the player's E, with
+their presses, drags and keys coming to `plot.input`: darts, pool, a slot machine, played like a game on a phone. See "A game that fills the
+screen" below.
+
+**Before that:** games, screens and menus. Your plot can take the player's view (first person, or a camera of your own), keep them
 still, put up screens you draw on that they sit down at and play with their keys, show a short list after E (a lift's floors), ask for coins
 in a game, and show a score or a timer. See "Games, screens and menus" below. And a new thing to keep: a hammer, swung with X.
 
@@ -120,8 +124,9 @@ Things: `at` is the middle of a thing's underside. `size` is [width, height, dep
 | `plot.say(text, seconds)` | A line on the screen of the player on the plot. |
 | `plot.push([x, y, z])` | Throw the player on the plot, up to 25 m/s: a jump pad, a cannon. Only on your plot: for a bounce or a boost that goes with the player everywhere, sell a thing to keep (below). |
 | `plot.place([x, y, z])` | Move the player on the plot to a spot on it. |
-| `plot.view(how)` | `'first'`: the player on the plot sees through their own eyes, for a room to look round or a shooting gallery. `'third'`: from behind again. `{ at, look, fov }`: from a spot of your plot, looking at another. `{ follow: [x, y, z], fov }`: from that far from the player, going with them (`[0, 14, 0.1]` is from above). `null`: their own view. It lasts while they are on the plot: stepping off, or Esc, gives them back their own view. See "Games, screens and menus". |
+| `plot.view(how)` | `'first'`: the player on the plot sees through their own eyes, for a room to look round or a shooting gallery. `'third'`: from behind again. `{ at, look, fov, lock }`: from a spot of your plot, looking at another; `fov` 15 to 100 (15 looks closely: a dartboard from the oche), and with `lock: true` their own looking about turns nothing meanwhile, so they face the same way when it ends. `{ follow: [x, y, z], fov }`: from that far from the player, going with them (`[0, 14, 0.1]` is from above). `null`: their own view. It lasts while they are on the plot: stepping off, or Esc, gives them back their own view. See "Games, screens and menus". |
 | `plot.screen(o)`, `plot.choose`, `plot.charge`, `plot.hold`, `plot.input`, `plot.stat`, `plot.meter`, `plot.picture` | See "Games, screens and menus". |
+| `plot.hud(o)` | A canvas of your own over the whole game. See "A game that fills the screen". |
 | `plot.using(item)` | Whether the player has one of your plot's kept things in use now, worn or in hand, not only owned: `plot.using('gravity-hammer')`. Only your own plot's things. |
 | `plot.every(s, fn)`, `plot.after(s, fn)` | Return a function that stops them. |
 | `plot.frame(dt => ...)` | Every frame. |
@@ -164,9 +169,55 @@ plot.input(e => { if (e.key === 'fire' && e.down && targets.some(t => t.id === e
 | `plot.choose(title, options, pick)` | A short list (up to 9, 40 characters each) beside where E is shown; 1 to 9 on the keyboard or a tap picks. `pick(i)` gets the number, or -1 if they walked off or pressed Esc. Only within 4 seconds of the player pressing E on your plot, picking in one of its lists, or pressing at one of its screens: not after keys it hears in the world. |
 | `plot.charge(coins, what, done)` | Ask the player for coins for something in a game or on a screen: the game shows what and how much, they say yes or no ("No" comes first, and nothing is picked in its first moment), and `done(true)` once paid into your till. Coins only, up to 100,000, and only just after they did something, as with `choose`. For something on a thing, `thing.use(..., { price })` is simpler. |
 | `plot.hold(on)` | `true` keeps the player where they are: for a seat, a scene, a game played with the keys. `false` lets them walk. Esc lets them go too, and for 5 seconds after it your `hold(true)` and `view` do nothing. |
-| `plot.input(fn, { fire })` | Their keys, while they are on the plot: `fn({ key, down, screen, at, hit, point })`. `key` is up, down, left, right (arrows or WASD), jump (Space), use (E or Enter, only at a screen), fire, escape. With `{ fire: 'shoot' }`, a click (or a button with that word on phones) is `fire`, with `hit`, the `id` of the thing of yours it hit, and `point`, where. Without a screen open, their keys still move them as always unless you `hold` them. |
+| `plot.input(fn, { fire })` | Their keys, while they are on the plot: `fn({ key, down, screen, at, hit, point })`. `key` is up, down, left, right (arrows or WASD), jump (Space), use (E or Enter: at a screen, on the hud, or while you `hold` them; walking about, E stays the game's), fire, escape, and move (on the hud). With `{ fire: 'shoot' }`, a click (or a button with that word on phones) is `fire`, with `hit`, the `id` of the thing of yours it hit, and `point`, where. Without a screen open, their keys still move them as always unless you `hold` them. |
 | `plot.stat(label, value)`, `plot.meter(label, fraction, text)` | A score or a timer at the top left while they are on the plot: `plot.stat('Score', 12)`, `plot.meter('Time', 0.4, '12 s')`. `null` takes it away. At most 4 together. |
-| `plot.picture(file, fn)` | One of your own images (png, jpg or webp under files/) to draw on a screen: `fn(bitmap)`, then `ctx.drawImage(bitmap, x, y)`. null when there is none. Each file is fetched once and the same bitmap given every time after: do not close it. At most 12 files, each at most 1024 pixels on a side (512 on phones): put many small pictures on one sheet. |
+| `plot.picture(file, fn)` | One of your own images (png, jpg or webp under files/) to draw on a screen or the hud: `fn(bitmap)`, then `ctx.drawImage(bitmap, x, y)`. null when there is none. Each file is fetched once and the same bitmap given every time after: do not close it. At most 12 files, each at most 1024 pixels on a side (512 on phones): put many small pictures on one sheet. |
+
+## A game that fills the screen
+
+`plot.hud` is a canvas of your own over the whole game: darts seen from the oche, a pool table from above, a slot machine. You draw it in
+`plot.js` as you draw a screen, and the game puts it on the player's screen as fast as it draws its own picture. While it is open the
+game's own buttons are put away, the player stands where they are, and every key and every press on it is yours.
+
+```js
+// Pool: E at the table opens the hud. Drag back from the cue ball to aim, let go to shoot.
+const table = plot.box({ at: [0, 0.8, 0], size: [2.6, 0.2, 1.4], color: '#0a5c36' })
+// A page opened before the hud was added has no plot.hud: ask first, or your whole plot fails there.
+const hud = plot.hud ? plot.hud({ pixels: plot.me.tall ? [720, 1280] : [1280, 720] }) : null
+let aim = null // { from, to } while a finger or the mouse is pressed
+table.use('play pool', () => (hud ? hud.open() : plot.say('Reload the page to play pool')))
+hud?.opened(on => { if (!on) aim = null })
+plot.input(e => {
+  if (!e.hud) return
+  if (e.key === 'fire' && e.down) aim = { from: e.at, to: e.at }
+  if (e.key === 'move' && e.down && aim) aim.to = e.at
+  if (e.key === 'fire' && !e.down && aim) { shoot(aim.from[0] - aim.to[0], aim.from[1] - aim.to[1]); aim = null }
+})
+plot.frame(dt => {
+  const c = hud?.ctx; if (!c || !hud.on) return
+  c.fillStyle = '#0a5c36'; c.fillRect(0, 0, hud.width, hud.height)
+  if (aim) { c.strokeStyle = '#fff'; c.lineWidth = 3; c.beginPath(); c.moveTo(...aim.from); c.lineTo(...aim.to); c.stroke() }
+  hud.show()
+})
+```
+
+| | |
+|---|---|
+| `plot.hud({ pixels, back })` | The hud. A page a player opened before the hud was added has no `plot.hud`, and calling it there stops your plot for them: write `if (plot.hud)` round what uses it, as above. `pixels` [width, height], up to 1920 on a side; on a phone at most 1280, and then you get fewer pixels in the same shape, so lay out from `hud.width` and `hud.height`, never from fixed numbers. `back` is the colour behind and around it, `'#000'` unless you say; `null` lets the game's own picture show wherever you drew nothing, for a crosshair over your own camera (`plot.view`). It is shown whole, as big as fits under the game's bar. One at a time: ask again and the one before is gone. `plot.me.tall` says the player's window is upright (a phone held that way), for a hud of that shape. |
+| `hud.canvas`, `hud.ctx`, `hud.width`, `hud.height`, `hud.show()` | A 2D canvas, as a screen's (null only in a browser too old to draw outside the page). `show()` puts what is on it on the player's screen: call it each frame you drew something new. There is no 15-a-second limit here: the newest goes on the screen each time the game draws. With a `back` colour the game stops drawing its own world behind your hud, so all of the frame is yours; with `back: null` both are drawn, so keep such a hud light. |
+| `hud.open()` | Pops it up. Only within 4 seconds of the player pressing E at one of your things (or picking in a list that E opened), and once for each E: after it closes it takes a new E. Not while they fly or lie knocked out. `hud.opened(on => ...)` is told `true` when it is up, and `false` when it closes or could not open. `hud.on` says whether it is open. |
+| `hud.close()` | Close it from your code: the game is over. The player closes it with Esc or the × on the game's bar, and stepping or being thrown off, the menu and your plot stopping close it too. When the player closed it, their view and legs are their own again as after any Esc, and for 5 seconds your `hold` and `view` do nothing. |
+| presses | `plot.input` gets `{ key: 'fire', down, hud: true, at: [x, y], finger }` when a press on the hud begins and when it ends. `at` is in the hud's pixels; it can be past an edge when a press is dragged off. `finger` is 0 for the mouse or the first finger, then 1, 2, 3: two fingers are two presses, for aim and power. |
+| moves | `{ key: 'move', hud: true, at, by, down, from, finger }` as the mouse or a finger goes over it, once a frame at most: `by` is how far since the last one, `down` whether it is pressed, and while it is, `from` is where that press began. A mouse that is not pressed still moves: aim with it. |
+| keys | up, down, left, right, jump, use (E or Enter) and escape, each with `hud: true`. No other key is told, and nothing the player types: a hud has no words to ask for. |
+| coins | `plot.charge` as always, within 4 seconds of a press or a key on the hud. The game asks, in its own box over your hud, with your plot's name: until the player answers, your picture stands still and dim and you hear nothing, and the box takes no answer until they have stopped pressing for a moment. Show the price on the hud before you ask, and ask when the player chose to pay, never in the middle of play. A mouse going over the hud, or a key let go, is not a press: `charge` needs one that began. `plot.choose` is not shown over a hud: draw your own menu. |
+| pictures | `plot.picture` bitmaps draw on `hud.ctx` as on a screen. `plot.stat` and `plot.meter` are put away with the game's other chips while it is open: draw your own score. |
+
+The game's bar stays above your hud, with your plot's name and the ×, and your picture never covers it. A hud may not look like the game's
+own screens or anything of the wallet's: no sign-in, no balances made to look like the game's, no box that looks like the one that asks for
+coins, no keyboard and nothing that asks for words, codes or keys, no web addresses and no QR codes, and nothing that flashes the whole
+screen fast. A game of chance that takes coins must show its odds before the player pays and must pay as it shows; prizes are coins or
+your plot's own items, never $PARTY or SOL.
 
 ## Things to keep
 
