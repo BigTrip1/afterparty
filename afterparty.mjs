@@ -96,11 +96,46 @@ export function shopIn(about, files = null) {
   return { items }
 }
 /** How big a plot is, in metres: wide, high and deep. A double one is two with the 6 m road between them. */
+/** Games of chance for coins, from the "draws" in plot.json: { draws: { id: { name, coins, prizes: { id: { name, chance, coins } } } } }, {} when it has
+ *  none, or { problem }. coins: what one go costs, and what each prize pays (0, or left out, for nothing won). The host takes the price and the
+ *  prizes from here and rolls itself, so neither the plot's code nor a changed game can choose what is won. most: the most one prize may pay. */
+export const DRAWS = { draws: 6, prizes: 12, price: 1_000, prize: 100, name: 40 }
+export function drawsIn(about, most = DRAWS.prize) {
+  const s = about?.draws; if (s === undefined || s === null) return {}
+  const bad = problem => ({ problem: `plot.json: ${problem}` }); if (typeof s !== 'object' || Array.isArray(s)) return bad('"draws" is { "an-id": { "name": ..., "coins": 20, "prizes": { ... } } }')
+  const named = (id, name) => !/^[a-z][a-z0-9-]{0,29}$/.test(id) || id === 'constructor' ? `"${String(id).slice(0, 40)}" in the draws needs a plain id: small letters, digits and -, starting with a letter` : typeof name !== 'string' || !name.trim() || name.length > DRAWS.name || /[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/.test(name) ? `${id} needs a "name" of 1 to ${DRAWS.name} characters` : ''
+  const ids = Object.keys(s), draws = {}; if (!ids.length) return {}
+  if (ids.length > DRAWS.draws) return bad(`at most ${DRAWS.draws} draws`)
+  for (const id of ids) {
+    const { name, coins, prizes } = s[id] ?? {}, wrong = named(id, name); if (wrong) return bad(wrong)
+    if (!Number.isSafeInteger(coins) || coins < 1 || coins > DRAWS.price) return bad(`${id} needs "coins", what one go costs: a whole number from 1 to ${DRAWS.price.toLocaleString('en')}`)
+    const list = prizes && typeof prizes === 'object' && !Array.isArray(prizes) ? Object.entries(prizes) : []
+    if (list.length < 2 || list.length > DRAWS.prizes) return bad(`${id}: "prizes" is 2 to ${DRAWS.prizes} prizes, { "an-id": { "name": ..., "chance": 25, "coins": 40 } }`)
+    const odds = {}; let sum = 0, pays = false
+    for (const [k, x] of list) {
+      const no = named(k, x?.name); if (no) return bad(`${id}: ${no}`)
+      const c = Math.round(x.chance * 100); if (!(c >= 1) || Math.abs(c - x.chance * 100) > 1e-6) return bad(`${id}: ${k} needs a "chance" in percent, from 0.01, with at most two decimals`)
+      const n = x.coins ?? 0; if (!Number.isSafeInteger(n) || n < 0 || n > most) return bad(`${id}: ${k} pays "coins" from 0 to ${most}, the most one prize may be`)
+      sum += c; pays ||= n > 0; odds[k] = { name: x.name.trim(), chance: c / 100, coins: n }
+    }
+    if (sum !== 10_000) return bad(`the chances of ${id} come to ${sum / 100}%, not 100%`)
+    if (!pays) return bad(`${id} never pays anything: give at least one prize "coins"`)
+    draws[id] = { name: name.trim(), coins, prizes: odds }
+  }
+  return { draws }
+}
+/** Which prize a roll wins: the prizes laid end to end in the order they are listed, each as long as its chance, and roll (0 up to 1) a spot on
+ *  that line. The same in the game (game/src/core/plots/rules.ts), which works every result out again. */
+export function drawn(prizes, roll) {
+  let at = roll * 10_000
+  for (const [k, x] of Object.entries(prizes)) if ((at -= Math.round(x.chance * 100)) < 0) return k
+  return Object.keys(prizes).at(-1)
+}
 export const sizeOf = double => [double ? 54 : 24, 32, 24]
 /** When the guide last changed in a way a builder should hear about. Kits send theirs, so the game can tell an old one what is new. */
-export const GUIDE_DATE = '2026-12-19 22:00'
+export const GUIDE_DATE = '2026-12-19 23:00'
 /** What is new since then, in a line or two: shown to kits whose guide is older, when they push or ask for the status. */
-export const NEWS = `New for plots (${GUIDE_DATE}): plot.hud, a game that fills the player's screen. const hud = plot.hud({ pixels: [1280, 720] }) is a canvas of your own over the whole game, drawn as fast as the game draws; hud.open() pops it up after the player's E at one of your things, the game's buttons are put away, and every key and every press, drag and finger on it comes to plot.input ({ hud: true, at, finger, from, by }, with the new key 'move'). Esc or the game's × closes it. plot.view({ at, look, fov, lock: true }) keeps the player's own looking about from turning anything, and fov may go down to 15. While you hold the player still, E comes to plot.input as 'use'. plot.me.tall says their window is upright, for a hud of that shape. Download the kit again and run \`node afterparty.mjs guide\`: see "A game that fills the screen". Before that: games, screens and menus. plot.view can now look from a spot of yours, or follow the player ({ at, look } or { follow }), for first-person games; plot.hold keeps them still. plot.screen is a screen you draw on with a canvas: E sits the player down at it, as at the trading desks, and their keys and taps come to plot.input, for a TV, an arcade machine or a shop window. plot.choose shows a short list after E, such as a lift's floors; plot.charge asks for coins in a game; plot.stat and plot.meter show a score or a timer; plot.picture draws your own images; plot.using says which of your kept things the player has in use. Esc or stepping off always gives the player back their view and their legs. And a new kind to keep: hammer (X swings it, and whoever is in front flies). Before that: a version is live the moment you push it. Nothing waits for a person any more: the checks run when you send, and say at once what to put right; the review looks afterwards and takes a version down only if it breaks the rules. You can push again 20 seconds later. Also: something a player keeps can now bounce: the kind "bounce" makes its wearer an exercise ball, anywhere in the world: whoever runs into them bounces off and flies, with a comic burst. A look that is already sold may become one under the same name. What plot.js does (plot.push, plot.frame) stops at the edge of your plot: for an effect that goes with the player across the whole game, give the thing they keep the kind that does it. And as before: a plot can sell things players keep and use anywhere in the world: a boost (X for turbo), a spring (higher jumps), a jetpack, a vape (a hit and turbo), hats and whole-body suits, for coins or for $PARTY, and players keep them in a bag (I). A suit made on the people's bones moves with whoever wears it, and owners colour the parts named paint. To read how: download the kit again from your game address (curl -fsSL <game address>build/afterparty.mjs -o afterparty.mjs), run "node afterparty.mjs guide" and read "Things to keep" in AFTERPARTY.md.`
+export const NEWS = `New for plots (${GUIDE_DATE}): plot.draw, games of chance for coins that the game rolls. List each one in plot.json under "draws" (what a go costs, and every prize with its chance and its coins) and call plot.draw('slots', r => ...): the game shows the odds, asks, rolls and moves the coins, and your code shows what won. Chance that takes coins goes through it and nothing else. Also plot.hud, a game that fills the player's screen. const hud = plot.hud({ pixels: [1280, 720] }) is a canvas of your own over the whole game, drawn as fast as the game draws; hud.open() pops it up after the player's E at one of your things, the game's buttons are put away, and every key and every press, drag and finger on it comes to plot.input ({ hud: true, at, finger, from, by }, with the new key 'move'). Esc or the game's × closes it. plot.view({ at, look, fov, lock: true }) keeps the player's own looking about from turning anything, and fov may go down to 15. While you hold the player still, E comes to plot.input as 'use'. plot.me.tall says their window is upright, for a hud of that shape. Download the kit again and run \`node afterparty.mjs guide\`: see "A game that fills the screen". Before that: games, screens and menus. plot.view can now look from a spot of yours, or follow the player ({ at, look } or { follow }), for first-person games; plot.hold keeps them still. plot.screen is a screen you draw on with a canvas: E sits the player down at it, as at the trading desks, and their keys and taps come to plot.input, for a TV, an arcade machine or a shop window. plot.choose shows a short list after E, such as a lift's floors; plot.charge asks for coins in a game; plot.stat and plot.meter show a score or a timer; plot.picture draws your own images; plot.using says which of your kept things the player has in use. Esc or stepping off always gives the player back their view and their legs. And a new kind to keep: hammer (X swings it, and whoever is in front flies). Before that: a version is live the moment you push it. Nothing waits for a person any more: the checks run when you send, and say at once what to put right; the review looks afterwards and takes a version down only if it breaks the rules. You can push again 20 seconds later. Also: something a player keeps can now bounce: the kind "bounce" makes its wearer an exercise ball, anywhere in the world: whoever runs into them bounces off and flies, with a comic burst. A look that is already sold may become one under the same name. What plot.js does (plot.push, plot.frame) stops at the edge of your plot: for an effect that goes with the player across the whole game, give the thing they keep the kind that does it. And as before: a plot can sell things players keep and use anywhere in the world: a boost (X for turbo), a spring (higher jumps), a jetpack, a vape (a hit and turbo), hats and whole-body suits, for coins or for $PARTY, and players keep them in a bag (I). A suit made on the people's bones moves with whoever wears it, and owners colour the parts named paint. To read how: download the kit again from your game address (curl -fsSL <game address>build/afterparty.mjs -o afterparty.mjs), run "node afterparty.mjs guide" and read "Things to keep" in AFTERPARTY.md.`
 /** The guide the kit writes as AFTERPARTY.md, and the heart of the page at /build/<plot>. */
 export const guideFor = double => `# Building an Afterparty plot
 
@@ -272,6 +307,7 @@ plot.input(e => { if (e.key === 'fire' && e.down && targets.some(t => t.id === e
 | \`screen.use(does, fn)\` | E sits the player at it: the camera goes up to it and the game's buttons are put away. Their keys and taps go to \`plot.input\`, with \`screen\` set to its \`id\` and \`at\` the pixel they tapped. Esc, or the close button, stands them up. \`screen.opened(on => ...)\` says when they sit down and leave; \`screen.close()\` stands them up from your code. |
 | \`plot.choose(title, options, pick)\` | A short list (up to ${LIMITS.choices}, ${LIMITS.choice} characters each) beside where E is shown; 1 to ${LIMITS.choices} on the keyboard or a tap picks. \`pick(i)\` gets the number, or -1 if they walked off or pressed Esc. Only within ${LIMITS.acted} seconds of the player pressing E on your plot, picking in one of its lists, or pressing at one of its screens: not after keys it hears in the world. |
 | \`plot.charge(coins, what, done)\` | Ask the player for coins for something in a game or on a screen: the game shows what and how much, they say yes or no ("No" comes first, and nothing is picked in its first moment), and \`done(true)\` once paid into your till. Coins only, up to ${LIMITS.price.toLocaleString('en')}, and only just after they did something, as with \`choose\`. For something on a thing, \`thing.use(..., { price })\` is simpler. |
+| \`plot.draw(name, done, { show })\` | A go at a game of chance for coins: slots, a wheel, a scratch card. List it in \`plot.json\`: \`"draws": { "slots": { "name": "Slots", "coins": 20, "prizes": { "jackpot": { "name": "Jackpot", "chance": 1, "coins": 100 }, "pair": { "name": "A pair", "chance": 19, "coins": 30 }, "nothing": { "name": "Nothing", "chance": 80 } } } }\` (up to ${DRAWS.draws} draws, 2 to ${DRAWS.prizes} prizes each, chances in percent that come to 100, a go from 1 to ${DRAWS.price.toLocaleString('en')} coins, a prize up to ${DRAWS.prize}). Then \`plot.draw('slots', r => { if (r.ok) spin(r.prize) })\`, just after the player did something, as with \`charge\`. The game shows the price and every prize with its chance, asks, and on yes the game host rolls, takes the price into your till and pays the prize out of it; \`done\` hears \`{ ok, prize, coins, why }\`, \`prize\` being the id that won, to show however you like. Your code never picks the result. \`why\` when there was no go: \`'no'\` (they said no), \`'short'\`, \`'till'\` (your till must hold the top prize before anyone can play: keep it filled), \`'enough'\` (that player has won all one person may from your plot this hour), \`'yours'\` (you cannot win from your own till; the preview rolls for you). The game says a win in its own words \`show\` seconds later (0 to 6, 2 unless said): time for your reels to stop. |
 | \`plot.hold(on)\` | \`true\` keeps the player where they are: for a seat, a scene, a game played with the keys. \`false\` lets them walk. Esc lets them go too, and for ${LIMITS.calm} seconds after it your \`hold(true)\` and \`view\` do nothing. |
 | \`plot.input(fn, { fire })\` | Their keys, while they are on the plot: \`fn({ key, down, screen, at, hit, point })\`. \`key\` is up, down, left, right (arrows or WASD), jump (Space), use (E or Enter: at a screen, on the hud, or while you \`hold\` them; walking about, E stays the game's), fire, escape, and move (on the hud). With \`{ fire: 'shoot' }\`, a click (or a button with that word on phones) is \`fire\`, with \`hit\`, the \`id\` of the thing of yours it hit, and \`point\`, where. Without a screen open, their keys still move them as always unless you \`hold\` them. |
 | \`plot.stat(label, value)\`, \`plot.meter(label, fraction, text)\` | A score or a timer at the top left while they are on the plot: \`plot.stat('Score', 12)\`, \`plot.meter('Time', 0.4, '12 s')\`. \`null\` takes it away. At most ${LIMITS.chips} together. |
@@ -320,8 +356,9 @@ plot.frame(dt => {
 The game's bar stays above your hud, with your plot's name and the ×, and your picture never covers it. A hud may not look like the game's
 own screens or anything of the wallet's: no sign-in, no balances made to look like the game's, no box that looks like the one that asks for
 coins, no keyboard and nothing that asks for words, codes or keys, no web addresses and no QR codes, and nothing that flashes the whole
-screen fast. A game of chance that takes coins must show its odds before the player pays and must pay as it shows; prizes are coins or
-your plot's own items, never $PARTY or SOL.
+screen fast. A game of chance that takes coins goes through \`plot.draw\`, on a hud as anywhere: the odds are in your plot.json, the game shows
+them and rolls, and your picture shows what it rolled. Taking coins with \`plot.charge\` or a price and then deciding by Math.random what the
+player gets is refused. Prizes are coins from your till, never $PARTY or SOL.
 
 ## Things to keep
 
@@ -435,6 +472,7 @@ export interface Plot {
   hud(o?: { pixels?: [number, number]; back?: string | null }): Hud
   choose(title: string, options: string[], pick: (i: number) => void): void
   charge(coins: number, what: string, done: (ok: boolean) => void): void
+  draw(name: string, done: (r: { ok: boolean; prize: string; coins: number; why: string }) => void, o?: { show?: number }): void
   stat(label: string, value: string | number | null): void
   meter(label: string, fraction: number | null, text?: string): void
   hold(on: boolean): void
@@ -531,6 +569,7 @@ export function checkFiles(list, read) {
         }
       }
       const s = shopIn(j, list); if (s.problem) problems.push(s.problem)
+      const d = drawsIn(j); if (d.problem) problems.push(d.problem)
       // Something worn is loaded by everyone near whoever wears it, phones too: its model is kept light.
       const kept = j.items && typeof j.items === 'object' && !Array.isArray(j.items) ? Object.entries(j.items) : []
       for (const [k, o] of [...kept, ...Object.entries(s.items ?? {}).filter(([, x]) => x.gear).map(([k, x]) => [k, x.gear])]) {
@@ -570,7 +609,7 @@ async function tryRun(double) {
     sound() {}, say() {}, push() {}, place() {}, view() {}, owns: () => false, using: () => false, till: PLOT_TILL,
     screen: (o = {}) => { if (++counts.screens > LIMITS.screens) errors.push(`more than ${LIMITS.screens} screens`); const [w, h] = Array.isArray(o.pixels) ? o.pixels : [320, 180], ctx = new Proxy({}, { get: (c, k) => (k in c ? c[k] : () => ({})), set: (c, k, v) => { c[k] = v; return true } }); return Object.assign(thing(), { canvas: { width: w, height: h, getContext: () => ctx }, ctx, width: w, height: h, show() { return this }, opened() { return this }, close() {} }) },
     hud: (o = {}) => { const a = Array.isArray(o.pixels) ? o.pixels : [1280, 720], k = Math.min(1, LIMITS.hud / Math.max(Number(a[0]) || 1280, Number(a[1]) || 720)), w = Math.max(16, Math.round((Number(a[0]) || 1280) * k)), h = Math.max(16, Math.round((Number(a[1]) || 720) * k)), ctx = new Proxy({}, { get: (c, key) => (key in c ? c[key] : () => ({})), set: (c, key, v) => { c[key] = v; return true } }); return { canvas: { width: w, height: h, getContext: () => ctx }, ctx, width: w, height: h, on: false, open() { return this }, show() { return this }, opened() { return this }, close() {} } },
-    choose() {}, charge() {}, stat() {}, meter() {}, hold() {}, input() {}, picture: (f, fn) => { pictures.add(String(f)); if (pictures.size > LIMITS.pictures && errors.every(e => !e.includes('pictures'))) errors.push(`more than ${LIMITS.pictures} pictures: put them on one sheet`); fn?.(null) }, pay() {}, enter: f => enters.push(f), leave() {}, frame: f => frames.push(f), changed() {}, send() {}, heard() {},
+    choose() {}, charge() {}, draw() {}, stat() {}, meter() {}, hold() {}, input() {}, picture: (f, fn) => { pictures.add(String(f)); if (pictures.size > LIMITS.pictures && errors.every(e => !e.includes('pictures'))) errors.push(`more than ${LIMITS.pictures} pictures: put them on one sheet`); fn?.(null) }, pay() {}, enter: f => enters.push(f), leave() {}, frame: f => frames.push(f), changed() {}, send() {}, heard() {},
     every: (s, f) => { const t = { at: Math.max(0.05, s), every: Math.max(0.05, s), f }; timers.push(t); return () => timers.splice(timers.indexOf(t), 1) },
     after: (s, f) => { const t = { at: s, every: 0, f }; timers.push(t); return () => timers.splice(timers.indexOf(t), 1) },
     keep: (k, v) => { if (!/^[\w.-]{1,40}$/.test(k)) throw new Error(`a kept value needs a plain name, not ${JSON.stringify(k)}`); if (v !== null && JSON.stringify(v).length > LIMITS.value) throw new Error(`${k} is too big to keep`); kept.set(k, v) }, kept: k => kept.get(k),
@@ -599,9 +638,9 @@ export function preview({ dir = here, host, double = false, port = 4400, quiet =
       if (q.method !== 'GET') return r.writeHead(405).end()
       if (!path) return r.writeHead(302, { location: `/preview.html${double ? '?double' : ''}` }).end()
       if (path === 'plots/index.json') {
-        let name = 'Your plot', shop, items = {}
-        try { const j = JSON.parse(readFileSync(join(dir, 'plot.json'), 'utf8')); name = j.name || name; shop = shopIn(j).items; for (const [k, o] of Object.entries(j.items ?? {})) if (!itemWrong(o)) items[k] = { ...o, v, sold: true } } catch { /* none */ }
-        return r.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' }).end(JSON.stringify({ plots: [{ id: 1, v, name, owner: '', till: PLOT_TILL, items, ...(shop ? { shop, open: true } : {}) }] }))
+        let name = 'Your plot', shop, draws, items = {}
+        try { const j = JSON.parse(readFileSync(join(dir, 'plot.json'), 'utf8')); name = j.name || name; shop = shopIn(j).items; draws = drawsIn(j).draws; for (const [k, o] of Object.entries(j.items ?? {})) if (!itemWrong(o)) items[k] = { ...o, v, sold: true } } catch { /* none */ }
+        return r.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' }).end(JSON.stringify({ plots: [{ id: 1, v, name, owner: '', till: PLOT_TILL, items, ...(shop ? { shop, open: true } : {}), ...(draws ? { draws } : {}) }] }))
       }
       const m = /^plots\/1\/v\d+\/(.+)$/.exec(path)
       if (m) { if (!UPLOAD.test(m[1]) || !existsSync(join(dir, m[1]))) return r.writeHead(404).end(); return r.writeHead(200, { 'content-type': types[extname(m[1])], 'cache-control': 'no-store' }).end(readFileSync(join(dir, m[1]))) }

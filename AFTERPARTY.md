@@ -3,7 +3,7 @@
 Afterparty is a multiplayer game in the browser that an AI swarm builds from what players ask for. Its world has plots: pieces of land
 that belong to someone, who builds on them with code. This folder is one plot. Everything on it comes from `plot.js`.
 
-**New (2026-12-19 22:00):** a game that fills the screen. `plot.hud` is a canvas of your own over the whole game, opened by the player's E, with
+**New (2026-12-19 23:00):** a game that fills the screen. `plot.hud` is a canvas of your own over the whole game, opened by the player's E, with
 their presses, drags and keys coming to `plot.input`: darts, pool, a slot machine, played like a game on a phone. See "A game that fills the
 screen" below.
 
@@ -168,6 +168,7 @@ plot.input(e => { if (e.key === 'fire' && e.down && targets.some(t => t.id === e
 | `screen.use(does, fn)` | E sits the player at it: the camera goes up to it and the game's buttons are put away. Their keys and taps go to `plot.input`, with `screen` set to its `id` and `at` the pixel they tapped. Esc, or the close button, stands them up. `screen.opened(on => ...)` says when they sit down and leave; `screen.close()` stands them up from your code. |
 | `plot.choose(title, options, pick)` | A short list (up to 9, 40 characters each) beside where E is shown; 1 to 9 on the keyboard or a tap picks. `pick(i)` gets the number, or -1 if they walked off or pressed Esc. Only within 4 seconds of the player pressing E on your plot, picking in one of its lists, or pressing at one of its screens: not after keys it hears in the world. |
 | `plot.charge(coins, what, done)` | Ask the player for coins for something in a game or on a screen: the game shows what and how much, they say yes or no ("No" comes first, and nothing is picked in its first moment), and `done(true)` once paid into your till. Coins only, up to 100,000, and only just after they did something, as with `choose`. For something on a thing, `thing.use(..., { price })` is simpler. |
+| `plot.draw(name, done, { show })` | A go at a game of chance for coins: slots, a wheel, a scratch card. List it in `plot.json`: `"draws": { "slots": { "name": "Slots", "coins": 20, "prizes": { "jackpot": { "name": "Jackpot", "chance": 1, "coins": 100 }, "pair": { "name": "A pair", "chance": 19, "coins": 30 }, "nothing": { "name": "Nothing", "chance": 80 } } } }` (up to 6 draws, 2 to 12 prizes each, chances in percent that come to 100, a go from 1 to 1,000 coins, a prize up to 100). Then `plot.draw('slots', r => { if (r.ok) spin(r.prize) })`, just after the player did something, as with `charge`. The game shows the price and every prize with its chance, asks, and on yes the game host rolls, takes the price into your till and pays the prize out of it; `done` hears `{ ok, prize, coins, why }`, `prize` being the id that won, to show however you like. Your code never picks the result. `why` when there was no go: `'no'` (they said no), `'short'`, `'till'` (your till must hold the top prize before anyone can play: keep it filled), `'enough'` (that player has won all one person may from your plot this hour), `'yours'` (you cannot win from your own till; the preview rolls for you). The game says a win in its own words `show` seconds later (0 to 6, 2 unless said): time for your reels to stop. |
 | `plot.hold(on)` | `true` keeps the player where they are: for a seat, a scene, a game played with the keys. `false` lets them walk. Esc lets them go too, and for 5 seconds after it your `hold(true)` and `view` do nothing. |
 | `plot.input(fn, { fire })` | Their keys, while they are on the plot: `fn({ key, down, screen, at, hit, point })`. `key` is up, down, left, right (arrows or WASD), jump (Space), use (E or Enter: at a screen, on the hud, or while you `hold` them; walking about, E stays the game's), fire, escape, and move (on the hud). With `{ fire: 'shoot' }`, a click (or a button with that word on phones) is `fire`, with `hit`, the `id` of the thing of yours it hit, and `point`, where. Without a screen open, their keys still move them as always unless you `hold` them. |
 | `plot.stat(label, value)`, `plot.meter(label, fraction, text)` | A score or a timer at the top left while they are on the plot: `plot.stat('Score', 12)`, `plot.meter('Time', 0.4, '12 s')`. `null` takes it away. At most 4 together. |
@@ -216,8 +217,9 @@ plot.frame(dt => {
 The game's bar stays above your hud, with your plot's name and the ×, and your picture never covers it. A hud may not look like the game's
 own screens or anything of the wallet's: no sign-in, no balances made to look like the game's, no box that looks like the one that asks for
 coins, no keyboard and nothing that asks for words, codes or keys, no web addresses and no QR codes, and nothing that flashes the whole
-screen fast. A game of chance that takes coins must show its odds before the player pays and must pay as it shows; prizes are coins or
-your plot's own items, never $PARTY or SOL.
+screen fast. A game of chance that takes coins goes through `plot.draw`, on a hud as anywhere: the odds are in your plot.json, the game shows
+them and rolls, and your picture shows what it rolled. Taking coins with `plot.charge` or a price and then deciding by Math.random what the
+player gets is refused. Prizes are coins from your till, never $PARTY or SOL.
 
 ## Things to keep
 

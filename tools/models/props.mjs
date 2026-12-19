@@ -89,6 +89,29 @@ export function poolTable(m) {
   m.box('mahogany', [-W + 0.06, top - 0.38, -L + 0.06], [W - 0.06, top - 0.16, L - 0.06], '#1a0c08')
 }
 
+/** A steel-tip dart, about 36 cm: tip at +z (into the board), flights at -z. Origin is where the point meets the barrel. */
+export function dart(m) {
+  const STEEL = '#d4d8de', TUNG = '#2c3038', RING = '#e6bd5e', STEM = '#9aa3ad', RED = '#e01838', INK = '#14080c'
+  m.cyl('chrome', [0, 0, 0], 0.0068, 0.058, STEEL, { axis: 'z', r2: 0.0011, seg: 8, caps: 'top' })
+  m.cyl('chrome', [0, 0, -0.01], 0.0074, 0.01, STEEL, { axis: 'z', seg: 8, caps: 'none' })
+  m.cyl('brushed', [0, 0, -0.092], 0.0124, 0.082, TUNG, { axis: 'z', seg: 10, r2: 0.011 })
+  for (const z of [-0.018, -0.036, -0.054, -0.072]) {
+    m.cyl('chrome', [0, 0, z], 0.0134, 0.0055, RING, { axis: 'z', seg: 10, caps: 'none' })
+  }
+  m.cyl('chrome', [0, 0, -0.104], 0.007, 0.014, RING, { axis: 'z', seg: 8 })
+  m.cyl('chrome', [0, 0, -0.208], 0.0044, 0.104, STEM, { axis: 'z', seg: 8, caps: 'none' })
+  m.cyl('chrome', [0, 0, -0.218], 0.0052, 0.01, STEM, { axis: 'z', seg: 8 })
+  const z0 = -0.2, z1 = -0.348, y = 0.036
+  const vane = (rz, a, b) => m.group({ rz }, () => {
+    m.face('leaf', [[0, 0.001, z0], [0, y, z1 + 0.028], [0, 0.001, z1]], a)
+    m.face('leaf', [[0, -0.001, z0], [0, -0.001, z1], [0, -y, z1 + 0.028]], a)
+    m.face('leaf', [[0, 0.001, z0], [0, y * 0.55, z1 + 0.04], [0, 0.001, z1 + 0.09]], b)
+    m.face('leaf', [[0, -0.001, z0], [0, -0.001, z1 + 0.09], [0, -y * 0.55, z1 + 0.04]], b)
+  })
+  vane(0, RED, INK)
+  vane(90, RED, INK)
+}
+
 /** The dartboard, about its middle and facing +z: 1.2 m across so it can be read from the throwing line, in a black case with a ring of white light. */
 export function dartboard(m) {
   const s = BOARD.reach / 0.98, edge = 0.78

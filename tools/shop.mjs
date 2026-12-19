@@ -2,7 +2,7 @@
 // Writes the shop of plot.json from tools/shop-draft.json, leaving out what is not open, and keeps the "items" block.
 import { readFileSync, writeFileSync } from 'node:fs'
 const root = new URL('../', import.meta.url), open = new Set(process.argv.slice(2))
-const GROUPS = { drinks: ['mint-cooler', 'sunset-punch', 'pool-spritz'], darts: ['darts-game'], pool: ['pool-game'], roulette: ['roulette-game'] }
+const GROUPS = { drinks: ['mint-cooler', 'sunset-punch', 'pool-spritz'], darts: ['darts-game'], pool: ['pool-game'], roulette: [] }
 for (const name of open) if (!Object.hasOwn(GROUPS, name)) throw new Error(`no such group: ${name}`)
 const draft = JSON.parse(readFileSync(new URL('tools/shop-draft.json', root), 'utf8'))
 const current = JSON.parse(readFileSync(new URL('plot.json', root), 'utf8'))

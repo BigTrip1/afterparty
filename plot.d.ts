@@ -59,6 +59,7 @@ export interface Plot {
   hud(o?: { pixels?: [number, number]; back?: string | null }): Hud
   choose(title: string, options: string[], pick: (i: number) => void): void
   charge(coins: number, what: string, done: (ok: boolean) => void): void
+  draw(name: string, done: (r: { ok: boolean; prize: string; coins: number; why: string }) => void, o?: { show?: number }): void
   stat(label: string, value: string | number | null): void
   meter(label: string, fraction: number | null, text?: string): void
   hold(on: boolean): void

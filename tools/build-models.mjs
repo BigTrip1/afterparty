@@ -9,7 +9,8 @@ import { makeTextures, MATERIALS } from './lib/textures.mjs'
 import { solidList, APARTMENTS } from './models/layout.mjs'
 import { tower } from './models/tower.mjs'
 import { front } from './models/front.mjs'
-import { palm, host, poolTable, dartboard, supercar } from './models/props.mjs'
+import { palm, host, poolTable, dartboard, dart, supercar } from './models/props.mjs'
+import { pyramid } from './models/pyramid.mjs'
 import { guard, shades, suit, ticket } from './models/people.mjs'
 import { slot, chair, rouletteTable, rouletteWheel } from './models/casino.mjs'
 import { lobby, club, apartment, roof, HOMES } from './models/interiors.mjs'
@@ -27,7 +28,7 @@ const models = {
   'home-b': m => apartment(m, solid, APARTMENTS[1], HOMES.b),
   'home-ph': m => apartment(m, solid, APARTMENTS[2], HOMES.ph),
   roof: m => roof(m, solid),
-  palm, host, 'pool-table': poolTable, dartboard, supercar,
+  palm, host, 'pool-table': poolTable, dartboard, dart, supercar, pyramid,
   guard, shades, suit, ticket, slot, chair, 'roulette-table': rouletteTable, 'roulette-wheel': rouletteWheel,
 }
 

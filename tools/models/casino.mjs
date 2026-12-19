@@ -62,7 +62,7 @@ const REDS = new Set([1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32,
 /** European wheel order, clockwise from 0. */
 const WHEEL = [0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26]
 
-/** Felt table, origin at the feet, long side along +z. Six even-money zones; the wheel sits in plot.js at the +z end. */
+/** Felt table, origin at the feet, long side along +z. European 0 and 1-36 plus even money. Wheel at +z. */
 export function rouletteTable(m) {
   const top = 0.82, hw = 0.58, hl = 1.25, wood = '#1a0e08'
   m.box('mahogany', [-hw - 0.08, 0, -hl - 0.08], [hw + 0.08, top - 0.04, hl + 0.08], wood)
@@ -70,15 +70,22 @@ export function rouletteTable(m) {
   m.box('chrome', [-hw - 0.09, top - 0.02, -hl - 0.09], [hw + 0.09, top + 0.03, -hl], GOLD)
   m.box('chrome', [-hw - 0.09, top - 0.02, hl], [hw + 0.09, top + 0.03, hl + 0.09], GOLD)
   for (const s of [-1, 1]) m.box('chrome', [s * (hw + 0.04) - 0.05, top - 0.02, -hl], [s * (hw + 0.04) + 0.05, top + 0.03, hl], GOLD)
-  const zones = [
-    { x0: -0.5, x1: -0.02, z0: 0.02, z1: 0.36, mat: 'glowRed', col: RED },
-    { x0: 0.02, x1: 0.5, z0: 0.02, z1: 0.36, mat: 'paint', col: '#15151a' },
-    { x0: -0.5, x1: -0.02, z0: -0.38, z1: -0.04, mat: 'glowGold', col: GOLD },
-    { x0: 0.02, x1: 0.5, z0: -0.38, z1: -0.04, mat: 'glowTeal', col: TEAL },
-    { x0: -0.5, x1: -0.02, z0: -0.78, z1: -0.44, mat: 'glowPink', col: PINK },
-    { x0: 0.02, x1: 0.5, z0: -0.78, z1: -0.44, mat: 'glowWhite', col: WHITE },
+  m.box('glowTeal', [-0.4, top, 0.26], [0.4, top + 0.012, 0.38], '#0b8a3a', { skip: 'd' })
+  for (let n = 1; n <= 36; n++) {
+    const col = n % 3 === 1 ? 0 : n % 3 === 2 ? 1 : 2, row = Math.floor((n - 1) / 3)
+    const x0 = -0.4 + col * 0.27, z1 = 0.25 - row * 0.088, z0 = z1 - 0.082
+    const red = REDS.has(n)
+    m.box(red ? 'glowRed' : 'paint', [x0, top, z0], [x0 + 0.25, top + 0.012, z1], red ? RED : '#15151a', { skip: 'd' })
+  }
+  const even = [
+    { x0: -0.4, x1: -0.14, z0: -1.12, z1: -0.96, mat: 'glowPink', col: PINK },
+    { x0: -0.12, x1: 0.12, z0: -1.12, z1: -0.96, mat: 'glowGold', col: GOLD },
+    { x0: 0.14, x1: 0.4, z0: -1.12, z1: -0.96, mat: 'glowRed', col: RED },
+    { x0: -0.4, x1: -0.14, z0: -0.94, z1: -0.82, mat: 'paint', col: '#15151a' },
+    { x0: -0.12, x1: 0.12, z0: -0.94, z1: -0.82, mat: 'glowTeal', col: TEAL },
+    { x0: 0.14, x1: 0.4, z0: -0.94, z1: -0.82, mat: 'glowWhite', col: WHITE },
   ]
-  for (const z of zones) m.box(z.mat, [z.x0, top, z.z0], [z.x1, top + 0.012, z.z1], z.col, { skip: 'd' })
+  for (const z of even) m.box(z.mat, [z.x0, top, z.z0], [z.x1, top + 0.012, z.z1], z.col, { skip: 'd' })
   m.cyl('chrome', [0, top, 0.78], 0.4, 0.04, GOLD, { seg: 14 })
   m.cyl('paint', [0, top + 0.04, 0.78], 0.34, 0.02, '#0a3a28', { seg: 14 })
   for (const x of [-hw + 0.12, hw - 0.12]) for (const z of [-hl + 0.12, hl - 0.12]) {

@@ -86,10 +86,6 @@
       "name": "Game of 8-ball: one rack, solo",
       "party": 90
     },
-    "roulette-game": {
-      "name": "Roulette: even money, one spin",
-      "party": 50
-    },
     "stay-a": {
       "name": "A night in Flamingo suite (this visit)",
       "party": 900
@@ -151,6 +147,21 @@
           "name": "A gold cheer",
           "chance": 5
         }
+      }
+    }
+  },
+  "draws": {
+    "slots": {
+      "name": "The Wet Bandit",
+      "coins": 1,
+      "prizes": {
+        "jackpot": { "name": "Three 7s", "chance": 0.1, "coins": 100 },
+        "three-gems": { "name": "Three gems", "chance": 0.15, "coins": 50 },
+        "three-bells": { "name": "Three bells", "chance": 0.2, "coins": 25 },
+        "three-cherries": { "name": "Three cherries", "chance": 0.4, "coins": 15 },
+        "three-lemons": { "name": "Three lemons", "chance": 0.5, "coins": 10 },
+        "pair": { "name": "Any pair", "chance": 11, "coins": 5 },
+        "nothing": { "name": "Nothing", "chance": 87.65 }
       }
     }
   }
