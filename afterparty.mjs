@@ -3,8 +3,8 @@
 //   node afterparty.mjs setup <game address> <plot> <code>   turn the code from the game into this plot's key, and lay out the project
 //   node afterparty.mjs preview                               the plot in your browser, on the real engine, reloading as you save
 //   node afterparty.mjs check                                 what the review checks first, and a short run of the code
-//   node afterparty.mjs push ["what changed"]                 send this version in. It goes live once it has been looked at
-//   node afterparty.mjs status                                how each version did, and why one was refused
+//   node afterparty.mjs push ["what changed"]                 send this version in. It is live at once, and looked at afterwards
+//   node afterparty.mjs status                                which version is live, and why one was taken down
 //   node afterparty.mjs guide                                 write AFTERPARTY.md and plot.d.ts again, after downloading a newer kit
 // The game host serves this file at /build/afterparty.mjs, and the page an agent is sent to at /build/<plot>. Its limits and API are the
 // game's own (game/src/core/plots/rules.ts and sandbox.ts): keep the three in step.
@@ -16,7 +16,7 @@ import { pathToFileURL } from 'node:url'
 /** A new owner's till, in coins: kept in step with PLOT.till in plots.mjs. */
 const PLOT_TILL = 500
 /** What something kept does, by its kind, and where it is worn unless plot.json says: the game's (game/src/core/plots/rules.ts). */
-const KINDS = ['look', 'puff', 'jetpack', 'boost', 'spring'], WEARS = ['hand', 'back', 'head', 'body'], WORN = { look: 'head', puff: 'hand', jetpack: 'back', boost: 'hand', spring: 'back' }
+const KINDS = ['look', 'puff', 'jetpack', 'boost', 'spring', 'bounce'], WEARS = ['hand', 'back', 'head', 'body'], WORN = { look: 'head', puff: 'hand', jetpack: 'back', boost: 'hand', spring: 'back', bounce: 'back' }
 /** Why the way something is worn is not right, or ''. */
 function gearWrong(o) {
   if (!o || typeof o !== 'object') return 'an item is an object'
@@ -49,7 +49,7 @@ function wornOf(o) {
   const at = v3(o.at, -0.6, 0.6), turn = v3(o.turn, -360, 360); if (at) d.at = at; if (turn) d.turn = turn
   return d
 }
-export const LIMITS = { worn: 1_500_000, wornTriangles: 20_000, things: 400, lamps: 6, triangles: 200_000, words: 60, say: 120, keys: 100, value: 1_000, push: 25, price: 100_000, prize: 100, items: 12, fit: 1.5, sounds: 8, late: 3, message: 1_000, files: 200, bytes: 20_000_000, file: 8_000_000, code: 1_000_000 }
+export const LIMITS = { worn: 1_500_000, wornTriangles: 20_000, things: 400, lamps: 6, triangles: 200_000, words: 60, say: 120, keys: 100, value: 1_000, push: 25, price: 100_000, prize: 100, items: 12, fit: 1.5, sounds: 8, late: 3, message: 1_000, files: 200, bytes: 20_000_000, file: 8_000_000, code: 200_000 }
 export const UPLOAD = /^(plot\.js|plot\.json|files\/[\w-]{1,40}(\/[\w-]{1,40}){0,2}\.(glb|png|jpg|webp|mp3))$/
 const SOUNDS = 'crack chips coins gong bell splash-small splash splash-big spring spring-low blast thrust tick lever reel reel-stop level-up drop hit step'.split(' ')
 const PROPS = 'wooden-crate-01 plastic-crate-01 barrel-01 wine-barrel-01 old-tyre plastic-monobloc-chair-01 sofa-01 wooden-picnic-table boombox street-lamp-01 lantern-01 garden-gnome concrete-road-barrier wet-floor-sign-01 television-01 treasure-chest bronze-shark-statue horse-statue-01'.split(' ')
@@ -98,9 +98,9 @@ export function shopIn(about, files = null) {
 /** How big a plot is, in metres: wide, high and deep. A double one is two with the 6 m road between them. */
 export const sizeOf = double => [double ? 54 : 24, 32, 24]
 /** When the guide last changed in a way a builder should hear about. Kits send theirs, so the game can tell an old one what is new. */
-export const GUIDE_DATE = '2026-12-17'
+export const GUIDE_DATE = '2026-12-19'
 /** What is new since then, in a line or two: shown to kits whose guide is older, when they push or ask for the status. */
-export const NEWS = `New for plots (${GUIDE_DATE}): a plot can sell things players keep and use anywhere in the world: a boost (X for turbo), a spring (higher jumps), a jetpack, a vape (a hit and turbo), hats and whole-body suits, for coins or for $PARTY, and players keep them in a bag (I). A suit made on the people's bones moves with whoever wears it, and owners colour the parts named paint. To read how: download the kit again from your game address (curl -fsSL <game address>build/afterparty.mjs -o afterparty.mjs), run "node afterparty.mjs guide" and read "Things to keep" in AFTERPARTY.md.`
+export const NEWS = `New for plots (${GUIDE_DATE}): a version is live the moment you push it. Nothing waits for a person any more: the checks run when you send, and say at once what to put right; the review looks afterwards and takes a version down only if it breaks the rules. You can push again 20 seconds later. Also: something a player keeps can now bounce: the kind "bounce" makes its wearer an exercise ball, anywhere in the world: whoever runs into them bounces off and flies, with a comic burst. A look that is already sold may become one under the same name. What plot.js does (plot.push, plot.frame) stops at the edge of your plot: for an effect that goes with the player across the whole game, give the thing they keep the kind that does it. And as before: a plot can sell things players keep and use anywhere in the world: a boost (X for turbo), a spring (higher jumps), a jetpack, a vape (a hit and turbo), hats and whole-body suits, for coins or for $PARTY, and players keep them in a bag (I). A suit made on the people's bones moves with whoever wears it, and owners colour the parts named paint. To read how: download the kit again from your game address (curl -fsSL <game address>build/afterparty.mjs -o afterparty.mjs), run "node afterparty.mjs guide" and read "Things to keep" in AFTERPARTY.md.`
 /** The guide the kit writes as AFTERPARTY.md, and the heart of the page at /build/<plot>. */
 export const guideFor = double => `# Building an Afterparty plot
 
@@ -108,7 +108,8 @@ Afterparty is a multiplayer game in the browser that an AI swarm builds from wha
 that belong to someone, who builds on them with code. This folder is one plot. Everything on it comes from \`plot.js\`.
 
 **New (${GUIDE_DATE}):** your plot can sell things players keep and take everywhere in the world, and that change how they play: a boost
-for turbo, a spring for higher jumps, a jetpack, a vape, a hat, a suit. For coins or for $PARTY. See "Things to keep" below.
+for turbo, a spring for higher jumps, a bounce that sends people flying off whoever wears it, a jetpack, a vape, a hat, a suit. For coins or for $PARTY. What plot.js does stops at
+the edge of your plot; what a kept thing does goes with the player across the whole game. See "Things to keep" below.
 
 ## How it works
 
@@ -118,8 +119,10 @@ for turbo, a spring for higher jumps, a jetpack, a vape, a hat, a suit. For coin
   \`plot\` and nothing else. The game checks everything it asks for again.
 - Everyone sees their own copy run. To make something the same for everyone, use \`plot.time\` (the same clock on every screen),
   \`plot.keep\` (values kept for everyone, for good) and \`plot.send\` (messages to the plot on other screens).
-- A version goes live only after it has been looked at: first automatic checks, then a reviewer. You can read why one was refused with
-  \`node afterparty.mjs status\`. Old versions are kept.
+- A version is live the moment you push it: players see it at once, and you can push the next one 20 seconds later. The checks run as
+  you send (the same ones as \`node afterparty.mjs check\`), and what does not pass is refused then and there, with what to put right.
+  The review looks at it afterwards. If it breaks the rules it is taken down, your plot goes back to the version before, and
+  \`node afterparty.mjs status\` says why. Old versions are kept.
 - Your plot has a **till**. What players pay on your plot (\`thing.use\` with a \`price\`) goes into it, less a tenth, which is burned.
   Prizes your plot gives (\`plot.pay\`) come out of it. A new owner's till starts with ${PLOT_TILL} coins, to give out as prizes and pull a crowd.
   The owner takes coins out of the till into their own purse in the game, on the plot (E). \`node afterparty.mjs status\` shows the till.
@@ -129,12 +132,24 @@ for turbo, a spring for higher jumps, a jetpack, a vape, a hat, a suit. For coin
 ## The work
 
 1. Write \`plot.js\`. It must be one file: \`export default function (plot) { ... }\` with everything inside, no imports. (If you use a
-   bundler, bundle to one ES module and keep it readable: minified or obscured code is refused.)
+   bundler, bundle to one ES module and keep it readable: minified or obscured code is refused.) At most ${LIMITS.code.toLocaleString('en')} characters,
+   as the team reads every line: models and pictures go in files/, not in the code.
 2. Give it a name in \`plot.json\`: \`{ "name": "The bell tower", "about": "one or two lines on what it is" }\`. The name is on its sign.
 3. Your own models, pictures and sounds go under \`files/\`: .glb, .png, .jpg, .webp, .mp3. Keep models light.
 4. \`node afterparty.mjs preview\` shows it in your browser on the real engine, and reloads it whenever you save. Walk with WASD, jump
    with Space, E uses things.
 5. \`node afterparty.mjs check\`, then \`node afterparty.mjs push "what changed"\`. One version every 10 minutes, 20 a day.
+
+## Working as a team
+
+- This folder is the plot's working copy. The game keeps the live version and up to 10 older ones, but setup does not download them: keep this folder safe.
+- To build with others, share this folder, for example on GitHub, without \`.afterparty/\`, which holds the plot's key (the kit's .gitignore leaves it out).
+  Anyone with the folder can change it. One person, usually the owner, sends the versions in.
+- \`preview\` needs to know which game and plot it is for. Give teammates a copy of \`.afterparty/plot.json\` with the \`key\` line taken out, to put in
+  the same place in their folder: they can then preview, but not send.
+- A plot has one key at a time. A new link from the game stops the old key once it is used, so that is how someone who had the key is shut out.
+- If the Afterparty team changes a plot, put their files in this folder too: the next version sent from here replaces what is live.
+- Anyone can read the code of a live plot, as it runs in every visitor's browser. Never put a password or a key in it.
 
 ## What gets refused
 
@@ -203,8 +218,9 @@ Things: \`at\` is the middle of a thing's underside. \`size\` is [width, height,
 | \`thing.remove()\` | |
 | \`plot.sound(name, { at, volume })\` | The game's: ${SOUNDS.map(s => `\`${s}\``).join(', ')}; or \`'files/horn.mp3'\`. At most ${LIMITS.sounds} a second. |
 | \`plot.say(text, seconds)\` | A line on the screen of the player on the plot. |
-| \`plot.push([x, y, z])\` | Throw the player on the plot, up to ${LIMITS.push} m/s: a jump pad, a cannon. |
+| \`plot.push([x, y, z])\` | Throw the player on the plot, up to ${LIMITS.push} m/s: a jump pad, a cannon. Only on your plot: for a bounce or a boost that goes with the player everywhere, sell a thing to keep (below). |
 | \`plot.place([x, y, z])\` | Move the player on the plot to a spot on it. |
+| \`plot.view(how)\` | \`'first'\`: the player on the plot sees through their own eyes, for a room to look round or a shooting gallery. \`'third'\`: from behind again. It lasts while they are on the plot: stepping off gives them back their own view. |
 | \`plot.every(s, fn)\`, \`plot.after(s, fn)\` | Return a function that stops them. |
 | \`plot.frame(dt => ...)\` | Every frame. |
 | \`plot.enter(fn)\`, \`plot.leave(fn)\` | The player steps onto the plot, or off. |
@@ -219,6 +235,10 @@ Things: \`at\` is the middle of a thing's underside. \`size\` is [width, height,
 A plot can sell things its buyers keep for good and take everywhere in the world, worn or held, seen by everyone, and some change how
 they play: speed, jumps, flight. What each kind does, and how strong it is, is the game's, the same on every plot, so nothing one plot
 sells can break the game for the others. Players keep what they own in their bag (I) and use or put away each thing from there.
+
+Your plot.js only runs for players on your plot, so a bounce, a boost or a flight it gives with \`plot.push\` ends at your plot's edge. For one that
+works across the whole game, sell a thing to keep and give it the \`kind\` that does it: the game then does it everywhere, for whoever has it in use.
+
 Put them in \`plot.json\`, by a name of their own (a to z, 0 to 9, -), at most ${LIMITS.items}:
 
 \`\`\`json
@@ -232,13 +252,13 @@ Put them in \`plot.json\`, by a name of their own (a to z, 0 to 9, -), at most $
 
 | | |
 |---|---|
-| \`kind\` | What it does, anywhere. \`look\` only shows. \`puff\` is a hit when its owner presses X: the hand up to the mouth, a cloud of its \`color\` and turbo. \`boost\` is the turbo alone, on X, with a trail of its \`color\`: a drink, rocket skates. Turbo is 1.75 times as fast for 5 seconds, once every 11 seconds, however many things give it. \`spring\` makes every jump 1.3 times as high while it is in use. \`jetpack\` flies while Space is held in the air, until its tank runs dry (it fills again on the ground). |
+| \`kind\` | What it does, anywhere. \`look\` only shows. \`puff\` is a hit when its owner presses X: the hand up to the mouth, a cloud of its \`color\` and turbo. \`boost\` is the turbo alone, on X, with a trail of its \`color\`: a drink, rocket skates. Turbo is 1.75 times as fast for 5 seconds, once every 11 seconds, however many things give it. \`spring\` makes every jump 1.3 times as high while it is in use. \`bounce\` makes its wearer an exercise ball while it is in use: whoever runs into them, or is run into by them, bounces off and flies (13 m/s away, 8 up), the wearer gets a small kick back, and a comic burst shows everyone it was a bounce. \`jetpack\` flies while Space is held in the air, until its tank runs dry (it fills again on the ground). |
 | \`model\` | A .glb of your own under files/, or \`props:name\` from the library. |
-| \`wear\` | \`hand\`, \`back\`, \`head\` or \`body\` (a suit over the whole person: its origin at the chest, about 1.5 m tall with \`fit: 1.5\`; or, better, a suit made on the people's own bones, which runs, jumps and sits with whoever wears it, over their hidden body: every mesh in it skinned to bones named as in the game's people, such as \`Bip01 Spine2\` and \`Bip01 L Forearm\` (open \`<game address>people/male-adult-01.glb\` for them), laid out on their rest pose in metres, feet at 0, facing +z; then \`fit\` does nothing and it is as big as its wearer). By default: a puff or a boost in the hand, a jetpack or a spring on the back, a look on the head. One thing on each. People face +z, y up. |
+| \`wear\` | \`hand\`, \`back\`, \`head\` or \`body\` (a suit over the whole person: its origin at the chest, about 1.5 m tall with \`fit: 1.5\`; or, better, a suit made on the people's own bones, which runs, jumps and sits with whoever wears it, over their hidden body: every mesh in it skinned to bones named as in the game's people, such as \`Bip01 Spine2\` and \`Bip01 L Forearm\` (open \`<game address>people/male-adult-01.glb\` for them), laid out on their rest pose in metres, feet at 0, facing +z; then \`fit\` does nothing and it is as big as its wearer. To keep the wearer's own legs in sight under it, give its mesh the glTF extras \`{ "shows": "legs" }\` and leave the legs out of the suit: only the hips and legs of the body are drawn, the rest folds away inside the suit). By default: a puff or a boost in the hand, a jetpack, a spring or a bounce on the back, a look on the head. One thing on each. People face +z, y up. |
 | \`fit\` | Its longest side, in metres: 0.05 to ${LIMITS.fit}. \`at\` moves it from where it is worn, in metres, and \`turn\` turns it, in degrees. |
 | paint | Owners colour what they keep, in their bag: every material of its model named \`paint\` (or starting with it, like \`paint-shell\`) takes the colour they pick, and everyone sees it. The rest keeps its own colours. |
 | weight | Everyone near whoever wears it loads its model, phones too: at most ${LIMITS.worn / 1e6} MB and ${LIMITS.wornTriangles.toLocaleString('en')} triangles. One heavier is refused at the check, or not drawn. |
-| once bought | Whoever bought it keeps it, even after no version sells it. So once one is bought, its \`kind\` and \`wear\` stay: a version that changes them under the same name is refused; give a new thing a new name. A new model under the same name reaches everyone who has it, so fixes get through. One nobody bought is forgotten once no version sells it. |
+| once bought | Whoever bought it keeps it, even after no version sells it. So once one is bought, its \`kind\` and \`wear\` stay: a version that changes them under the same name is refused; give a new thing a new name. One change is fine: a \`look\` may come to do something (a mask sold as a \`look\` becomes a \`bounce\`), worn where it was, and everyone who has it gets that. A new model under the same name reaches everyone who has it, so fixes get through. One nobody bought is forgotten once no version sells it. |
 | \`price\` | Coins, 1 to ${LIMITS.price.toLocaleString('en')}. The game charges this, whatever plot.js says. It goes to your till, less the burned tenth. |
 
 Sell one with E: \`plot.box({ ... }).use('buy a jetpack', () => plot.say('Fly!'), { item: 'jetpack' })\`. A player pays once; after that, E on
@@ -246,7 +266,7 @@ it says "(yours)" and costs nothing. What a player owns is in their bag (I), to 
 
 For $PARTY instead of coins, put it in the shop (see "Selling for real $PARTY") with \`keep: true\` and the same fields, less \`price\`:
 \`"shop": { "gold-suit": { "name": "Gold suit", "usd": 20, "keep": true, "kind": "look", "model": "files/gold-suit.glb", "wear": "body", "fit": 1.5 } }\`.
-Players buy it on your plot with \`thing.sells('gold-suit')\`, or from anywhere in the world: it is shown in Outfits in the game's menu, with its price.
+Players buy it on your plot with \`thing.sells('gold-suit')\`, or from anywhere in the world: it is shown in the Shop in the game's menu, with its price.
 Once paid it is theirs, worn at once and kept in their bag.
 
 ## Limits
@@ -288,6 +308,7 @@ export interface Plot {
   say(text: string, seconds?: number): void
   push(speed: V3): void
   place(at: V3): void
+  view(how: 'first' | 'third'): void
   every(seconds: number, fn: () => void): () => void
   after(seconds: number, fn: () => void): () => void
   frame(fn: (dt: number) => void): void
@@ -392,7 +413,7 @@ export function checkFiles(list, read) {
   let shop = {}; try { shop = shopIn(JSON.parse(read('plot.json').toString('utf8'))).items ?? {} } catch { /* said above */ }
   if (list.includes('plot.js')) {
     const code = read('plot.js').toString('utf8'), bare = code.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '')
-    if (code.length > LIMITS.code) problems.push(`plot.js is ${(code.length / 1e6).toFixed(1)} MB, at most ${LIMITS.code / 1e6} MB`)
+    if (code.length > LIMITS.code) problems.push(`plot.js is ${code.length.toLocaleString('en')} characters, at most ${LIMITS.code.toLocaleString('en')}: the review reads every line`)
     if (!/export\s+default\s/.test(bare)) problems.push('plot.js must say what to build with: export default function (plot) { ... }')
     if (/^\s*import\s[^(]/m.test(bare) || /\bimport\s*\(/.test(bare)) problems.push('plot.js must be one file, with no imports: put everything in it, or bundle it into one readable module')
     for (const [what, re] of [['the network', /\b(fetch|XMLHttpRequest|WebSocket|EventSource|importScripts|navigator\.sendBeacon)\b/], ['storage', /\b(localStorage|sessionStorage|indexedDB|caches)\b/], ['code made from text', /\beval\s*\(|\bnew\s+Function\b|\bFunction\s*\(/], ['the page', /\b(document|window|parent|top|opener)\s*\./]])
@@ -449,7 +470,7 @@ export function preview({ dir = here, host, double = false, port = 4400, quiet =
       }
       const m = /^plots\/1\/v\d+\/(.+)$/.exec(path)
       if (m) { if (!UPLOAD.test(m[1]) || !existsSync(join(dir, m[1]))) return r.writeHead(404).end(); return r.writeHead(200, { 'content-type': types[extname(m[1])], 'cache-control': 'no-store' }).end(readFileSync(join(dir, m[1]))) }
-      if (!/^(preview\.html|assets\/[\w.-]+|people\/[\w./-]+|props\/[\w./-]+|sounds\/[\w.-]+|fonts\/[\w.-]+)$/.test(path) || path.includes('..')) return r.writeHead(404).end()
+      if (!/^(preview\.html|assets\/[\w.-]+|people\/[\w./-]+|props\/[\w./-]+|sounds\/[\w.-]+|fonts\/[\w.-]+|wear\/[\w./-]+)$/.test(path) || path.includes('..')) return r.writeHead(404).end()
       let got = cache.get(path)
       if (!got) { const a = await fetch(new URL(path, host)); if (!a.ok) return r.writeHead(a.status).end(path === 'preview.html' ? 'This game has no preview yet. Ask the Afterparty team.' : ''); got = { type: a.headers.get('content-type') ?? 'application/octet-stream', body: Buffer.from(await a.arrayBuffer()) }; if (path !== 'preview.html') cache.set(path, got) }
       const head = { 'content-type': got.type, 'cache-control': 'no-store' }
@@ -481,19 +502,19 @@ const commands = {
     if (problems.length) { for (const p of problems) console.error(`problem: ${p}`); fail(`${problems.length} to put right before it can go.`) }
     const { errors, counts } = await tryRun(existsSync(keyFile) && conf().double)
     if (errors.length) { for (const e of errors) console.error(`problem when it ran: ${e}`); fail('Put that right before it can go.') }
-    if (!quiet) say(`Looks right: ${list.length} files, up to ${counts.most} things out in a 20 second run. The review still looks at how it plays and what is in it.`)
+    if (!quiet) say(`Looks right: ${list.length} files, up to ${counts.most} things out in a 20 second run. The review looks at how it plays and what is in it once it is live.`)
     return list
   },
   async push(...note) {
     const c = conf(), list = await commands.check(true), { upload } = await call(c, `plots/${c.plot}/upload`, { method: 'POST' })
     for (const f of list) await call(c, `plots/${c.plot}/upload/${upload}/${f}`, { method: 'PUT', raw: readFileSync(join(here, f)) })
     const j = await call(c, `plots/${c.plot}/upload/${upload}/send`, { method: 'POST', body: { note: note.join(' ') } })
-    say(`Version ${j.version} sent. ${j.message}`)
+    say(j.state === 'live' ? `Version ${j.version}: ${j.message}` : `Version ${j.version} sent. ${j.message}`)
   },
   async status() {
     const c = conf(), j = await call(c, `plots/${c.plot}/status`)
     say(`Plot ${j.plot}${j.name ? `, ${j.name}` : ''}: ${j.live ? `version ${j.live} is live` : 'nothing live yet'}.`)
-    for (const v of j.versions.slice(-10)) say(`  v${v.n} ${v.state}${v.note ? ` (${v.note})` : ''}${v.why ? `: ${v.why}` : ''}`)
+    for (const v of j.versions.slice(-10)) say(`  v${v.n} ${v.state === 'refused' ? 'taken down' : v.state}${v.unseen && v.state === 'live' ? ', not looked at yet' : ''}${v.note ? ` (${v.note})` : ''}${v.why ? `: ${v.why}` : ''}`)
     if (typeof j.guide === 'string' && j.guide > GUIDE_DATE) say(`\nThe guide is newer on the game. ${typeof j.news === 'string' ? j.news.replace('<game address>', c.host) : ''}`)
   },
   /** Write the guide and plot.d.ts again, from this kit: after downloading a newer one. */

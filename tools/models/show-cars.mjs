@@ -41,7 +41,7 @@ function racer(m, o) {
     return [[0, yb], [w - 0.18 * f, yb], [w - 0.045, yb + 0.07 * h], [w - 0.012, yb + 0.26 * h], [w, yb + 0.55 * h], [w, yb + 0.55 * h], [w - 0.012, ys - 0.11 * h],
       [w - 0.06 * f, ys - 0.02 * h], [w - 0.14 * f, ys], [w - 0.3 * f, yd + 0.5 * (ys - yd)], [w - 0.46 * f, yd + 0.1 * (ys - yd)], [(w - 0.46 * f) * 0.5, yd], [0, yd + 0.012]]
   }
-  const zs = stations([-2.2, -2.16, -2.08, -1.95, -0.85, -0.72, -0.5, -0.25, 0, 0.2, 0.4, 0.6, 0.8, 1.85, 1.95, 2.05, 2.12, 2.17], arches)
+  const zs = stations([-2.2, -2.08, -1.95, -0.85, -0.5, -0.25, 0, 0.4, 0.8, 1.85, 1.95, 2.05, 2.17], arches)
   const seam = carBody(m, 'carpaint', zs, half, arches, paint, ({ k, z0, z1, wall }) => {
     if (wall || k === 0) return { mat: 'paint', col: '#060607' }
     if (k === 1) return { col: dark }
@@ -54,8 +54,8 @@ function racer(m, o) {
   seam(0.32, 2, 8); seam(-0.76, 2, 8)
 
   for (const s of [-1, 1]) {
-    wheel(m, [s * F.track, F.r, F.z], s, F.r, { wide: F.wide, rim: 0.245, spokes: o.spokes, pairs: o.pairs, metal: o.metal ?? SILVER, caliper: o.caliper, cap: o.caliper })
-    wheel(m, [s * B.track, B.r, B.z], s, B.r, { wide: B.wide, rim: 0.265, spokes: o.spokes, pairs: o.pairs, metal: o.metal ?? SILVER, caliper: o.caliper, cap: o.caliper })
+    wheel(m, [s * F.track, F.r, F.z], s, F.r, { wide: F.wide, rim: 0.245, spokes: o.spokes, pairs: o.pairs, metal: o.metal ?? SILVER, caliper: o.caliper, cap: o.caliper, seg: 8 })
+    wheel(m, [s * B.track, B.r, B.z], s, B.r, { wide: B.wide, rim: 0.265, spokes: o.spokes, pairs: o.pairs, metal: o.metal ?? SILVER, caliper: o.caliper, cap: o.caliper, seg: 8 })
     m.box('paint', [s * 0.28, 0.1, F.z - F.ra], [s * (F.track - F.wide / 2 - 0.02), F.r + F.ra - 0.02, F.z + F.ra], '#040405')
     m.box('paint', [s * 0.28, 0.1, B.z - B.ra], [s * (B.track - B.wide / 2 - 0.02), B.r + B.ra - 0.02, B.z + B.ra], '#040405')
   }
@@ -72,7 +72,7 @@ function racer(m, o) {
     const x = s * 0.38
     m.loft('carpaint', [[-0.735, 1.285, 0.21], [-0.9, 1.27, 0.21], [-1.15, 1.19, 0.19], [-1.45, 1.07, 0.15], [-1.75, 0.94, 0.08]].map(([z, top, w]) => Array.from({ length: 7 }, (_, k) => [x + w * Math.cos(k * Math.PI / 6), 0.9 + (top - 0.9) * Math.sin(k * Math.PI / 6), z])), paint, { capCol: dark })
     bar(m, 'gloss', [s * 0.86, 0.97, 0.27], [s * 0.94, 1.05, 0.27], 0.03, dark)
-    m.ball('carpaint', [s * 0.95, 1.06, 0.27], [0.062, 0.036, 0.045], paint, { seg: 6, rings: 4 })
+    m.ball('carpaint', [s * 0.95, 1.06, 0.27], [0.062, 0.036, 0.045], paint, { seg: 5, rings: 3 })
     sbox(m, 'glowWhite', s, 0.18, 0.58, 0.36, 0.42, 2.15, 2.2, WHITE)
     sbox(m, glowMat, s, 0.8, 0.86, 0.09, 0.115, -0.9, 0.9, WHITE)
     const wingY = o.wing === 'tall' ? 1.2 : 1.1

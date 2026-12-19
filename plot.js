@@ -32,11 +32,11 @@ export default function (plot) {
   const each = (seconds, fn) => { rounds.push({ seconds, fn, left: seconds }) }
   const PINK = '#ff4fa8', TEAL = '#19e6d8', GOLD = '#ffc24a', WHITE = '#ffffff'
   // What is open. Anything still being tested is left shut: its stand is put away, it is not in the shop in plot.json, and nothing is
-  // charged for it. tools/shop.mjs sets this line and the shop together. darts and pool are the solo games; matches are those for a stake.
-  const OPEN = { laps: false, darts: true, pool: true, matches: false }
+  // charged for it. tools/shop.mjs sets this line and the shop together. darts and pool are the solo games.
+  const OPEN = { darts: true, pool: true }
   /** Stands in for thing.sells(id, fn, o) while that thing is not on sale: its stand is put away. */
   const soon = thing => thing.set({ visible: false })
-  // A name for this screen, this visit only. Used in the visitor book and in matches. Never a wallet.
+  // A name for this screen, this visit only. Used in the visitor book. Never a wallet.
   const me = Math.random().toString(36).slice(2, 10)
 
   // SOLIDS:BEGIN (written by tools/build-models.mjs: x0, y0, z0, x1, y1, z1, then 1 for one that is see-through)
@@ -295,16 +295,15 @@ export default function (plot) {
   }
   person('files/kat.glb', [-5.2, LEVEL.deck, -4.55], 180, 'Sit').use('say hello', () => plot.say('The water is perfect up here. Come in!', 3), { reach: 1.4 })
   person('files/lena.glb', [0.8, LEVEL.deck, -4.55], 180, 'Sit')
-  person('files/mia.glb', [-2.8, LEVEL.club, -4.1], 25, 'Dance')
+  person('files/kat.glb', [-2.8, LEVEL.club, -4.1], 25, 'Dance')
   person('files/kat.glb', [1.55, LEVEL.club, -3.15], 200, 'Dance')
   person('files/lena.glb', [-1.15, LEVEL.club, -2.05], -35, 'Dance')
   person('files/kat.glb', [-6.22, LEVEL.club, -10.2], -90, 'Sit')
   person('files/lena.glb', [-6.22, LEVEL.club, -8.36], -90, 'Sit')
-  person('files/mia.glb', [-6.22, LEVEL.club, -5.6], -90, 'Sit')
-  person('files/kat.glb', [9.55, 0, 6.45], 90, 'Sit')
+  person('files/lena.glb', [9.55, 0, 6.45], 90, 'Sit')
   person('files/lena.glb', [9.55, 0, 8.35], 90, 'Sit')
-  person('files/mia.glb', [2.15, LEVEL.club, -4.55], 155, 'Dance')
-  const mixer = person('files/chef.glb', [9.48, 0, 7.35], 90, 'Idle')
+  person('files/kat.glb', [2.15, LEVEL.club, -4.55], 155, 'Dance')
+  const mixer = person('files/kat.glb', [9.48, 0, 7.35], 90, 'Idle')
   let barTalk = 0
   const barLine = () => {
     const lines = [
@@ -326,6 +325,13 @@ export default function (plot) {
   const frontSign = model('files/sign.glb', [0, 7.72, 2.34])
   const roofSign = model('files/roof-sign.glb', [-1.75, 27.76, -11.36])
   model('files/mark.glb', [0, 3.64, 2.5])
+  // Looping neon welcome on the apartment glass: wave, then beckon.
+  const welcomeGif = [
+    model('files/welcome-0.glb', [0, 12.04, 3.58], { glow: 0.85 }),
+    model('files/welcome-2.glb', [0, 12.04, 3.58], { glow: 0.85 }),
+  ]
+  let welcomeFrame = 0
+  welcomeGif.forEach((board, i) => { if (i) board.set({ visible: false }) })
   // Flashing tubes on the pylons, marquee and roof board. Baked glow in the tower cannot blink, so these are plot boxes.
   const neon = [
     box(-8.82, 0.35, 3.54, -8.58, 27.45, 3.7, { color: PINK, glow: 3.4, solid: false }),
@@ -534,9 +540,15 @@ export default function (plot) {
   }, { reach: 1.3 })
   showBook()
   model('files/shades.glb', [-1.15, 1.12, -7.15], { turn: 0 })
-  model('files/suit.glb', [1.2, 1.15, -7.2], { turn: 0, scale: 0.35 })
+  model('files/white-suit.glb', [1.2, 1.15, -7.2], { turn: 0, scale: 0.35 })
+  model('files/passion-bumper.glb', [0.05, 1.16, -7.15], { turn: 0 })
   pad(-1.15, 0, -7.15, 0.4, 1.2, 0.4).sells('shades', () => { plot.say('Yours. Wear them from your bag, anywhere in the world.', 5); sound('coins', [-1.15, 1, -7.15], 0.4) }, { reach: 1.3 })
   pad(1.2, 0, -7.2, 0.5, 1.4, 0.5).sells('white-suit', () => { plot.say('Yours. Wear it from your bag, anywhere in the world.', 5); sound('coins', [1.2, 1, -7.2], 0.4) }, { reach: 1.3 })
+  pad(2.45, 0, -7.15, 0.4, 1.2, 0.4, { opacity: 0.9, color: GOLD, glow: 1 }).sells('house-crate', prize => {
+    if (prize === 'house-chips') { plot.pay(40, 'house chips'); plot.say('Forty house chips from the crate.', 4) }
+    else if (prize === 'neon-toast') { plot.say('A neon toast from the crate.', 4); sound('gong', [2.45, 1, -7.15], 0.55) }
+    else { plot.say('A gold cheer from the crate.', 4); sound('level-up', [2.45, 1, -7.15]) }
+  }, { reach: 1.3 })
   const gear = (id, does, x, y, z, color, line) => {
     post(x, y, z, color).use(does, () => { plot.say(line, 4); sound('coins', [x, y + 1, z], 0.4) }, { item: id, reach: 1.3 })
   }
@@ -544,6 +556,7 @@ export default function (plot) {
   gear('rocket-soda', 'buy rocket soda', 3.45, 0, -7.15, TEAL, 'Yours. Drink it from your bag for a burst of speed.')
   gear('roof-spring', 'buy a roof spring', -4.35, LEVEL.deck + 0.28, -1.58, GOLD, 'Yours. Wear it from your bag to bounce higher.')
   gear('valet-jet', 'buy a valet jetpack', 7.35, 0, 5.45, WHITE, 'Yours. Wear it from your bag to fly.')
+  gear('passion-bumper', 'buy a passion bumper', 0.05, 0, -7.15, GOLD, 'Yours. Wear it from your bag: people bounce off you anywhere in the world.')
   plot.enter(() => {
     locks()
     plot.pay(100, 'house chips')
@@ -702,7 +715,7 @@ export default function (plot) {
   const GUESTS = [
     { file: 'files/kat.glb', phase: 0 },
     { file: 'files/lena.glb', phase: 0.33 },
-    { file: 'files/mia.glb', phase: 0.66 },
+    { file: 'files/kat.glb', phase: 0.66 },
   ].map(g => {
     const thing = model(g.file, [-11.4, 0, 4.5])
     thing.loaded((_, anims) => { if (anims.includes('Walk')) thing.play('Walk') })
@@ -847,9 +860,6 @@ export default function (plot) {
   // ---------------------------------------------------------------- Coins won and owed
   // A prize can be refused: the till may be short, or the player may have had all the game lets one person win in an hour.
   // What is refused is remembered for this visit, and can be asked for again at the cashier's post.
-  // The stakes a match can be played for, what its winner is paid, and what comes back when a match is drawn or never played.
-  // The game burns a tenth of every stake on its way to the till, so the till gets 9, 22 or 45 of each: it never pays out more than came in.
-  const STAKES = [10, 25, 50], WINS = [17, 43, 86], BACK = [9, 22, 45]
   let owed = 0
   const cashier = post(8.3, LEVEL.club, -3.65, '#7dff9a', 1.2)
   const pay = (coins, why) => plot.pay(coins, why, ok => {
@@ -923,23 +933,23 @@ export default function (plot) {
     plot.say(`${why}. Combo x${swimCombo}: ${n} coins.`, 3)
   }
 
-  // Trade-style game screen: a dark panel that fills the third-person view, with the minigame drawn on it.
+  // Sit once on the floor, facing the real board or table — same pattern as the Wet Bandit sofa. No fake phone wall.
   const APP = { on: '', seat: [0, 0, 0], wall: [0, 0, 0] }
   const appWall = plot.box({ size: span([6.8, 3.38, 0.12]), color: '#07060c', glow: 0.2, solid: false, visible: false })
   const appFelt = plot.box({ size: span([2.2, 3.15, 0.05]), color: '#0b5a30', glow: 0.45, solid: false, visible: false })
   const appPad = pad(0, LEVEL.club, 0, 2.8, 2.2, 2)
   appPad.set({ visible: false })
-  const openApp = (kind, seat, wall, yaw) => {
+  const setView = how => { if (typeof plot.view === 'function') plot.view(how) }
+  const hudGame = kind => kind === 'darts' || kind === 'slots'
+  const openApp = (kind, seat) => {
     APP.on = kind
     APP.seat = seat
-    APP.wall = wall
-    appWall.set({ visible: true, at: spot([wall[0], LEVEL.club + 0.12, wall[2]]), turn: [0, yaw, 0] })
-    appFelt.set({
-      visible: kind === 'pool',
-      at: spot([wall[0], LEVEL.club + 0.5, wall[2] + (kind === 'pool' ? 0.09 : 0)]),
-      turn: [0, yaw, 0],
-    })
+    APP.wall = seat
+    appWall.set({ visible: false })
+    appFelt.set({ visible: false })
     appPad.set({ at: spot([seat[0], LEVEL.club, seat[2]]), visible: true })
+    plot.place(spot(seat))
+    setView(hudGame(kind) ? 'first' : 'third')
   }
   const closeApp = () => {
     const was = APP.on
@@ -947,13 +957,14 @@ export default function (plot) {
     appWall.set({ visible: false })
     appFelt.set({ visible: false })
     appPad.set({ visible: false })
-    if (was === 'darts' && dartboard) dartboard.set({ at: spot([8.685, LEVEL.club + 1.75, -7.1]), scale: 1 })
+    setView('third')
+    if (was === 'darts' && dartboard) dartboard.set({ at: spot([8.685, LEVEL.club + 1.75, -7.1]), scale: 1, glow: 0 })
   }
 
   // The Wet Bandit on the club screen. Three rows, payline on the middle. plot.pay caps a prize at 100.
   const SLOT_SPIN = 1.05, SLOT_STEP = 0.16, SLOT_COOL = 0.12, SLOT_HOLD = 1.45, SLOT_PAIR = 5
   const slotWait = hold => SLOT_SPIN + SLOT_STEP * 2 + SLOT_COOL + (hold ? SLOT_HOLD : 0)
-  const SLOT_SEAT = [-1.4, LEVEL.club + 0.5, -8.2]
+  const SLOT_SEAT = [-1.4, LEVEL.club + 0.12, -7.18]
   const SLOT_SYMS = [
     { file: 'files/reel-cherry.glb', three: 15, name: 'CHERRIES' },
     { file: 'files/reel-lemon.glb', three: 10, name: 'LEMONS' },
@@ -965,16 +976,12 @@ export default function (plot) {
   const slotReelX = k => -1.4 + (k - 1) * 1.16
   const SLOT_Y = LEVEL.club + 2.1, SLOT_Z = -11.08, SLOT_FIT = 0.7, SLOT_SLIDE = 0.68
   const slotTiles = [0, 1, 2].map(k => SLOT_SYMS.map(s => model(s.file, [slotReelX(k), SLOT_Y, SLOT_Z], { fit: SLOT_FIT, glow: 2 })))
-  const slotShown = label([-1.4, LEVEL.club + 0.82, -11.08], { size: 0.14, color: '#ff3040', glow: 3.2 })
-  const sofaPad = pad(-1.4, LEVEL.club, -8.15, 3.8, 0.7, 1.15)
+  const slotShown = label([-1.4, LEVEL.club + 1.18, -10.92], { size: 0.13, color: '#ff3040', glow: 3.2 })
+  const sofaPad = pad(-1.4, LEVEL.club, -7.85, 3.8, 1.5, 1.7)
   const sitSlots = () => {
-    APP.on = 'slots'
-    APP.seat = SLOT_SEAT
-    APP.wall = [-1.4, LEVEL.club, -11.34]
+    openApp('slots', SLOT_SEAT)
     appWall.set({ visible: false })
     appFelt.set({ visible: false })
-    appPad.set({ at: spot(SLOT_SEAT), visible: true })
-    plot.place(spot(SLOT_SEAT))
     slotShown('E to spin')
     bindSlot()
   }
@@ -1018,148 +1025,12 @@ export default function (plot) {
     const ready = plot.time - slot.from >= slotWait(slot.hold)
     const onSofa = () => { if (ready) spinSlot() }
     if (APP.on === 'slots') {
-      sofaPad.use(ready ? 'spin' : 'the reels are still running', onSofa, { reach: 2.4 })
-      appPad.use(ready ? 'spin' : 'the reels are still running', onSofa, { reach: 2.6 })
-    } else sofaPad.use('sit and play The Wet Bandit', sitSlots, { reach: 1.8 })
+      sofaPad.use(ready ? 'spin' : 'the reels are still running', onSofa, { reach: 2.8 })
+      appPad.use(ready ? 'spin' : 'the reels are still running', onSofa, { reach: 2.8 })
+    } else sofaPad.use('play The Wet Bandit', sitSlots, { reach: 2.1 })
   }
   bindSlot()
   slotShown('')
-
-  // ---------------------------------------------------------------- A match for a stake, between two players
-  // The stake is coins, never $PARTY, and the match itself costs nothing more. One player opens a challenge; another takes it by paying
-  // the stake; then the challenger pays, and they play. Whoever has paid gets it back if the match never starts, is void or is drawn.
-  // Each screen works the result out for itself from the moves both have seen, so the two agree; skill decides, never chance.
-  function duel(k, name, middle, posts, action) {
-    const d = { phase: 'idle', a: '', b: '', stake: 0, at: 0, staked: false, seen: {}, away: 0, beat: 0, game: null }
-    const tell = (t, more = {}) => plot.send({ k, t, id: me, ...more })
-    const mine = () => d.a === me || d.b === me
-    const rival = () => (d.a === me ? d.b : d.a)
-    const enough = i => plot.till >= WINS[i] + STAKES[i]
-    const giveBack = () => { if (d.staked) { d.staked = false; pay(BACK[d.stake], 'your stake, returned') } }
-    const reset = () => { d.phase = 'idle'; d.a = d.b = ''; d.staked = false; d.game.clear(); show() }
-    const start = () => {
-      d.away = 0; d.at = plot.time; d.seen[d.a] = d.seen[d.b] = plot.time
-      if (d.game.busy()) d.phase = 'busy'
-      else { d.phase = 'play'; d.game.begin(d.a, d.b) }
-      show()
-    }
-    const finish = (w, why = '') => {
-      if (d.phase !== 'play') return
-      d.phase = 'done'; d.at = plot.time
-      if (mine()) {
-        if (w === me) {
-          if (d.staked) pay(WINS[d.stake], `won at ${name}`)
-          plot.say(d.staked ? `You win${why}. ${WINS[d.stake]} coins are yours.` : `You win${why}.`, 5)
-          sound('level-up', [middle[0], LEVEL.club + 1, middle[1]])
-          tell('over', { w })
-          d.staked = false
-        } else if (w === 'draw') { giveBack(); plot.say(`A draw. ${BACK[d.stake]} coins of your stake come back.`, 5) }
-        else { d.staked = false; plot.say(`You lost this one${why}.`, 4) }
-      }
-      show()
-    }
-    const offer = i => {
-      if (!OPEN.matches || d.phase !== 'idle' || d.game.busy()) return
-      if (!enough(i)) return plot.say('The house is short of coins for that stake just now. Try a smaller one.', 4)
-      Object.assign(d, { phase: 'offer', a: me, b: '', stake: i, at: plot.time })
-      tell('offer', { s: i })
-      plot.say(`Challenge open for a minute: ${STAKES[i]} coins each, the winner gets ${WINS[i]}.`, 5)
-      show()
-    }
-    // The taker has just paid stake i. If the challenge went while they were paying, the coins go straight back.
-    const take = i => {
-      if (d.phase !== 'offer' || d.a === me || d.stake !== i || d.game.busy()) return pay(BACK[i], 'your stake, returned')
-      Object.assign(d, { phase: 'pay', b: me, at: plot.time, staked: true })
-      tell('take', { a: d.a })
-      plot.say('Stake paid. Waiting for the challenger to pay theirs.', 4)
-      show()
-    }
-    const payUp = i => {
-      if (d.phase !== 'pay' || d.a !== me || d.stake !== i) return pay(BACK[i], 'your stake, returned')
-      d.staked = true
-      tell('go', { b: d.b, s: d.stake })
-      start()
-    }
-    const withdraw = () => { if (d.phase === 'offer' && d.a === me) { tell('cancel'); reset() } }
-    function show() {
-      const free = d.phase === 'idle' && !d.game.busy(), i = d.stake
-      posts.forEach(p => p.set({ visible: OPEN.matches && free }))
-      let on = true
-      if (d.phase === 'offer' && d.a === me) action.use('withdraw your challenge', withdraw, { reach: 1 })
-      else if (d.phase === 'offer' && !d.game.busy() && enough(i)) action.use(`take the ${name} match, winner gets ${WINS[i]}`, () => take(i), { price: STAKES[i], reach: 1 })
-      else if (d.phase === 'pay' && d.a === me && plot.time - d.at <= 18) action.use('pay your stake and start the match', () => payUp(i), { price: STAKES[i], reach: 1 })
-      else on = false
-      action.set({ visible: on })
-      d.game.show()
-    }
-    const tick = () => {
-      const t = plot.time, p = here(), close = !!p && plot.me.inside && floorAt(p[1]) === 0 && Math.hypot(p[0] - middle[0], p[2] - middle[1]) < 9
-      if (d.phase === 'offer') {
-        if (d.a === me ? t - d.at > 60 || !close : t - d.at > 70) { if (d.a === me) { tell('cancel'); plot.say('Nobody took your challenge. Nothing was paid.', 4) } reset() }
-      } else if (d.phase === 'pay') {
-        if (t - d.at > 25) {
-          if (d.staked) { tell('void'); plot.say(`The challenger did not pay. ${BACK[d.stake]} coins of your stake come back.`, 5); giveBack() }
-          reset()
-        } else if (d.a === me && t - d.at > 18) show()
-      } else if (d.phase === 'play') {
-        if (!mine()) { if (t - Math.max(d.seen[d.a] ?? 0, d.seen[d.b] ?? 0) > 15) reset(); return }
-        if (t - d.beat > 3) { d.beat = t; tell('hb', { a: d.a, b: d.b }) }
-        d.away = close ? 0 : d.away + 0.5
-        if (d.away > 4 || (d.game.turn() === me && t > d.game.deadline())) { tell('left'); finish(rival(), d.away > 4 ? ' by walking away' : ' by running out of time') }
-        else if (t - (d.seen[rival()] ?? d.at) > 12 || (d.game.turn() === rival() && t > d.game.deadline() + 6)) finish(me, ': your rival left')
-      } else if (d.phase === 'busy') { if (t - d.at > 10) reset() }
-      else if (d.phase === 'done' && t - d.at > 5) reset()
-    }
-    const hear = m => {
-      const id = String(m.id ?? ''), t = plot.time, s = Number(m.s)
-      if (!OPEN.matches || !id || id === me) return
-      d.seen[id] = t
-      if (m.t === 'offer') {
-        if (s >= 0 && s < 3 && (d.phase === 'idle' || (d.phase === 'offer' && d.a === me && id < me))) { Object.assign(d, { phase: 'offer', a: id, b: '', stake: Math.floor(s), at: t }); show() }
-      } else if (m.t === 'cancel') {
-        if ((d.phase === 'offer' || d.phase === 'pay') && id === d.a) { if (d.staked) { plot.say('The challenge was withdrawn. Your stake comes back, less the burned tenth.', 5); giveBack() } reset() }
-      } else if (m.t === 'take') {
-        if (d.phase === 'offer' && m.a === d.a) { Object.assign(d, { phase: 'pay', b: id, at: t }); if (d.a === me) plot.say('Your challenge was taken. Pay your stake to start.', 5); show() }
-      } else if (m.t === 'go') {
-        if (!(s >= 0 && s < 3) || d.phase === 'play') return
-        // A start that names this player counts only if they are waiting for it with their stake down; otherwise the challenger is told it is off.
-        if (m.b === me && !(d.phase === 'pay' && d.b === me && d.staked && id === d.a)) return tell('void')
-        if (d.staked && m.b !== me) { plot.say('Someone else got there first. Your stake comes back, less the burned tenth.', 5); giveBack() }
-        Object.assign(d, { a: id, b: String(m.b), stake: Math.floor(s) })
-        start()
-      } else if (m.t === 'void') {
-        if (d.phase === 'play' && mine() && id === rival()) { plot.say('The match was called off. Your stake comes back, less the burned tenth.', 5); giveBack(); reset() }
-      } else if (m.t === 'left') {
-        if (d.phase === 'play' && mine() && id === rival()) finish(me, ': your rival left')
-      } else if (m.t === 'over') {
-        if (d.phase !== 'play') return
-        if (!mine()) { d.phase = 'done'; d.at = t; show() }
-        else if (id === rival() && m.w === id) {
-          // The rival says they won, and this screen had not got there. Fair if this player ran out of time or left; otherwise the two disagree, and the match is void.
-          if (d.away > 2 || (d.game.turn() === me && t > d.game.deadline() - 1)) finish(id)
-          else { plot.say('The two screens did not agree on the result, so the match is void. Your stake comes back, less the burned tenth.', 6); giveBack(); d.phase = 'done'; d.at = t; show() }
-        }
-      } else if (m.t === 'hb') {
-        if (d.phase === 'idle') { Object.assign(d, { phase: 'busy', a: String(m.a), b: String(m.b), at: t }); show() } else if (d.phase === 'busy') d.at = t
-      } else if (d.phase === 'play' && (id === d.a || id === d.b)) d.game.hear(m, id)
-    }
-    posts.forEach((p, i) => p.use(`challenge someone at ${name}: stake ${STAKES[i]} coins`, () => offer(i), { reach: 1 }))
-    return { d, tell, finish, hear, tick, show, withdraw }
-  }
-  const stakePosts = z => OPEN.matches ? STAKES.map((s, i) => {
-    words(String(s), [8.3, LEVEL.club + 1.05, z + i * 0.5], { size: 0.1, color: GOLD, turn: -90 })
-    return post(8.3, LEVEL.club, z + i * 0.5, GOLD)
-  }) : []
-  const rule = (text, row, color = WHITE) => OPEN.matches && words(text, [8.6, LEVEL.club + 3.7 - row * 0.2, -3.65], { size: 0.11, color, turn: -90 })
-  rule('MATCHES FOR COINS: challenge at a gold 10, 25 or 50 post', 0, GOLD)
-  rule('Both pay that stake in coins. The match costs nothing more.', 1)
-  rule('The winner is paid 17, 43 or 86 coins. Skill only, no luck.', 2)
-  rule('The game burns a tenth of every stake paid.', 3)
-  rule('A draw or a match not played returns 9, 22 or 45.', 4)
-  rule('The game limits what one player can win here in an hour.', 5)
-  rule('DARTS match: 501, three darts a turn, finish on a double', 6.5, PINK)
-  rule('POOL match: 8-ball. First pot is your group, then the 8.', 7.5, TEAL)
-  rule('Leave, or take over 45 seconds on a turn, and you lose.', 8.5)
 
   // ---------------------------------------------------------------- Darts
   // The board is 1.2 m across. Positions on it are in millimetres of that, from its middle: x to the right, y up.
@@ -1176,20 +1047,28 @@ export default function (plot) {
     if (r >= 99 && r <= 107) return { pts: n * 3, name: `Treble ${n}`, n, dbl: false }
     return { pts: n, name: `${n}`, n, dbl: false }
   }
-  const dartScale = () => (APP.on === 'darts' ? 2.55 : 1)
-  const onBoard = (x, y, out) => spot([BOARD.x - out, BOARD.y + y / 1000 * dartScale(), BOARD.z + x / 1000 * dartScale()])
-  const OCHE = [7.72, LEVEL.club + 0.12, BOARD.z]
+  const onBoard = (x, y, out) => spot([BOARD.x - out, BOARD.y + y / 1000, BOARD.z + x / 1000])
+  const DART_SEAT = [BOARD.x - 1.4, LEVEL.club + 0.25, BOARD.z]
   const dartEye = () => {
-    const seat = [BOARD.x - 1.15, LEVEL.club + 0.12, BOARD.z]
-    openApp('darts', seat, [BOARD.x - 0.38, LEVEL.club + 0.12, BOARD.z], 0)
-    dartboard.set({ at: spot([BOARD.x - 0.28, BOARD.y, BOARD.z]), scale: dartScale(), glow: 0.5 })
+    openApp('darts', DART_SEAT)
+    dartboard.set({ at: spot([8.685, BOARD.y, BOARD.z]), scale: 1, glow: 1.05 })
+    appFelt.set({
+      visible: true,
+      at: spot([8.78, LEVEL.club + 0.62, BOARD.z]),
+      scale: [36, 0.9, 0.03],
+      color: '#050308',
+      glow: 0.28,
+    })
+    appWall.set({ visible: false })
   }
-  const dartZoom = () => !liftRide && (dg.mode === 'solo' || (dg.mode === 'match' && (dg.a === me || dg.b === me)))
   const cross = plot.ball({ size: [0.038, 0.038, 0.038], color: WHITE, glow: 5, visible: false })
   let dartFly = null
   const dartThings = Array.from({ length: 3 }, () => plot.cylinder({ size: [0.028, 0.22, 0.028], turn: [0, quarter, 90], color: WHITE, glow: 0.8, visible: false }))
-  const dartLabel = label([8.28, LEVEL.club + 3.12, -7.1], { size: 0.16, turn: -90 })
-  const dartRecord = label([8.28, LEVEL.club + 3.32, -7.1], { size: 0.12, color: GOLD, turn: -90 })
+  const SCORE_X = 8.52, SCORE_Z = -6.05
+  const dartLabel = label([SCORE_X, LEVEL.club + 2.12, SCORE_Z], { size: 0.08, turn: -90 })
+  const dartHit = label([SCORE_X, LEVEL.club + 1.88, SCORE_Z], { size: 0.07, color: PINK, turn: -90 })
+  const dartVisit = label([SCORE_X, LEVEL.club + 1.66, SCORE_Z], { size: 0.06, color: TEAL, turn: -90 })
+  const dartRecord = label([SCORE_X, LEVEL.club + 1.44, SCORE_Z], { size: 0.055, color: GOLD, turn: -90 })
   const throwPad = pad(BOARD.x - 1.15, LEVEL.club, BOARD.z, 1.2, 2.2, 1.15)
   const dartStand = post(6.9, LEVEL.club, -5.8, WHITE)
   const GAMES = [
@@ -1205,27 +1084,37 @@ export default function (plot) {
     post(7.85, LEVEL.club, -5.45, WHITE),
   ]
   modePosts.forEach(p => p.set({ visible: false }))
-  const dartPosts = stakePosts(-5)
-  const quiet = () => { const t = { set() { return t }, use() { return t } }; return t }
-  const dartAction = OPEN.matches ? post(8.3, LEVEL.club, -6, PINK, 1.2) : quiet()
-  const dg = { mode: 'off', game: '501', log: [], a: '', b: '', turn: '', left: 0, leftA: 0, leftB: 0, visit: 0, visitStart: 0, target: 1, n: 0, done: false, due: 0, queued: 0, until: 0, aim: 'spin', ang: 0, rad: 210, dirR: 1 }
-  const dartDuel = duel('darts', 'darts', [6.6, -7.1], dartPosts, dartAction)
-  const whoTurn = () => dg.turn
-  const leftOf = who => (who === dg.a ? dg.leftA : dg.leftB)
-  const setLeft = (who, n) => { if (who === dg.a) dg.leftA = n; else dg.leftB = n }
-  const myThrow = () => !dg.done && dg.visit < 3 && (dg.mode === 'solo' || (dg.mode === 'match' && dartDuel.d.phase === 'play' && dg.turn === me))
-  const dartPoint = () => [dg.rad * Math.sin(dg.ang), dg.rad * Math.cos(dg.ang)]
+  const dg = { mode: 'off', game: '501', log: [], left: 0, visit: 0, visitStart: 0, target: 1, n: 0, done: false, due: 0, queued: 0, until: 0, aim: 'spin', ang: 0, rad: 210, dirR: 1, last: null, visitHits: [], bust: false }
+  const myThrow = () => !dg.done && dg.visit < 3 && dg.mode === 'solo'
+  const dartWobble = () => {
+    if (dg.aim !== 'depth') return [0, 0]
+    const s = plot.time, amp = 12
+    return [Math.sin(s * 2.3) * amp + Math.sin(s * 5.1) * amp * 0.45, Math.cos(s * 1.9) * amp + Math.sin(s * 4.3) * amp * 0.45]
+  }
+  const dartPoint = () => {
+    const [wx, wy] = dartWobble()
+    return [dg.rad * Math.sin(dg.ang) + wx, dg.rad * Math.cos(dg.ang) + wy]
+  }
+  const dartHot = h => h.dbl || h.pts === 50 || h.pts === 25 || (h.name && h.name.startsWith('Treble'))
   let dartAimName = ''
   const dartAim = dt => {
     if (!myThrow() || dartFly) return
-    if (dg.aim !== 'depth') dg.ang += dt * 1.12
+    const h = hit(...dartPoint())
+    const slow = dartHot(h)
+    if (dg.aim !== 'depth') dg.ang += dt * (slow ? 0.28 : 0.52)
     else {
-      dg.rad += dt * 160 * dg.dirR
+      dg.rad += dt * (slow ? 52 : 88) * dg.dirR
       if (dg.rad > 470) { dg.rad = 470; dg.dirR = -1 }
       if (dg.rad < 12) { dg.rad = 12; dg.dirR = 1 }
     }
-    const name = hit(...dartPoint()).name
+    const name = h.name
     if (name !== dartAimName) { dartAimName = name; dartShow() }
+  }
+  const nudgeDart = dir => {
+    if (!myThrow() || dartFly) return
+    if (dg.aim === 'depth') dg.rad = Math.max(12, Math.min(470, dg.rad + dir * 32))
+    else dg.ang += dir * 0.2
+    dartShow()
   }
   const tapDarts = () => {
     if (!myThrow() || dartFly) return
@@ -1237,52 +1126,129 @@ export default function (plot) {
     }
     const [x, y] = dartPoint().map(Math.round)
     dg.aim = 'spin'
-    if (dg.mode === 'match') dartDuel.tell('dart', { n: dg.n, x, y })
     landed(x, y)
   }
   const best = key => Number(plot.kept(key)) || 0
   const nextWorld = () => (dg.target > 20 ? 'bull' : String(dg.target))
+  const MODE_AT = [
+    [DART_SEAT[0], DART_SEAT[2] - 1.05],
+    [DART_SEAT[0], DART_SEAT[2] + 1.05],
+    [DART_SEAT[0] - 0.35, DART_SEAT[2] - 1.05],
+    [DART_SEAT[0] - 0.35, DART_SEAT[2] + 1.05],
+  ]
+  const leaveDarts = () => {
+    if (dg.mode === 'off') return
+    dg.mode = 'off'
+    dg.log = []
+    dg.done = false
+    dg.queued = 0
+    dg.last = null
+    dg.visitHits = []
+    dg.bust = false
+    clearDarts()
+    closeApp()
+    dartShow()
+    dartsFree()
+  }
   const dartShow = () => {
-    const d = dartDuel.d, mine = myThrow()
-    throwPad.set({ visible: mine })
+    const mine = myThrow()
     if (mine) {
+      throwPad.set({ visible: true, at: spot([DART_SEAT[0], LEVEL.club, DART_SEAT[2]]) })
       throwPad.use(dg.aim === 'depth' ? 'throw' : 'lock the line', tapDarts, { reach: 1.25 })
-      if (APP.on === 'darts') appPad.use(dg.aim === 'depth' ? 'throw' : 'lock the line', tapDarts, { reach: 2.4 })
+      if (APP.on === 'darts') {
+        appPad.set({ at: spot([DART_SEAT[0], LEVEL.club, DART_SEAT[2]]), visible: true })
+        appPad.use(dg.aim === 'depth' ? 'throw' : 'lock the line', tapDarts, { reach: 2.4 })
+      }
+    } else {
+      throwPad.set({ visible: false, at: spot([0, -20, 0]) })
+      if (APP.on === 'darts' && dg.mode === 'pick') appPad.set({ visible: false, at: spot([0, -20, 0]) })
     }
     cross.set({ visible: mine })
-    dartStand.set({ visible: OPEN.darts && !dartsTaken() })
+    const canLeave = dg.mode === 'solo' || dg.mode === 'pick' || dg.mode === 'shown'
+    dartStand.set({ visible: (OPEN.darts && !dartsTaken()) || canLeave })
+    if (canLeave) dartStand.use('leave darts', () => { leaveDarts(); plot.say('Left the board.', 2) }, { reach: 0.8 })
+    else if (OPEN.darts && !dartsTaken()) dartStand.use('play darts', soloDarts, { reach: 1.6 })
     modePosts.forEach((p, i) => {
-      p.set({ visible: dg.mode === 'pick' })
-      if (dg.mode === 'pick') p.use(`play ${GAMES[i].name}`, () => beginSolo(GAMES[i]), { reach: 1.2 })
+      if (dg.mode === 'pick') {
+        p.set({ visible: true, at: spot([MODE_AT[i][0], LEVEL.club, MODE_AT[i][1]]) })
+        p.use(`play ${GAMES[i].name}`, () => beginSolo(GAMES[i]), { reach: 1.45 })
+      } else if (mine && i < 2) {
+        p.set({ visible: true, at: spot([DART_SEAT[0] - 0.12, LEVEL.club, DART_SEAT[2] + (i ? 0.95 : -0.95)]) })
+        p.use(dg.aim === 'depth' ? (i ? 'aim out' : 'aim in') : (i ? 'aim right' : 'aim left'), () => nudgeDart(i ? 1 : -1), { reach: 1.3 })
+      } else p.set({ visible: false, at: spot([MODE_AT[i][0], LEVEL.club, MODE_AT[i][1]]) })
     })
-    dartRecord(best('darts.501') ? `501 best: ${best('darts.501')} darts` : 'Darts best: —')
-    if (!OPEN.darts && !OPEN.matches) return dartLabel('Darts: opening soon')
-    const aimHit = mine ? hit(...dartPoint()).name : ''
-    const aimBit = aimHit ? `  ·  ${dg.aim === 'depth' ? 'THROW' : 'AIM'} ${aimHit}` : ''
-    if (dg.mode === 'pick') dartLabel('Pick: 501 · 301 · bullseye · around the world')
-    else if (dg.mode === 'solo' || dg.mode === 'shown') {
-      const dart = `dart ${dg.visit + 1} of 3`
-      if (dg.game === 'bull') dartLabel(`Bullseye: first to the inner 50. ${dart}${aimBit}`)
-      else if (dg.game === 'world') dartLabel(`Around the world: on ${nextWorld()}. ${dart}${aimBit}`)
-      else dartLabel(`${dg.game}: ${dg.left} left. ${dart}${aimBit}`)
-    } else if (dg.mode === 'match') {
-      const turn = d.phase !== 'play' ? 'match over' : dg.turn === me ? 'your throw' : dg.turn === d.a ? 'pink to throw' : 'teal to throw'
-      dartLabel(`${d.a === me ? 'You' : 'Pink'} ${dg.leftA} : ${dg.leftB} ${d.b === me ? 'You' : 'Teal'}, ${turn}${aimBit}`)
-    } else dartLabel(d.phase === 'offer' ? `Challenge open: ${STAKES[d.stake]} coins each` : d.phase === 'pay' ? 'Match made: waiting for the stake' : d.phase === 'busy' ? 'A match is on' : best('darts.501') ? `House 501: ${best('darts.501')} darts` : '501, 301, bullseye or around the world')
+    dartBoard(mine)
+  }
+  const shortHit = h => {
+    if (!h) return '—'
+    if (h.pts === 50) return 'BULL'
+    if (h.pts === 25) return '25'
+    if (h.dbl) return `D${h.n}`
+    if (h.name && h.name.startsWith('Treble')) return `T${h.n}`
+    if (h.pts) return String(h.n)
+    return '0'
+  }
+  const recordKey = game => (game === '301' ? 'darts.301' : game === 'bull' ? 'darts.bull' : game === 'world' ? 'darts.world' : 'darts.501')
+  const recBit = (game, tag) => {
+    const n = best(recordKey(game))
+    return n ? `${tag} ${n}` : `${tag} —`
+  }
+  const recordLine = game => {
+    const n = best(recordKey(game))
+    if (!n) return game === 'bull' ? 'BULL BEST  —' : game === 'world' ? 'WORLD BEST  —' : `${game} BEST  —`
+    return game === 'bull' || game === 'world' ? `${game === 'bull' ? 'BULL' : 'WORLD'} BEST  ${n}` : `${game} BEST  ${n} DARTS`
+  }
+  const hitLine = (word, h) => h ? `${word}  ${shortHit(h)}  ${h.pts}` : word
+  const dartBoard = mine => {
+    const aim = mine ? hit(...dartPoint()) : null
+    const last = dg.last
+    const slots = [0, 1, 2].map(i => shortHit(dg.visitHits[i]))
+    const visit = `VISIT  ${slots.join('   ')}`
+    if (!OPEN.darts) {
+      dartLabel('DARTS')
+      dartHit('OPENING SOON')
+      dartVisit('')
+      dartRecord('')
+      return
+    }
+    if (dg.mode === 'pick') {
+      dartLabel('PICK A GAME')
+      dartHit('501  301  BULL  WORLD')
+      dartVisit(`${recBit('501', '501')}   ${recBit('301', '301')}`)
+      dartRecord(`${recBit('bull', 'BULL')}   ${recBit('world', 'WORLD')}`)
+      return
+    }
+    if (dg.mode === 'solo' || dg.mode === 'shown') {
+      const over = dg.mode === 'shown'
+      if (dg.game === 'bull') dartLabel(over ? `BULL  ${dg.n} DARTS` : 'BULL  INNER')
+      else if (dg.game === 'world') dartLabel(over ? `WORLD  ${dg.n} DARTS` : `WORLD  ON  ${nextWorld().toUpperCase()}`)
+      else dartLabel(over && dg.left === 0 ? `GAME SHOT  ${dg.n}` : `${dg.game} LEFT  ${dg.left}`)
+      if (dg.bust && last) dartHit(hitLine('BUST', last))
+      else if (last) dartHit(hitLine('HIT', last))
+      else if (aim) dartHit(hitLine(dg.aim === 'depth' ? 'THROW' : 'AIM', aim))
+      else dartHit('E LOCK, E THROW')
+      dartVisit(over ? `THROWN  ${dg.n}` : visit)
+      dartRecord(recordLine(dg.game))
+      return
+    }
+    dartLabel('DARTS')
+    dartHit('501  301  BULL  WORLD')
+    dartVisit(`${recBit('501', '501')}   ${recBit('301', '301')}`)
+    dartRecord(`${recBit('bull', 'BULL')}   ${recBit('world', 'WORLD')}`)
   }
   const clearDarts = () => { dartFly = null; dartThings.forEach(t => t.set({ visible: false })) }
   const beginVisit = () => {
     dg.visit = 0
-    dg.visitStart = dg.mode === 'match' ? leftOf(dg.turn) : dg.left
+    dg.visitStart = dg.left
     dg.aim = 'spin'
     dg.rad = 210
     dg.dirR = 1
+    dg.visitHits = []
     clearDarts()
     dg.due = plot.time + 45
   }
   const dartWin = (who, msg) => {
     dg.done = true
-    if (dg.mode === 'match') return dartDuel.finish(who)
     const key = dg.game === '301' ? 'darts.301' : dg.game === 'bull' ? 'darts.bull' : dg.game === 'world' ? 'darts.world' : 'darts.501'
     const record = best(key)
     if (!record || dg.n < record) {
@@ -1296,56 +1262,53 @@ export default function (plot) {
   }
   const endVisit = () => {
     if (dg.done) return
-    if (dg.mode === 'match') {
-      dg.turn = dg.turn === dg.a ? dg.b : dg.a
-      beginVisit()
-      if (dg.turn === me) plot.say('Your throw. Three darts.', 3)
-    } else beginVisit()
+    beginVisit()
     dartShow()
   }
   const landed = (x, y) => {
     if (dg.done || dg.visit >= 3) return
-    const who = dg.mode === 'match' ? dg.turn : me, h = hit(x, y)
+    const who = me, h = hit(x, y)
     dg.log.push([x, y])
+    dg.last = h
+    dg.bust = false
+    dg.visitHits.push(h)
     dg.n++
     dg.visit++
     dg.due = plot.time + 45
-    dartFly = { i: (dg.visit - 1) % 3, x, y, t0: plot.time, color: dg.mode !== 'match' ? WHITE : who === dg.a ? PINK : TEAL }
+    dartFly = { i: (dg.visit - 1) % 3, x, y, t0: plot.time, color: WHITE }
     dartThings[dartFly.i].set({ visible: true, color: dartFly.color, at: spot([BOARD.x - 0.7, LEVEL.club + 1.48, BOARD.z]) })
     sound('tick', [BOARD.x - 0.7, LEVEL.club + 1.4, BOARD.z], 0.4)
-    const countdown = dg.game === '501' || dg.game === '301' || dg.mode === 'match'
+    const countdown = dg.game === '501' || dg.game === '301'
     if (countdown) {
-      const now = (dg.mode === 'match' ? leftOf(who) : dg.left) - h.pts
+      const now = dg.left - h.pts
       if (now < 0 || now === 1 || (now === 0 && !h.dbl)) {
-        if (dg.mode === 'match') setLeft(who, dg.visitStart)
-        else dg.left = dg.visitStart
-        if (who === me) plot.say(`Bust! ${h.name}. Back to ${dg.visitStart}.`, 3)
+        dg.left = dg.visitStart
+        dg.bust = true
+        plot.say(`Bust! ${h.name}. Back to ${dg.visitStart}.`, 3)
         return endVisit()
       }
-      if (dg.mode === 'match') setLeft(who, now)
-      else dg.left = now
-      if (who === me) plot.say(now === 0 ? `${h.name}: game shot!` : `${h.name}: ${h.pts}. ${now} left.`, 2)
-      if (now === 0) return dartWin(who, dg.mode === 'match' ? '' : `Game shot in ${dg.game}.`)
+      dg.left = now
+      plot.say(now === 0 ? `${h.name}: game shot!` : `${h.name}: ${h.pts}. ${now} left.`, 2)
+      if (now === 0) return dartWin(who, `Game shot in ${dg.game}.`)
     } else if (dg.game === 'bull') {
-      if (who === me) plot.say(h.pts === 50 ? 'Bullseye!' : `${h.name}. Inner bull to win.`, 2)
+      plot.say(h.pts === 50 ? 'Bullseye!' : `${h.name}. Inner bull to win.`, 2)
       if (h.pts === 50) return dartWin(who, 'Inner bullseye.')
     } else {
       const want = dg.target, got = want <= 20 ? h.n === want : h.n === 25
       if (got) {
         dg.target++
-        if (who === me) plot.say(dg.target > 21 ? `Hit ${want === 21 ? 'bull' : want}. Around the world!` : `Hit ${want}. Next: ${nextWorld()}.`, 2)
+        plot.say(dg.target > 21 ? `Hit ${want === 21 ? 'bull' : want}. Around the world!` : `Hit ${want}. Next: ${nextWorld()}.`, 2)
         if (dg.target > 21) return dartWin(who, 'Around the world.')
-      } else if (who === me) plot.say(`${h.name}. Still on ${nextWorld()}.`, 2)
+      } else plot.say(`${h.name}. Still on ${nextWorld()}.`, 2)
     }
     if (dg.visit >= 3) endVisit()
     else dartShow()
   }
   /** Whether the board is in use, as this screen sees it: a solo game here, a match on, or this player about to start one. */
-  const dartsTaken = () => { const d = dartDuel.d; return dg.mode !== 'off' || d.phase === 'play' || d.phase === 'busy' || (d.phase === 'pay' && (d.a === me || d.b === me)) }
+  const dartsTaken = () => dg.mode !== 'off'
   const beginSolo = game => {
     if (dg.mode !== 'pick') return
-    dartDuel.withdraw()
-    Object.assign(dg, { mode: 'solo', game: game.id, log: [], n: 0, done: false, target: 1, left: game.id === '301' ? 301 : game.id === '501' ? 501 : 0 })
+    Object.assign(dg, { mode: 'solo', game: game.id, log: [], n: 0, done: false, target: 1, left: game.id === '301' ? 301 : game.id === '501' ? 501 : 0, last: null, visitHits: [], bust: false })
     beginVisit()
     dartEye()
     const line = game.id === '501' || game.id === '301'
@@ -1353,40 +1316,21 @@ export default function (plot) {
       : game.id === 'bull'
         ? 'First to the inner bullseye. Three darts a turn. Outer bull does not win.'
         : 'Around the world: 1 through 20, then bull. Three darts a turn. Single, double or treble all count.'
-    plot.say(`Darts on the screen. E locks the number, E throws. ${line}`, 7)
+    plot.say(`E locks the number, E throws. Pink and gold posts nudge aim. ${line}`, 7)
     dartShow()
   }
   const soloDarts = () => {
     if (dartsTaken()) { dg.queued++; return plot.say('Your game of darts starts as soon as the board is free.', 4) }
-    dartDuel.withdraw()
     dg.mode = 'pick'
     dg.until = plot.time + 50
     dartEye()
     dartShow()
-    plot.say('Paid. Pick 501, 301, first to bullseye, or around the world on the screen. Three darts a turn.', 6)
-    dartDuel.show()
+    plot.say('Paid. Pick 501, 301, first to bullseye, or around the world. Three darts a turn.', 6)
   }
   const dartsFree = () => { if (!dartsTaken() && dg.queued > 0) { dg.queued--; soloDarts() } }
-  dartDuel.d.game = {
-    busy: () => dg.mode === 'solo' || dg.mode === 'shown' || dg.mode === 'pick' || dg.queued > 0,
-    begin: (a, b) => {
-      Object.assign(dg, { mode: 'match', game: '501', log: [], a, b, turn: a, leftA: 501, leftB: 501, n: 0, done: false })
-      beginVisit()
-      if (a === me || b === me) { dartEye(); plot.say(`501. Three darts a turn, finish on a double. ${a === me ? 'You throw first.' : 'Your rival throws first.'}`, 5) }
-    },
-    clear: () => { if (dg.mode === 'match') { dg.mode = 'off'; dg.log = []; dg.done = false; clearDarts() } plot.after(0.1, dartsFree) },
-    turn: whoTurn,
-    deadline: () => dg.due,
-    show: dartShow,
-    hear: (m, id) => {
-      const x = Math.round(Number(m.x)), y = Math.round(Number(m.y))
-      if (m.t === 'dart' && dg.mode === 'match' && Number(m.n) === dg.n && id === dg.turn && Math.abs(x) <= 600 && Math.abs(y) <= 600) landed(x, y)
-    },
-  }
   throwPad.use('throw a dart', tapDarts, { reach: 1.15 })
   dartStand.use('play darts', soloDarts, { reach: 1.6 })
   dartStand.sells('darts-game', soloDarts, { reach: 1.6 })
-  if (OPEN.darts) words('DARTS  free, or $PARTY', [6.9, LEVEL.club + 1.05, -5.8], { size: 0.09, turn: -90 })
 
   // ---------------------------------------------------------------- Pool
   // The table's own terms: x across, z along, metres from its middle. Ball 0 is the cue ball. 1–7 solids, 8 black, 9–15 stripes.
@@ -1411,39 +1355,30 @@ export default function (plot) {
   const aimLine = plot.box({ size: [0.018, 0.018, 1], color: WHITE, glow: 4.2, opacity: 0.95, visible: false })
   const powerRail = plot.box({ size: [0.09, 1.35, 0.09], color: '#141018', glow: 0.8, visible: false })
   const powerFill = plot.box({ size: [0.12, 0.1, 0.12], color: WHITE, glow: 3.6, visible: false })
-  // North of the table, the side you pay from. You are already looking south at the cloth.
-  // Place once when a game starts — not every frame.
-  const poolEye = () => openApp('pool', [T.x, LEVEL.club + 0.12, T.z + T.hl + 0.85], [T.x, LEVEL.club + 0.12, T.z + T.hl + 0.22], 90)
-  const poolZoom = () => !liftRide && (pg.mode === 'solo' || (pg.mode === 'match' && (pg.a === me || pg.b === me)))
-  const FELT_W = 2.12, FELT_H = 3.08
-  const poolOnApp = (x, z) => {
-    const pz = T.z + T.hl + 0.56
-    return [T.x + (x / T.hw) * (FELT_W / 2), LEVEL.club + 0.58 + ((z + T.hl) / (2 * T.hl)) * FELT_H, pz]
-  }
+  // North of the table, the side you pay from. Place once on the floor — not every frame.
+  const POOL_SEAT = [T.x, LEVEL.club + 0.12, T.z + T.hl + 0.85]
+  const poolEye = () => openApp('pool', POOL_SEAT)
   const poolLabel = label([T.x, LEVEL.club + 3.22, T.z + T.hl + 0.58], { size: 0.13 })
   const poolRecord = label([T.x, LEVEL.club + 3.4, T.z + T.hl + 0.58], { size: 0.1, color: GOLD })
   const shootPad = pad(T.x, LEVEL.club, T.z + 0.35, 1.8, 2.4, 4.2)
   const poolStand = post(6.9, LEVEL.club, -2.15, WHITE)
-  const poolPosts = stakePosts(-2.3)
-  const poolAction = OPEN.matches ? post(8.3, LEVEL.club, -3.3, TEAL, 1.2) : quiet()
-  const pg = { mode: 'off', balls: [], a: '', b: '', turn: '', group: 0, ga: 0, gb: 0, pots: [0, 0], shots: 0, down: 0, step: 'aim', angle: 0, from: 0, due: 0, rolling: false, shooter: '', queued: 0, until: 0, was: [] }
-  const poolDuel = duel('pool', 'pool', [T.x, T.z], poolPosts, poolAction)
+  const pg = { mode: 'off', balls: [], group: 0, pots: [0, 0], shots: 0, down: 0, step: 'aim', angle: 0, from: 0, due: 0, rolling: false, shooter: '', queued: 0, until: 0, was: [], firstHit: 0 }
   const groupOf = i => (i >= 1 && i <= 7 ? 1 : i >= 9 ? 2 : 0)
   const gName = g => (g === 1 ? 'SOLIDS' : g === 2 ? 'STRIPES' : 'OPEN TABLE')
+  const onTheEight = who => {
+    const g = shooterGroup(who)
+    return !!(g && [1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15].every(i => groupOf(i) !== g || pg.balls[i].in))
+  }
+  const legalBall = (who, i) => {
+    if (!i) return false
+    const g = shooterGroup(who)
+    if (!g) return true
+    if (onTheEight(who)) return i === 8
+    return groupOf(i) === g
+  }
   const drawBalls = () => {
     let stack = 0
-    const app = APP.on === 'pool'
     pg.balls.forEach((b, i) => {
-      if (app) {
-        if (b.in && i) {
-          ballThings[i].set({ visible: true, scale: 1.8, at: spot([T.x - FELT_W / 2 + 0.12 + stack * 0.16, LEVEL.club + 3.05, T.z + T.hl + 0.56]) })
-          stack++
-          return
-        }
-        if (!i && b.in) return ballThings[0].set({ visible: false })
-        const [px, py, pz] = poolOnApp(b.x, b.z)
-        return ballThings[i].set({ visible: !b.in, scale: 2.2, at: spot([px, py, pz]) })
-      }
       ballThings[i].set({ scale: 1 })
       if (!i) return ballThings[0].set({ at: spot([T.x + b.x, T.y, T.z + b.z]), visible: !b.in })
       if (b.in) {
@@ -1454,21 +1389,30 @@ export default function (plot) {
   }
   const rack = () => {
     pg.balls = RACK.map(([x, z]) => ({ x, z, vx: 0, vz: 0, in: false }))
-    Object.assign(pg, { shots: 0, down: 0, pots: [0, 0], group: 0, ga: 0, gb: 0, rolling: false, step: 'aim', angle: 0, was: [] })
+    Object.assign(pg, { shots: 0, down: 0, pots: [0, 0], group: 0, rolling: false, step: 'aim', angle: 0, was: [], firstHit: 0 })
     drawBalls()
   }
-  const myShot = () => !pg.rolling && (pg.mode === 'solo' || (pg.mode === 'match' && poolDuel.d.phase === 'play' && pg.turn === me))
+  const myShot = () => !pg.rolling && pg.mode === 'solo'
   const power = () => { const u = ((plot.time - pg.from) * 0.9) % 2; return Math.max(0.08, u < 1 ? u : 2 - u) }
   const hudBalls = () => {
-    const sol = [1, 2, 3, 4, 5, 6, 7].filter(i => !pg.balls[i]?.in).join(' ') || '—'
-    const str = [9, 10, 11, 12, 13, 14, 15].filter(i => !pg.balls[i]?.in).join(' ') || '—'
-    return `SOLIDS ${sol}   STRIPES ${str}`
+    const sol = [1, 2, 3, 4, 5, 6, 7].filter(i => !pg.balls[i]?.in).length
+    const str = [9, 10, 11, 12, 13, 14, 15].filter(i => !pg.balls[i]?.in).length
+    return `S${sol} ${str}T`
+  }
+  const leavePool = () => {
+    if (pg.mode === 'off') return
+    pg.mode = 'off'
+    pg.queued = 0
+    rack()
+    closeApp()
+    poolShow()
+    poolFree()
   }
   const poolShow = () => {
-    const d = poolDuel.d, mine = myShot()
+    const mine = myShot()
     if (mine) {
-      shootPad.use(pg.step === 'aim' ? 'lock aim' : 'set power', press, { reach: 2.4 })
-      if (APP.on === 'pool') appPad.use(pg.step === 'aim' ? 'lock aim' : 'set power', press, { reach: 2.4 })
+      shootPad.use(pg.step === 'aim' ? 'lock aim' : 'shoot', press, { reach: 2.4 })
+      if (APP.on === 'pool') appPad.use(pg.step === 'aim' ? 'lock aim' : 'shoot', press, { reach: 2.4 })
     }
     shootPad.set({ visible: mine })
     cue.set({ visible: mine })
@@ -1476,14 +1420,14 @@ export default function (plot) {
     aimLine.set({ visible: mine })
     powerRail.set({ visible: mine })
     powerFill.set({ visible: mine })
-    poolStand.set({ visible: OPEN.pool && !poolTaken() })
+    const canLeave = pg.mode === 'solo' || pg.mode === 'shown'
+    poolStand.set({ visible: (OPEN.pool && !poolTaken()) || canLeave })
+    if (canLeave) poolStand.use('leave 8-ball', () => { leavePool(); plot.say('Left the table.', 2) }, { reach: 0.8 })
+    else if (OPEN.pool && !poolTaken()) poolStand.use('play 8-ball', soloPool, { reach: 1.6 })
     poolRecord(best('pool.best') ? `8-ball best: ${best('pool.best')} shots` : '8-ball best: —')
-    if (!OPEN.pool && !OPEN.matches) return poolLabel('Pool: opening soon')
-    if (pg.mode === 'solo' || pg.mode === 'shown') poolLabel(`${hudBalls()}  ·  ${gName(pg.group)}  ·  ${pg.shots} shots${mine ? (pg.step === 'aim' ? '  ·  E LOCK' : '  ·  E SHOOT') : ''}`)
-    else if (pg.mode === 'match') {
-      const turn = d.phase !== 'play' ? 'match over' : pg.turn === me ? 'your shot' : pg.turn === d.a ? 'pink to shoot' : 'teal to shoot'
-      poolLabel(`${d.a === me ? 'You' : 'Pink'} ${gName(pg.ga)}  ·  ${d.b === me ? 'You' : 'Teal'} ${gName(pg.gb)}  ·  ${turn}`)
-    } else poolLabel(d.phase === 'offer' ? `Challenge open: ${STAKES[d.stake]} coins each` : d.phase === 'pay' ? 'Match made: waiting for the stake' : d.phase === 'busy' ? 'A match is on' : best('pool.best') ? `House 8-ball: ${best('pool.best')} shots` : '8-ball: first pot is your group, then the 8')
+    if (!OPEN.pool) return poolLabel('Pool: opening soon')
+    if (pg.mode === 'solo' || pg.mode === 'shown') poolLabel(`${hudBalls()} · ${gName(pg.group)} · ${pg.shots}${mine ? (pg.step === 'aim' ? ' · E LOCK' : ' · E SHOOT') : ''}`)
+    else poolLabel(best('pool.best') ? `House 8-ball: ${best('pool.best')} shots` : '8-ball: first pot is your group, then the 8')
   }
   const nextShot = () => { pg.step = 'aim'; pg.due = plot.time + 45; poolShow() }
   /** One step of the balls rolling. Returns whether any still moves. */
@@ -1513,22 +1457,28 @@ export default function (plot) {
       if (apart >= T.r * 2 || apart === 0) continue
       const nx = dx / apart, nz = dz / apart, closing = (a.vx - b.vx) * nx + (a.vz - b.vz) * nz, overlap = (T.r * 2 - apart) / 2
       a.x -= nx * overlap; a.z -= nz * overlap; b.x += nx * overlap; b.z += nz * overlap
-      if (closing > 0) { const bump = closing * 0.975; a.vx -= nx * bump; a.vz -= nz * bump; b.vx += nx * bump; b.vz += nz * bump }
+      if (closing > 0) {
+        const bump = closing * 0.975
+        a.vx -= nx * bump; a.vz -= nz * bump; b.vx += nx * bump; b.vz += nz * bump
+        if (!pg.firstHit) {
+          if (i === 0) pg.firstHit = j
+          else if (j === 0) pg.firstHit = i
+        }
+      }
     }
     return moving
   }
   const strike = (angle, strength, who) => {
     const speed = 1.2 + 4.3 * strength / 1000, c = pg.balls[0]
     c.vx = Math.sin(angle / 1000) * speed; c.vz = Math.cos(angle / 1000) * speed
-    Object.assign(pg, { rolling: true, shooter: who, step: 'roll', was: pg.balls.map(b => b.in) })
+    Object.assign(pg, { rolling: true, shooter: who, step: 'roll', was: pg.balls.map(b => b.in), firstHit: 0 })
     sound('hit', [T.x + c.x, T.y, T.z + c.z], 0.5)
     poolShow()
   }
   function press() {
     if (!myShot()) return
-    if (pg.step === 'aim') { pg.step = 'power'; pg.from = plot.time; plot.say('Aim locked. E again while the bar is where you want it.', 3); return poolShow() }
+    if (pg.step === 'aim') { pg.step = 'power'; pg.from = plot.time; plot.say('Aim locked. E again when the bar is the power you want.', 3); return poolShow() }
     const angle = Math.round(pg.angle * 1000), strength = Math.round(power() * 1000)
-    if (pg.mode === 'match') poolDuel.tell('shot', { n: pg.shots, a: angle, p: strength })
     strike(angle, strength, me)
   }
   const roomAt = (x, z, skip) => pg.balls.every((b, i) => i === skip || b.in || Math.hypot(b.x - x, b.z - z) > T.r * 2 + 0.005)
@@ -1537,13 +1487,8 @@ export default function (plot) {
     const at = spots.find(([x, z]) => roomAt(x, z, i)) || spots[0]
     b.in = false; b.vx = b.vz = 0; b.x = at[0]; b.z = at[1]
   }
-  const shooterGroup = who => (pg.mode === 'match' ? (who === pg.a ? pg.ga : pg.gb) : pg.group)
-  const assignGroup = (who, g) => {
-    if (pg.mode === 'match') {
-      if (who === pg.a) { pg.ga = g; pg.gb = g === 1 ? 2 : 1 }
-      else { pg.gb = g; pg.ga = g === 1 ? 2 : 1 }
-    } else pg.group = g
-  }
+  const shooterGroup = () => pg.group
+  const assignGroup = (who, g) => { pg.group = g }
   const endSoloRack = (ok, msg) => {
     if (ok) {
       const record = best('pool.best')
@@ -1570,69 +1515,39 @@ export default function (plot) {
     if (eightIn && pg.shots === 1) respot(8)
     drawBalls()
     const g = shooterGroup(who)
-    const mineIn = g === 1 ? solids.length : g === 2 ? stripes.length : solids.length + stripes.length
-    const clearBefore = g && [1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15].every(i => groupOf(i) !== g || was[i])
-    if (pg.mode === 'solo') {
-      if (eightIn && pg.shots === 1) {
-        plot.say('The 8 went down on the break. It is back on the spot.', 4)
-        return nextShot()
-      }
-      if (eightIn) {
-        if (clearBefore && !cueIn) return endSoloRack(true, '8-ball. You win.')
-        return endSoloRack(false, cueIn ? 'Cue ball in on the 8. You lose.' : 'The 8 went down too soon. You lose.')
-      }
-      if (cueIn && who === me) plot.say('Cue ball in. It is back behind the line.', 3)
-      if (!pg.group && !cueIn) {
-        if (solids.length && !stripes.length) { assignGroup(who, 1); if (who === me) plot.say('You are SOLIDS. Clear 1 to 7, then the 8.', 4) }
-        else if (stripes.length && !solids.length) { assignGroup(who, 2); if (who === me) plot.say('You are STRIPES. Clear 9 to 15, then the 8.', 4) }
-      }
-      if (pg.shots >= 40) return endSoloRack(false, `That was 40 shots. ${pg.down} down.`)
-      return nextShot()
-    }
-    const d = poolDuel.d, other = who === d.a ? d.b : d.a
+    const first = Number.isInteger(res.h) ? res.h : (pg.firstHit || 0)
+    const onBreak = pg.shots === 1
+    const wasOnEight = g && [1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15].every(i => groupOf(i) !== g || was[i])
+    const firstOk = !first ? false : !g ? true : wasOnEight ? first === 8 : groupOf(first) === g
+    const foul = !onBreak && ((!first && !cueIn) || (g && first && !firstOk))
+    const clearBefore = wasOnEight
     if (eightIn && pg.shots === 1) {
-      if (pg.turn === me) plot.say('The 8 went down on the break. It is back. Your shot.', 3)
+      plot.say('The 8 went down on the break. It is back on the spot.', 4)
       return nextShot()
     }
     if (eightIn) {
-      return poolDuel.finish(clearBefore && !cueIn ? who : other)
+      if (clearBefore && !cueIn && !foul) return endSoloRack(true, '8-ball. You win.')
+      return endSoloRack(false, cueIn ? 'Cue ball in on the 8. You lose.' : 'The 8 went down too soon. You lose.')
     }
-    if (!g && !cueIn) {
-      if (solids.length && !stripes.length) { assignGroup(who, 1); if (who === me) plot.say('You are SOLIDS. They are stripes.', 4) }
-      else if (stripes.length && !solids.length) { assignGroup(who, 2); if (who === me) plot.say('You are STRIPES. They are solids.', 4) }
+    if (cueIn) plot.say('Cue ball in. It is back behind the line.', 3)
+    else if (foul) plot.say(first ? 'Foul. Hit your own ball first.' : 'Foul. You hit nothing.', 3)
+    if (!pg.group && !cueIn && !foul) {
+      if (solids.length && !stripes.length) { assignGroup(who, 1); plot.say('You are SOLIDS. Clear 1 to 7, then the 8.', 4) }
+      else if (stripes.length && !solids.length) { assignGroup(who, 2); plot.say('You are STRIPES. Clear 9 to 15, then the 8.', 4) }
     }
-    if (pg.shots >= 60) return poolDuel.finish('draw')
-    if (!mineIn || cueIn) pg.turn = other
-    if (pg.turn === me) plot.say(cueIn ? 'Their cue ball went down. Your shot.' : mineIn ? 'Potted. Shoot again.' : 'Your shot.', 3)
-    nextShot()
+    if (pg.shots >= 40) return endSoloRack(false, `That was 40 shots. ${pg.down} down.`)
+    return nextShot()
   }
-  const validTable = b => Array.isArray(b) && b.length === 32 && b.every(n => Number.isInteger(n) && Math.abs(n) <= 9999)
-  const poolTaken = () => { const d = poolDuel.d; return pg.mode !== 'off' || d.phase === 'play' || d.phase === 'busy' || (d.phase === 'pay' && (d.a === me || d.b === me)) }
+  const poolTaken = () => pg.mode !== 'off'
   const soloPool = () => {
     if (poolTaken()) { pg.queued++; return plot.say('Your game of pool starts as soon as the table is free.', 4) }
-    poolDuel.withdraw()
     pg.mode = 'solo'
     rack()
     poolEye()
-    plot.say('8-ball on the screen. White line is aim, ghost is the first ball. E locks, E shoots. Right bar is power. First pot is solids or stripes, then the 8.', 8)
+    plot.say('White line is aim, ghost is the first ball. E locks, E shoots. Gold ghost is legal, red is not. First pot is your group, then the 8.', 8)
     nextShot()
-    poolDuel.show()
   }
   const poolFree = () => { if (!poolTaken() && pg.queued > 0) { pg.queued--; soloPool() } }
-  poolDuel.d.game = {
-    busy: () => pg.mode === 'solo' || pg.mode === 'shown' || pg.queued > 0,
-    begin: (a, b) => { Object.assign(pg, { mode: 'match', a, b, turn: a }); rack(); if (a === me || b === me) { poolEye(); plot.say(`8-ball. First pot is your group, then the 8. ${a === me ? 'You break.' : 'Your rival breaks.'}`, 5) } nextShot() },
-    clear: () => { if (pg.mode === 'match') { pg.mode = 'off'; rack() } plot.after(0.1, poolFree) },
-    turn: () => pg.turn,
-    deadline: () => (pg.rolling ? Infinity : pg.due),
-    show: poolShow,
-    hear: (m, id) => {
-      if (pg.mode !== 'match' || id !== pg.turn || Number(m.n) !== pg.shots) return
-      const a = Number(m.a), p = Number(m.p)
-      if (m.t === 'shot' && !pg.rolling && Number.isFinite(a) && p >= 0 && p <= 1000) strike(a, p, id)
-      else if (m.t === 'res' && validTable(m.b)) settled(m, id)
-    },
-  }
   poolStand.use('play 8-ball', soloPool, { reach: 1.6 })
   poolStand.sells('pool-game', soloPool, { reach: 1.6 })
   if (OPEN.pool) words('8-BALL  free, or $PARTY', [6.9, LEVEL.club + 1.05, -2.15], { size: 0.09, turn: -90 })
@@ -1645,64 +1560,40 @@ export default function (plot) {
       if (moving) return
       pg.rolling = false
       if (pg.shooter !== me) return
-      const res = { n: pg.shots, b: pg.balls.flatMap(b => (b.in ? [9999, 0] : [Math.round(b.x * 1000), Math.round(b.z * 1000)])) }
-      if (pg.mode === 'match') poolDuel.tell('res', res)
+      const res = { n: pg.shots, h: pg.firstHit || 0, b: pg.balls.flatMap(b => (b.in ? [9999, 0] : [Math.round(b.x * 1000), Math.round(b.z * 1000)])) }
       settled(res, me)
     } else if (myShot()) {
       const c = pg.balls[0], dx = Math.sin(pg.angle), dz = Math.cos(pg.angle)
       if (pg.step === 'aim') {
         const fine = pg.balls.some((b, i) => i && !b.in && Math.abs(((pg.angle - Math.atan2(b.x - c.x, b.z - c.z)) % TAU + TAU + Math.PI) % TAU - Math.PI) < 0.16)
-        pg.angle = (pg.angle + (fine ? 0.22 : 0.72) * dt) % TAU
+        pg.angle = (pg.angle + (fine ? 0.16 : 0.38) * dt) % TAU
       }
-      let reach = 2.4
+      let reach = 2.4, aimI = 0
       pg.balls.forEach((b, i) => {
         if (!i || b.in) return
         const ox = b.x - c.x, oz = b.z - c.z, proj = ox * dx + oz * dz
         if (proj < 0.08) return
         const perp = Math.hypot(ox - dx * proj, oz - dz * proj)
-        if (perp < T.r * 2 && proj < reach) reach = Math.max(0.16, proj - T.r * 2)
+        if (perp < T.r * 2 && proj < reach) { reach = Math.max(0.16, proj - T.r * 2); aimI = i }
       })
       const gx = c.x + dx * (reach + T.r), gz = c.z + dz * (reach + T.r)
       const pwr = pg.step === 'power' ? power() : 0.08
-      if (APP.on === 'pool') {
-        const a = poolOnApp(c.x, c.z), b = poolOnApp(gx, gz)
-        const lx = b[0] - a[0], ly = b[1] - a[1], len = Math.max(0.2, Math.hypot(lx, ly))
-        const ang = Math.atan2(ly, lx) * 180 / Math.PI
-        ghost.set({ at: spot(b), color: WHITE, glow: 4.4, scale: 2.4, visible: true })
-        aimLine.set({
-          at: spot([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, a[2] + 0.03]),
-          turn: [0, 90, ang],
-          scale: [2.4, 2.4, len],
-          glow: pg.step === 'aim' ? 4.6 : 2.8,
-          color: pg.step === 'aim' ? WHITE : GOLD,
-          visible: true,
-        })
-        const rail = [T.x + FELT_W / 2 + 0.32, LEVEL.club + 0.58, T.z + T.hl + 0.56]
-        powerRail.set({ at: spot(rail), visible: true, scale: [1.4, 1.15, 1.4] })
-        powerFill.set({
-          at: spot([rail[0], rail[1] + 1.16 * pwr, rail[2] + 0.02]),
-          color: pwr > 0.78 ? '#ff2d2d' : pwr > 0.42 ? GOLD : '#7CFF6B',
-          glow: pwr > 0.78 ? 4.6 : 3.6,
-          visible: true,
-        })
-        const back = poolOnApp(c.x - dx * (0.12 + 0.35 * pwr), c.z - dz * (0.12 + 0.35 * pwr))
-        cue.set({ at: spot(back), turn: [0, 90, ang], scale: [1.2, 1.2, 0.9], visible: true, glow: 0.6 })
-      } else {
-        const yaw = pg.angle * 180 / Math.PI + quarter
-        ghost.set({ at: spot([T.x + gx, T.y + 0.014, T.z + gz]), color: WHITE, glow: 4, scale: 1, visible: true })
-        const mid = reach / 2
-        aimLine.set({ at: spot([T.x + c.x + dx * mid, T.y + 0.016, T.z + c.z + dz * mid]), turn: [0, yaw, 0], scale: [1, 1, Math.max(0.18, reach)], glow: pg.step === 'aim' ? 4.4 : 2.6, color: pg.step === 'aim' ? WHITE : GOLD })
-        const railX = T.x - T.hw - 0.22, railZ = T.z + 0.2
-        powerRail.set({ at: spot([railX, T.y + 0.08, railZ]), visible: true })
-        powerFill.set({
-          at: spot([railX, T.y + 0.08 - 0.58 + 1.16 * pwr, railZ]),
-          color: pwr > 0.78 ? '#ff2d2d' : pwr > 0.42 ? GOLD : '#7CFF6B',
-          glow: pwr > 0.78 ? 4.4 : 3.4,
-          visible: true,
-        })
-        const long = 1.18, gap = pg.step === 'power' ? 0.08 + 0.42 * pwr : 0.08, out = gap + long / 2
-        cue.set({ at: spot([T.x + c.x - dx * out, T.y + 0.03, T.z + c.z - dz * out]), turn: [0, yaw, 0], scale: [1, 1, long / 1.35], color: '#5c3a22', glow: 0.5, visible: true })
-      }
+      const legal = aimI && legalBall(me, aimI)
+      const ghostCol = !aimI ? WHITE : legal ? GOLD : '#ff2d2d'
+      const yaw = pg.angle * 180 / Math.PI + quarter
+      ghost.set({ at: spot([T.x + gx, T.y + 0.014, T.z + gz]), color: ghostCol, glow: legal ? 4.4 : 3.2, scale: 1, visible: true })
+      const mid = reach / 2
+      aimLine.set({ at: spot([T.x + c.x + dx * mid, T.y + 0.016, T.z + c.z + dz * mid]), turn: [0, yaw, 0], scale: [1, 1, Math.max(0.18, reach)], glow: pg.step === 'aim' ? 4.4 : 2.6, color: pg.step === 'aim' ? ghostCol : GOLD })
+      const railX = T.x - T.hw - 0.22, railZ = T.z + 0.2
+      powerRail.set({ at: spot([railX, T.y + 0.08, railZ]), visible: true })
+      powerFill.set({
+        at: spot([railX, T.y + 0.08 - 0.58 + 1.16 * pwr, railZ]),
+        color: pwr > 0.78 ? '#ff2d2d' : pwr > 0.42 ? GOLD : '#7CFF6B',
+        glow: pwr > 0.78 ? 4.4 : 3.4,
+        visible: true,
+      })
+      const long = 1.18, gap = pg.step === 'power' ? 0.08 + 0.42 * pwr : 0.08, out = gap + long / 2
+      cue.set({ at: spot([T.x + c.x - dx * out, T.y + 0.03, T.z + c.z - dz * out]), turn: [0, yaw, 0], scale: [1, 1, long / 1.35], color: '#5c3a22', glow: 0.5, visible: true })
     } else {
       ghost.set({ visible: false }); aimLine.set({ visible: false }); powerFill.set({ visible: false }); powerRail.set({ visible: false }); cue.set({ visible: false })
     }
@@ -1714,30 +1605,33 @@ export default function (plot) {
     rev: m => { const c = SHOW[m.i]; if (c) { sound(c.rev, [c.x, 1, c.z], 0.95); c.thing.set({ glow: 3.2 }); plot.after(0.45, () => c.thing.set({ glow: sitting === m.i && engineOn ? 1.4 : 0.8 })) } },
     kill: m => { const c = SHOW[m.i]; if (c && sitting !== m.i) c.thing.set({ glow: 0 }) },
     drop: () => drop(),
-    darts: m => dartDuel.hear(m),
-    pool: m => poolDuel.hear(m),
     volley: m => {
       const x = Number(m.x), z = Number(m.z), vx = Number(m.vx), vz = Number(m.vz)
       if ([x, z, vx, vz].every(Number.isFinite)) Object.assign(volley, { x, z, vx, vz, y: LEVEL.pool + 1.4, air: true, last: plot.time })
     },
   }
   plot.heard(m => { if (m && typeof m === 'object' && Object.hasOwn(ears, m.k)) ears[m.k](m) })
-  plot.changed(key => { if (key === 'darts.best') dartShow(); else if (key === 'pool.best') poolShow(); else if (key === 'book') showBook() })
+  plot.changed(key => { if (String(key).startsWith('darts.')) dartShow(); else if (key === 'pool.best') poolShow(); else if (key === 'book') showBook() })
   each(0.5, () => {
-    dartDuel.tick(); poolDuel.tick()
     if (dg.mode === 'pick' && plot.time > dg.until) beginSolo(GAMES[0])
-    if (dg.mode === 'shown' && plot.time > dg.until) { dg.mode = 'off'; dg.log = []; clearDarts(); if (APP.on === 'darts') closeApp(); dartDuel.show(); dartsFree() }
-    if (pg.mode === 'shown' && plot.time > pg.until) { pg.mode = 'off'; rack(); if (APP.on === 'pool') closeApp(); poolDuel.show(); poolFree() }
+    if (dg.mode === 'shown' && plot.time > dg.until) { dg.mode = 'off'; dg.log = []; clearDarts(); if (APP.on === 'darts') closeApp(); dartShow(); dartsFree() }
+    if (pg.mode === 'shown' && plot.time > pg.until) { pg.mode = 'off'; rack(); if (APP.on === 'pool') closeApp(); poolShow(); poolFree() }
     showing('')
     screen.set({ color: APP.on === 'slots' ? '#08060c' : '#10080c', glow: APP.on === 'slots' ? 0.45 : 0.3 })
     playing(`Now playing: ${TRACKS[track()]}`)
     tillShown(`Till ${Math.floor(Number(plot.till) || 0)} coins`)
   })
-  dartDuel.show(); poolDuel.show()
+  dartShow(); poolShow()
   plot.frame(dt => {
     const p = here(), t = plot.time
     for (const r of rounds) { r.left -= dt; if (r.left <= 0) { r.left = r.seconds; r.fn() } }
     walkGuests()
+    const wf = [0, 1, 1, 0][Math.floor(t * 4) % 4]
+    if (wf !== welcomeFrame) {
+      welcomeGif[welcomeFrame].set({ visible: false })
+      welcomeFrame = wf
+      welcomeGif[welcomeFrame].set({ visible: true })
+    }
     if (hasJunk() && p) faceGuards(p)
     else {
       doorLeft.set({ turn: [0, 10 + quarter + 5 * Math.sin(t * 0.35), 0], glow: 0 })
@@ -1859,11 +1753,20 @@ export default function (plot) {
       const spinT = t - slot.from
       const wait = slotWait(slot.hold)
       const spinningNow = live >= 0 && spinT >= 0 && spinT < wait
+      if (hudGame(APP.on)) setView('first')
       if (APP.on === 'slots' && p && !spinningNow && Math.hypot(p[0] - APP.seat[0], p[2] - APP.seat[2]) > 3.2) {
         slot.i = -1
         closeApp()
         slotShown('')
         bindSlot()
+      }
+      if (APP.on === 'darts' && p && Math.hypot(p[0] - APP.seat[0], p[2] - APP.seat[2]) > 3.2) {
+        leaveDarts()
+        plot.say('Left the board.', 2)
+      }
+      if (APP.on === 'pool' && p && !pg.rolling && Math.hypot(p[0] - APP.seat[0], p[2] - APP.seat[2]) > 3.2) {
+        leavePool()
+        plot.say('Left the table.', 2)
       }
       slotTiles.forEach((col, k) => {
         const extra = k === 2 && slot.hold ? SLOT_HOLD : 0
@@ -1951,7 +1854,7 @@ export default function (plot) {
       dartAim(dt)
       if ((myThrow() || dartFly) && !liftRide) {
         const [x, y] = dartFly ? [dartFly.x, dartFly.y] : dartPoint()
-        const s = (dartFly ? 0.7 : dg.aim === 'depth' ? 1.5 + 0.18 * Math.sin(t * 9) : 1.2) * dartScale()
+        const s = dartFly ? 0.7 : dg.aim === 'depth' ? 1.55 + 0.2 * Math.sin(t * 9) : 1.15
         cross.set({ at: onBoard(x, y, 0.06), scale: s, glow: 5, color: dg.aim === 'depth' ? GOLD : WHITE, visible: true })
       } else if (!myThrow()) cross.set({ visible: false })
       if (dartFly) {

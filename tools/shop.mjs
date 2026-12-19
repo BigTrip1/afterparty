@@ -1,18 +1,21 @@
-// Says what is open: node tools/shop.mjs drinks laps darts pool matches   (name the ones that are open; the stays and keys always are)
-// It writes the "shop" of plot.json from tools/shop-draft.json, which has every item and its price, leaving out what is not open,
-// and in plot.js turns thing.sells(...) into soon(...) for those, and sets the OPEN line. The game refuses a plot that sells what its shop lacks.
+// Says what is open: node tools/shop.mjs drinks darts pool   (name the ones that are open; stays, keys and keeps always are)
+// Writes the shop of plot.json from tools/shop-draft.json, leaving out what is not open, and keeps the "items" block.
 import { readFileSync, writeFileSync } from 'node:fs'
 const root = new URL('../', import.meta.url), open = new Set(process.argv.slice(2))
-const GROUPS = { drinks: ['mint-cooler', 'sunset-punch', 'neon-shot', 'bubbly', 'pool-spritz'], laps: [], darts: ['darts-game'], pool: ['pool-game'], matches: [] }
+const GROUPS = { drinks: ['mint-cooler', 'sunset-punch', 'neon-shot', 'bubbly', 'pool-spritz'], darts: ['darts-game'], pool: ['pool-game'] }
 for (const name of open) if (!Object.hasOwn(GROUPS, name)) throw new Error(`no such group: ${name}`)
 const draft = JSON.parse(readFileSync(new URL('tools/shop-draft.json', root), 'utf8'))
+const current = JSON.parse(readFileSync(new URL('plot.json', root), 'utf8'))
 const off = new Set(Object.entries(GROUPS).filter(([name]) => !open.has(name)).flatMap(([, ids]) => ids))
 
-const rows = Object.entries(draft.shop).filter(([id]) => !off.has(id)).map(([id, o]) => {
-  const fields = Object.entries(o).map(([k, v]) => `${JSON.stringify(k)}: ${JSON.stringify(v)}`).join(', ')
-  return `    ${JSON.stringify(id)}: { ${fields} }`
-})
-writeFileSync(new URL('plot.json', root), `{\n  "name": ${JSON.stringify(draft.name)},\n  "about": ${JSON.stringify(draft.about)},\n  "shop": {\n${rows.join(',\n')}\n  }\n}\n`)
+const shop = Object.fromEntries(Object.entries(draft.shop).filter(([id]) => !off.has(id)))
+const out = {
+  name: draft.name,
+  about: draft.about,
+  items: draft.items ?? current.items,
+  shop,
+}
+writeFileSync(new URL('plot.json', root), JSON.stringify(out, null, 2) + '\n')
 
 const lines = readFileSync(new URL('plot.js', root), 'utf8').split('\n')
 for (const id of Object.values(GROUPS).flat()) {
@@ -24,6 +27,6 @@ for (const id of Object.values(GROUPS).flat()) {
 }
 const at = lines.findIndex(l => /^\s*const OPEN = \{/.test(l))
 if (at < 0) throw new Error('plot.js has no OPEN line')
-lines[at] = `  const OPEN = { ${['laps', 'darts', 'pool', 'matches'].map(k => `${k}: ${open.has(k)}`).join(', ')} }`
+lines[at] = `  const OPEN = { ${['darts', 'pool'].map(k => `${k}: ${open.has(k)}`).join(', ')} }`
 writeFileSync(new URL('plot.js', root), lines.join('\n'))
-console.log(`open: stays, keys${[...open].map(n => ', ' + n).join('')}`)
+console.log(`open: stays, keys, items${[...open].map(n => ', ' + n).join('')}`)

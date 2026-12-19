@@ -176,6 +176,7 @@ export const MATERIALS = {
   homesGlowSoft: { glow: '#ffd9a8', strength: 0.85 },
   // homes:materials:end
   paint: { rough: 0.85 },
+  'paint-trim': { rough: 0.4, metal: 0.15 },
   satin: { rough: 0.5 },
   gloss: { rough: 0.16, metal: 0.3 },
   chrome: { rough: 0.2, metal: 1 },

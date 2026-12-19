@@ -185,7 +185,7 @@ export function lobby(m, solid) {
   // The wall behind the desk: red, framed in gold, with a setting sun in lights. The back door cuts the left of the panel.
   m.box('fabric', [GATE.x1 + 0.06, 0.15, IN.z0 + 0.06], [4.4, 2.05, IN.z0 + 0.09], RED)
   for (const [x0, y0, x1, y1] of [[GATE.x1, 0.1, 4.5, 0.16], [GATE.x1, 2.04, 4.5, 2.1], [GATE.x1, 0.1, GATE.x1 + 0.06, 2.1], [4.44, 0.1, 4.5, 2.1]]) m.box('chrome', [x0, y0, IN.z0 + 0.06], [x1, y1, IN.z0 + 0.11], GOLD)
-  m.cyl('glowGold', [0, 1.2, IN.z0 + 0.09], 0.62, 0.03, WHITE, { axis: 'z', seg: 20, arc: [180, 360] })
+  m.cyl('glowGold', [0, 1.2, IN.z0 + 0.09], 0.62, 0.03, WHITE, { axis: 'z', seg: 12, arc: [180, 360] })
   for (let i = 0; i < 4; i++) m.box('glowPink', [-0.95 + i * 0.12, 0.62 - i * 0.14 + 0.42, IN.z0 + 0.09], [0.95 - i * 0.12, 0.68 - i * 0.14 + 0.42, IN.z0 + 0.12], WHITE)
   // Gold portal on the back door, left of the desk, open door leaves, and a runner to it.
   m.box('fabric', [GATE.x0, 0.03, IN.z0], [GATE.x1, 0.045, -7.5], RED, { skip: 'd' })
@@ -219,9 +219,9 @@ export function lobby(m, solid) {
 
   // The chandelier: three rings of lights on a gold stem.
   m.cyl('chrome', [0, H - 2.9, -3], 0.04, 2.85, GOLD, { seg: 6 })
-  for (const [r, y, n] of [[1.9, H - 2.85, 20], [1.35, H - 2.4, 14], [0.8, H - 1.95, 9]]) {
-    m.cyl('chrome', [0, y, -3], r + 0.02, 0.05, GOLD, { seg: 24, caps: 'none' })
-    for (let i = 0; i < n; i++) m.ball('glowWarm', [Math.cos(i * 2 * Math.PI / n) * r, y - 0.1, -3 + Math.sin(i * 2 * Math.PI / n) * r], 0.085, WHITE, { seg: 6, rings: 4 })
+  for (const [r, y, n] of [[1.9, H - 2.85, 12], [1.35, H - 2.4, 8], [0.8, H - 1.95, 6]]) {
+    m.cyl('chrome', [0, y, -3], r + 0.02, 0.05, GOLD, { seg: 12, caps: 'none' })
+    for (let i = 0; i < n; i++) m.ball('glowWarm', [Math.cos(i * 2 * Math.PI / n) * r, y - 0.1, -3 + Math.sin(i * 2 * Math.PI / n) * r], 0.085, WHITE, { seg: 5, rings: 3 })
   }
   // Sofas by the glass, each with a low table.
   for (const s of [-1, 1]) {
@@ -255,9 +255,9 @@ function speaker(m, x, y, z, w, h, d, cones) {
   for (let i = 0; i < cones; i++) {
     const cy = y + h * (i + 0.5) / cones
     m.group({ at: [x, cy, z - d / 2 - 0.012], rx: -90 }, () => {
-      m.cyl('chrome', [0, 0, 0], r, 0.02, '#d9dde2', { seg: 16 })
-      m.cyl('paint', [0, 0.02, 0], r * 0.9, 0.012, '#18181c', { seg: 16 })
-      m.ball('satin', [0, 0.03, 0], [r * 0.34, r * 0.16, r * 0.34], WHITE, { seg: 10, rings: 4, from: 0 })
+      m.cyl('chrome', [0, 0, 0], r, 0.02, '#d9dde2', { seg: 10 })
+      m.cyl('paint', [0, 0.02, 0], r * 0.9, 0.012, '#18181c', { seg: 10 })
+      m.ball('satin', [0, 0.03, 0], [r * 0.34, r * 0.16, r * 0.34], WHITE, { seg: 6, rings: 3, from: 0 })
     })
   }
 }
@@ -289,8 +289,8 @@ export function club(m, solid) {
   k.lump('paint', -1.7, 0.3, 0.1, 1.7, 1.3, 0.85, '#0b0b0e')
   for (let i = 0; i < 9; i++) m.box('glowWhite', [-1.5 + i * 0.36, 0.42, 0.055], [-1.34 + i * 0.36, 1.2, 0.07], WHITE)
   for (const s of [-1, 1]) {
-    m.cyl('brushed', [s * 0.95, 1.33, 0.48], 0.3, 0.05, '#c9ccd2', { seg: 20 })
-    m.cyl('paint', [s * 0.95, 1.38, 0.48], 0.24, 0.012, '#111114', { seg: 20 })
+    m.cyl('brushed', [s * 0.95, 1.33, 0.48], 0.3, 0.05, '#c9ccd2', { seg: 10 })
+    m.cyl('paint', [s * 0.95, 1.38, 0.48], 0.24, 0.012, '#111114', { seg: 10 })
     m.cyl('glowWhite', [s * 0.95, 1.39, 0.48], 0.07, 0.01, WHITE, { seg: 10 })
   }
   m.box('brushed', [-0.35, 1.33, 0.2], [0.35, 1.4, 0.76], '#3a3a42')

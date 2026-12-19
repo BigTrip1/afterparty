@@ -246,3 +246,54 @@ export function suit(m) {
     m.loft('satin', [oval(-0.28, 0.1, 0.09, s * 0.1, 0), oval(-0.7, 0.09, 0.09, s * 0.11, 0.02), oval(-1.05, 0.075, 0.08, s * 0.1, 0.04)], cloth)
   }
 }
+
+/** A standing guest looking at the cars. o.kind is 'gown' or 'tux'. Fully clothed, not sexual. */
+function showGuest(m, o) {
+  const skin = o.skin, hair = o.hair, cloth = o.cloth
+  for (const s of [-1, 1]) {
+    bone(m, 'satin', [s * 0.09, 0.92, 0.02], [s * 0.1, 0.48, 0.04], 0.07, 0.05, o.kind === 'gown' ? cloth : skin)
+    bone(m, 'satin', [s * 0.1, 0.48, 0.04], [s * 0.09, 0.07, 0.05], 0.048, 0.04, o.kind === 'gown' ? cloth : '#1a1a22')
+    m.box('gloss', [s * 0.09 - 0.045, 0, -0.06], [s * 0.09 + 0.045, 0.07, 0.14], o.shoe)
+  }
+  if (o.kind === 'gown') {
+    m.loft('gloss', [oval(0.08, 0.26, 0.2), oval(0.42, 0.2, 0.15), oval(0.9, 0.16, 0.12), oval(1.28, 0.15, 0.1), oval(1.44, 0.075, 0.065)], cloth)
+  } else {
+    m.loft('gloss', [oval(0.9, 0.17, 0.12), oval(1.18, 0.2, 0.13), oval(1.4, 0.19, 0.12), oval(1.48, 0.09, 0.08)], cloth)
+    m.box('satin', [-0.04, 1.12, 0.1], [0.04, 1.42, 0.14], o.shirt)
+    m.box('gloss', [-0.014, 1.14, 0.135], [0.014, 1.38, 0.145], o.tie)
+    for (const s of [-1, 1]) m.loft('gloss', [oval(0.9, 0.09, 0.08, s * 0.1), oval(0.5, 0.08, 0.075, s * 0.1), oval(0.08, 0.07, 0.07, s * 0.09)], cloth)
+  }
+  m.cyl('satin', [0, 1.44, 0], 0.045, 0.08, skin, { seg: 8 })
+  m.ball('satin', [0, 1.62, 0.02], [0.095, 0.116, 0.1], skin, { seg: 10, rings: 7 })
+  bone(m, 'satin', [0.18, 1.32, 0.02], [0.28, 1.08, 0.12], 0.042, 0.036, skin)
+  bone(m, 'satin', [0.28, 1.08, 0.12], [0.2, 0.92, 0.16], 0.034, 0.03, skin)
+  bone(m, 'satin', [-0.18, 1.32, 0.02], [-0.26, 1.12, 0.08], 0.042, 0.036, skin)
+  bone(m, 'satin', [-0.26, 1.12, 0.08], [-0.14, 1.02, 0.18], 0.034, 0.03, skin)
+  m.ball('satin', [0.2, 0.9, 0.16], 0.03, skin, { seg: 6, rings: 4 })
+  m.ball('satin', [-0.14, 1.0, 0.18], 0.03, skin, { seg: 6, rings: 4 })
+  for (const s of [-1, 1]) m.box('paint', [s * 0.038 - 0.014, 1.63, 0.11], [s * 0.038 + 0.014, 1.648, 0.122], '#2a1c14')
+  m.box('satin', [-0.02, 1.58, 0.11], [0.02, 1.592, 0.118], '#c45a6a')
+  if (o.style === 'up') {
+    m.ball('satin', [0, 1.68, -0.01], [0.11, 0.09, 0.11], hair, { seg: 10, rings: 6, from: -15 })
+    m.ball('satin', [0, 1.76, -0.05], 0.06, hair, { seg: 8, rings: 5 })
+  } else if (o.style === 'short') {
+    m.ball('satin', [0, 1.66, -0.01], [0.108, 0.09, 0.11], hair, { seg: 10, rings: 6, from: -22 })
+  } else {
+    m.ball('satin', [0, 1.66, -0.02], [0.11, 0.1, 0.11], hair, { seg: 10, rings: 6, from: -18 })
+    m.loft('satin', [oval(1.6, 0.1, 0.05, 0, -0.08), oval(1.32, 0.11, 0.05, 0, -0.1), oval(1.02, 0.08, 0.04, 0, -0.08)], hair)
+  }
+  if (o.kind === 'tux') m.cyl('chrome', [0, 1.4, 0.02], 0.07, 0.01, '#e6bd5e', { seg: 10, caps: 'none' })
+}
+
+export const gownRed = m => showGuest(m, {
+  kind: 'gown', skin: '#e0b08a', hair: '#2a1208', cloth: '#9b1028', shoe: '#1a1a1e', style: 'long',
+})
+export const gownTeal = m => showGuest(m, {
+  kind: 'gown', skin: '#c6865a', hair: '#f0d28a', cloth: '#0e8a82', shoe: '#111114', style: 'up',
+})
+export const tuxBlack = m => showGuest(m, {
+  kind: 'tux', skin: '#c4a07a', hair: '#1a1512', cloth: '#12131a', shirt: '#e8e6e2', tie: '#6e1018', shoe: '#0c0c10', style: 'short',
+})
+export const tuxIvory = m => showGuest(m, {
+  kind: 'tux', skin: '#e8b796', hair: '#3a1e10', cloth: '#f4f1ea', shirt: '#ffffff', tie: '#c4122a', shoe: '#111114', style: 'short',
+})

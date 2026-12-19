@@ -25,6 +25,7 @@ export interface Plot {
   say(text: string, seconds?: number): void
   push(speed: V3): void
   place(at: V3): void
+  view(how: 'first' | 'third'): void
   every(seconds: number, fn: () => void): () => void
   after(seconds: number, fn: () => void): () => void
   frame(fn: (dt: number) => void): void
