@@ -1,8 +1,8 @@
-// Says what is open: node tools/shop.mjs drinks darts pool   (name the ones that are open; stays, keys and keeps always are)
+// Says what is open: node tools/shop.mjs drinks darts pool roulette   (name the ones that are open; stays, keys and keeps always are)
 // Writes the shop of plot.json from tools/shop-draft.json, leaving out what is not open, and keeps the "items" block.
 import { readFileSync, writeFileSync } from 'node:fs'
 const root = new URL('../', import.meta.url), open = new Set(process.argv.slice(2))
-const GROUPS = { drinks: ['mint-cooler', 'sunset-punch', 'neon-shot', 'bubbly', 'pool-spritz'], darts: ['darts-game'], pool: ['pool-game'] }
+const GROUPS = { drinks: ['mint-cooler', 'sunset-punch', 'pool-spritz'], darts: ['darts-game'], pool: ['pool-game'], roulette: ['roulette-game'] }
 for (const name of open) if (!Object.hasOwn(GROUPS, name)) throw new Error(`no such group: ${name}`)
 const draft = JSON.parse(readFileSync(new URL('tools/shop-draft.json', root), 'utf8'))
 const current = JSON.parse(readFileSync(new URL('plot.json', root), 'utf8'))
@@ -27,6 +27,6 @@ for (const id of Object.values(GROUPS).flat()) {
 }
 const at = lines.findIndex(l => /^\s*const OPEN = \{/.test(l))
 if (at < 0) throw new Error('plot.js has no OPEN line')
-lines[at] = `  const OPEN = { ${['darts', 'pool'].map(k => `${k}: ${open.has(k)}`).join(', ')} }`
+lines[at] = `  const OPEN = { ${['darts', 'pool', 'roulette'].map(k => `${k}: ${open.has(k)}`).join(', ')} }`
 writeFileSync(new URL('plot.js', root), lines.join('\n'))
 console.log(`open: stays, keys, items${[...open].map(n => ', ' + n).join('')}`)

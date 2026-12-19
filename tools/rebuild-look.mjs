@@ -9,6 +9,10 @@ import { APARTMENTS } from './models/layout.mjs'
 import { tower } from './models/tower.mjs'
 import { front } from './models/front.mjs'
 import { lobby, club, apartment, roof, HOMES } from './models/interiors.mjs'
+import { host } from './models/props.mjs'
+import {
+  guard, ticket, guestSit, guestSit2, guestSit3, guestWade, guestDance, guestDance2, guestDance3, guestCrew, lounge, gownRed, tuxIvory,
+} from './models/people.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const textures = makeTextures()
@@ -22,6 +26,20 @@ const models = {
   'home-b': m => apartment(m, solid, APARTMENTS[1], HOMES.b),
   'home-ph': m => apartment(m, solid, APARTMENTS[2], HOMES.ph),
   roof: m => roof(m, solid),
+  host,
+  guard,
+  ticket,
+  'npc-club-a': guestDance,
+  'npc-club-b': guestDance2,
+  'npc-bar-a': guestSit,
+  'npc-bar-b': guestSit2,
+  'npc-pool-a': guestSit3,
+  'npc-pool-b': guestWade,
+  'npc-roof': guestDance3,
+  'npc-mix': guestCrew,
+  'npc-boss': lounge,
+  'npc-walk-a': gownRed,
+  'npc-walk-b': tuxIvory,
 }
 const want = process.argv.slice(2)
 if (!want.length) {

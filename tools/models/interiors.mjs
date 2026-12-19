@@ -295,10 +295,8 @@ export function club(m, solid) {
   }
   m.box('brushed', [-0.35, 1.33, 0.2], [0.35, 1.4, 0.76], '#3a3a42')
   for (let i = 0; i < 4; i++) m.box('glowWhite', [-0.26 + i * 0.16, 1.4, 0.3], [-0.2 + i * 0.16, 1.412, 0.6], WHITE)
-  // Two hero stacks on the stage, two bass bins on the floor, two hung from the roof.
+  // Two hero stacks on the stage. Floor bins and hung speakers are gone so the east wall and the air stay clear.
   for (const x of [-4.4, 4.4]) { speaker(m, x, 0.3, 1.25, 1.1, 3.5, 0.9, 2); solid(x - 0.55, y + 0.3, 0.8, x + 0.55, y + 3.8, 1.7) }
-  for (const x of [-7.8, 7.8]) { speaker(m, x, 0, 1.25, 1.3, 1.3, 1.1, 1); solid(x - 0.65, y, 0.7, x + 0.65, y + 1.3, 1.8) }
-  for (const x of [-2, 2]) { speaker(m, x, 2.9, -0.9, 0.7, 1.5, 0.5, 2); m.box('chrome', [x - 0.03, 4.4, -0.95], [x + 0.03, H, -0.85], GOLD) }
   // The wall of light behind the booth, and a truss of lamps over the stage.
   for (let i = 0; i < 5; i++) m.box('paint', [-1.7 + i * 0.85 - 0.18, 0.3, 1.78], [-1.7 + i * 0.85 + 0.18, 4.2, 1.83], '#0b0b0e')
   m.box('brushed', [-5, 4.15, -0.5], [5, 4.25, -0.4], '#9a9da3')
@@ -308,18 +306,9 @@ export function club(m, solid) {
     m.cyl(glow, [-4.4 + i * 1.76, 3.93, -0.45], 0.1, 0.02, WHITE, { seg: 10 })
   }
 
-  // The bar along the left wall: a black counter lit white from below, shelves of bottles, stools.
-  k.lump('paint', -7.5, 0, -10.6, -6.9, 1.08, -5.2, '#0b0b0e')
-  m.box('gloss', [-7.6, 1.11, -10.7], [-6.75, 1.15, -5.1], '#0a0a10')
-  m.box('chrome', [-7.62, 1.15, -10.72], [-6.73, 1.175, -5.08], GOLD)
-  m.box('glowPink', [-6.87, 0.06, -10.6], [-6.855, 0.12, -5.2], WHITE)
-  m.box('glowTeal', [-6.87, 0.98, -10.6], [-6.855, 1.04, -5.2], WHITE)
-  m.box('paint', [IN.x0 + 0.06, 0, -10.8], [IN.x0 + 0.4, 3, -5], '#0b0b0e')
-  for (let row = 0; row < 3; row++) {
-    m.box('glowWhite', [IN.x0 + 0.4, 1.2 + row * 0.5, -10.7], [IN.x0 + 0.62, 1.23 + row * 0.5, -5.1], WHITE)
-    k.bottles(IN.x0 + 0.5, 1.23 + row * 0.5, -10.7, -5.1, ['glowPink', 'glowGold', 'glass', 'glowTeal', 'chrome', 'glowPink'], row)
-  }
-  for (let i = 0; i < 6; i++) k.stool(-6.35, -10.2 + i * 0.92, i % 2 ? '#1a1a22' : '#111114')
+  // West bay is open for the roulette table (plot.js). A thin floor line marks the games side.
+  m.box('glowGold', [IN.x0 + 0.2, 0.03, -10.4], [IN.x0 + 2.4, 0.04, -10.36], WHITE, { skip: 'd' })
+  m.box('glowGold', [IN.x0 + 0.2, 0.03, -5.4], [IN.x0 + 2.4, 0.04, -5.36], WHITE, { skip: 'd' })
 
   // The screen wall and its sofas. The picture itself is put there by plot.js.
   m.box('paint', [-3.6, 0.9, IN.z0 + 0.06], [0.8, 3.3, IN.z0 + 0.14], '#060608')

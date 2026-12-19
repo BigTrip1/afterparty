@@ -14,27 +14,23 @@ export function front(m, solid) {
   for (let k = 0; k < 6; k++) m.box('glowTeal', [-1.7 + k * 0.68, 0.05, 4.15], [-1.5 + k * 0.68, 0.12, 4.32], TEAL, { skip: 'd' })
   for (let k = 0; k < 5; k++) m.box('glowPink', [-1.6 + k * 0.8, 0.04, 3.05], [-1.4 + k * 0.8, 0.16, 3.22], PINK)
   m.box('asphalt', [-11.95, 0, 4.4], [7.95, 0.035, 11.95], '#55565e', { skip: 'd' })
-  for (let k = 0; k < 5; k++) m.box('paint', [-1.8 + k * 0.8, 0.035, 4.6], [-1.4 + k * 0.8, 0.042, 6.9], '#f4f4f4', { skip: 'd' })
-  for (let k = 0; k < 10; k++) m.box('glowPink', [-11.4 + k * 2.1, 0, 11.78], [-11.25 + k * 2.1, 0.45, 11.92], PINK)
-
-  // Show bays: five gold marks, same 22° yaw, equally spaced, all in the street view.
-  const SHOW = [-8.8, -5.4, -2.0, 1.4, 4.8], SHOW_Z = 7.95, SHOW_YAW = 22
-  for (const x of SHOW) {
-    m.group({ at: [x, 0.036, SHOW_Z], ry: SHOW_YAW }, () => {
-      m.box('chrome', [-1.02, 0, -2.15], [-0.88, 0.014, 2.15], GOLD, { skip: 'd' })
-      m.box('chrome', [0.88, 0, -2.15], [1.02, 0.014, 2.15], GOLD, { skip: 'd' })
-      m.box('glowGold', [-0.12, 0, 1.85], [0.12, 0.012, 2.2], GOLD, { skip: 'd' })
-    })
+  for (let k = 0; k < 10; k++) {
+    const x = -11.4 + k * 2.1
+    if (Math.abs(x) < 1.7) continue
+    m.box('glowPink', [x, 0, 11.78], [x + 0.15, 0.45, 11.92], PINK)
   }
-  const posts = [[-11.5, 11.82], [-7.4, 11.82], [-3.2, 11.82], [1.0, 11.82], [5.2, 11.82], [7.45, 11.82], [-11.5, 4.55], [7.45, 4.55]]
+
+  // Gold posts and a rail along the street, with a gap on the red carpet.
+  const leftRail = [[-11.5, 11.82], [-7.4, 11.82], [-3.5, 11.82], [-1.65, 11.82]]
+  const rightRail = [[1.65, 11.82], [5.2, 11.82], [7.45, 11.82]]
+  const posts = [...leftRail, ...rightRail, [-11.5, 4.55], [7.45, 4.55]]
   for (const [x, z] of posts) {
     m.cyl('chrome', [x, 0, z], 0.035, 0.92, GOLD, { seg: 8 })
     m.cyl('chrome', [x, 0.92, z], 0.05, 0.04, GOLD, { seg: 8 })
   }
-  for (let i = 0; i < 5; i++) {
-    const a = posts[i], b = posts[i + 1]
-    m.box('chrome', [a[0], 0.86, a[1] - 0.015], [b[0], 0.9, a[1] + 0.015], GOLD)
-  }
+  const rail = (a, b) => m.box('paint', [Math.min(a[0], b[0]), 0.86, a[1] - 0.012], [Math.max(a[0], b[0]), 0.9, a[1] + 0.012], GOLD)
+  for (let i = 0; i < leftRail.length - 1; i++) rail(leftRail[i], leftRail[i + 1])
+  for (let i = 0; i < rightRail.length - 1; i++) rail(rightRail[i], rightRail[i + 1])
 
   // Planter moved toward the bar so the drive has a walk lane around the cars.
   solid(8.02, 0, 4.83, 8.36, 0.85, 11.87)
@@ -86,4 +82,26 @@ export function front(m, solid) {
     m.cyl('paint', [tx, 1.5, 4.7], 0.06, 0.16, '#2a2c36', { seg: 8, r2: 0.1 })
     m.cyl('glowOrange', [tx, 1.66, 4.7], 0.08, 0.3, WHITE, { seg: 8, r2: 0 })
   }
+
+  // Gold stanchions and red velvet rope along both sides of the welcome carpet.
+  const ROPE = '#8a1024', POSTS = [2.55, 4.05, 5.55, 7.05, 8.55, 10.05, 11.55, 12.95]
+  const ring = (x, y, z, n = 6) => Array.from({ length: n }, (_, i) => {
+    const a = i * 2 * Math.PI / n
+    return [x + Math.cos(a) * 0.018, y, z + Math.sin(a) * 0.018]
+  })
+  for (const x of [-1.62, 1.62]) {
+    for (const z of POSTS) {
+      m.cyl('gloss', [x, 0, z], 0.038, 0.94, GOLD, { seg: 8 })
+      m.cyl('gloss', [x, 0.9, z], 0.055, 0.06, GOLD, { seg: 8 })
+      m.ball('glowGold', [x, 1.04, z], 0.05, WHITE, { seg: 8, rings: 5 })
+      m.cyl('gloss', [x, 0, z], 0.07, 0.045, GOLD, { seg: 8 })
+    }
+    for (let i = 0; i + 1 < POSTS.length; i++) {
+      const z0 = POSTS[i], z1 = POSTS[i + 1], zm = (z0 + z1) / 2
+      m.loft('fabric', [ring(x, 0.93, z0), ring(x, 0.78, zm), ring(x, 0.93, z1)], ROPE)
+    }
+  }
+
+  // Ticket booth body, left of the carpet, in front of the door.
+  solid(-4.36, 0, 3.96, -2.98, 2.16, 4.84)
 }

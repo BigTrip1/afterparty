@@ -30,9 +30,9 @@ export const BACK_DOOR = { x0: -4.25, x1: -2.45, y1: 2.55 }
 /** The lobby's twin stairs and the gallery they climb to. */
 export const STAIRS = { steps: 12, rise: 0.3, tread: 0.45, wide: 1.6, from: -3.1, top: 3.6 }
 /** The pool table in the club: its middle, on the club's floor, long side along z. hw and hl are half the playing surface, r a ball. */
-export const TABLE = { x: 5.4, z: -3.7, hw: 0.65, hl: 1.3, top: 0.82, r: 0.05 }
+export const TABLE = { x: 5.4, z: -2.55, hw: 0.65, hl: 1.3, top: 0.82, r: 0.05 }
 /** The dartboard on the club's right wall: its middle, and how far out the scoring rings reach, in metres. */
-export const BOARD = { x: 8.55, y: 1.75, z: -7.1, reach: 0.6 }
+export const BOARD = { x: 8.62, y: 1.75, z: 1.0, reach: 0.6 }
 /** The driveway loop: two straights joined by half circles, about the island. */
 export const LOOP = { xa: -5.4, xb: -0.6, z: 8.2, r: 2.45 }
 /** Visible walls are this much fatter than the solid boxes inside them, so the boxes never show. */

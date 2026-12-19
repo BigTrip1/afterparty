@@ -14,11 +14,10 @@
   "shop": {
     "mint-cooler": { "name": "Mint cooler at the beach bar", "party": 30 },
     "sunset-punch": { "name": "Sunset punch at the beach bar", "party": 40 },
-    "neon-shot": { "name": "Neon shot at the club bar", "party": 25 },
-    "bubbly": { "name": "Bottle of bubbly at the club bar", "party": 120 },
     "pool-spritz": { "name": "Poolside spritz at the roof bar", "party": 35 },
     "darts-game": { "name": "Darts: 501, 301, bull or world", "party": 60 },
     "pool-game": { "name": "Game of 8-ball: one rack, solo", "party": 90 },
+    "roulette-game": { "name": "Roulette: even money, one spin", "party": 50 },
     "stay-a": { "name": "A night in Flamingo suite (this visit)", "party": 900 },
     "stay-b": { "name": "A night in Lagoon suite (this visit)", "party": 900 },
     "stay-ph": { "name": "A night in Midnight Gold (this visit)", "party": 900 },

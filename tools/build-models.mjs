@@ -10,8 +10,8 @@ import { solidList, APARTMENTS } from './models/layout.mjs'
 import { tower } from './models/tower.mjs'
 import { front } from './models/front.mjs'
 import { palm, host, poolTable, dartboard, supercar } from './models/props.mjs'
-import { guard, shades, suit } from './models/people.mjs'
-import { slot, chair } from './models/casino.mjs'
+import { guard, shades, suit, ticket } from './models/people.mjs'
+import { slot, chair, rouletteTable, rouletteWheel } from './models/casino.mjs'
 import { lobby, club, apartment, roof, HOMES } from './models/interiors.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
@@ -28,7 +28,7 @@ const models = {
   'home-ph': m => apartment(m, solid, APARTMENTS[2], HOMES.ph),
   roof: m => roof(m, solid),
   palm, host, 'pool-table': poolTable, dartboard, supercar,
-  guard, shades, suit, slot, chair,
+  guard, shades, suit, ticket, slot, chair, 'roulette-table': rouletteTable, 'roulette-wheel': rouletteWheel,
 }
 
 mkdirSync(join(root, 'files'), { recursive: true })
