@@ -5,10 +5,10 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { Mesh } from './lib/mesh.mjs'
 import { makeTextures, MATERIALS } from './lib/textures.mjs'
-import { APARTMENTS } from './models/layout.mjs'
+import { LEVEL } from './models/layout.mjs'
 import { tower } from './models/tower.mjs'
 import { front } from './models/front.mjs'
-import { lobby, club, apartment, roof, HOMES } from './models/interiors.mjs'
+import { lobby, club, apartment, roof, hall, HOMES } from './models/interiors.mjs'
 import { host, poolTable, dartboard, dart } from './models/props.mjs'
 import { pyramid } from './models/pyramid.mjs'
 import { chair, rouletteTable, rouletteWheel } from './models/casino.mjs'
@@ -24,9 +24,10 @@ const models = {
   front: m => front(m, solid),
   lobby: m => lobby(m, solid),
   club: m => club(m, solid),
-  'home-a': m => apartment(m, solid, APARTMENTS[0], HOMES.a),
-  'home-b': m => apartment(m, solid, APARTMENTS[1], HOMES.b),
-  'home-ph': m => apartment(m, solid, APARTMENTS[2], HOMES.ph),
+  tables: m => hall(m, solid, LEVEL.tables, { wall: '#4a2028' }),
+  vip: m => hall(m, solid, LEVEL.vip, { wall: '#2a1828' }),
+  spa: m => hall(m, solid, LEVEL.spa, { wall: '#1a2a28' }),
+  'home-ph': m => apartment(m, solid, LEVEL.pent, HOMES.ph),
   roof: m => roof(m, solid),
   host,
   'pool-table': poolTable,

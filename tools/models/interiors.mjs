@@ -1,6 +1,6 @@
 // The inside of each level: the red and black entrance hall, the basement club, the apartments and the roof.
 // Each is made with its own floor at y = 0 and put at its level by plot.js; the solids are given where they really are.
-import { IN, LIFT, POOL, BUTTONS, STAIRS, TABLE, BOARD, LEVEL, HIGH, THICK, BACK_DOOR as GATE, SKIN as g } from './layout.mjs'
+import { IN, LIFT, POOL, BUTTONS, TABLE, BOARD, LEVEL, HIGH, BACK_DOOR as GATE, SKIN as g } from './layout.mjs'
 
 const WHITE = '#ffffff', BLACK = '#17171c', COAL = '#26262d', RED = '#8f1220', GOLD = '#e6bd5e', PINK = '#f79ac0', TEAL = '#4fd2c6', GLASS = '#9fe6e6'
 
@@ -54,11 +54,12 @@ function kit(m, solid, dy = 0) {
       m.box('brushed', [LIFT.x1 - 0.05, 0, LIFT.z0], [LIFT.x1, high, LIFT.z1], col)
       m.box('paint', [LIFT.x0, high - 0.03, LIFT.z0], [LIFT.x1, high - 0.01, LIFT.z1], COAL, { skip: 'u' })
       m.box('glowWhite', [LIFT.x0 + 0.5, high - 0.05, LIFT.z0 + 0.5], [LIFT.x1 - 0.5, high - 0.03, LIFT.z1 - 0.5], WHITE, { skip: 'u' })
-      m.box('gloss', [6.22, 0.78, LIFT.z0 + 0.05], [8.12, 1.86, LIFT.z0 + 0.08], BLACK)
-      m.box('glowGold', [6.28, 1.72, LIFT.z0 + 0.08], [8.06, 1.82, LIFT.z0 + 0.1], WHITE)
+      m.box('gloss', [6.18, 0.72, LIFT.z0 + 0.05], [8.18, 1.88, LIFT.z0 + 0.08], BLACK)
+      m.box('glowGold', [6.24, 1.74, LIFT.z0 + 0.08], [8.12, 1.84, LIFT.z0 + 0.1], WHITE)
       BUTTONS.forEach(([, mat], i) => {
-        const x = [6.52, 7.15, 7.78][i % 3], y = [1.42, 0.98][Math.floor(i / 3)]
-        m.box(mat, [x - 0.16, y, LIFT.z0 + 0.08], [x + 0.16, y + 0.26, LIFT.z0 + 0.12], WHITE)
+        const col = i % 4, row = Math.floor(i / 4)
+        const x = 6.42 + col * 0.42, y = row ? 0.92 : 1.38
+        m.box(mat, [x - 0.15, y, LIFT.z0 + 0.08], [x + 0.15, y + 0.22, LIFT.z0 + 0.12], WHITE)
       })
       m.box('velvet', [LIFT.x0 + 0.3, 0.02, LIFT.z0 + 0.3], [LIFT.x1 - 0.3, 0.03, LIFT.z1 - 0.2], RED, { skip: 'd' })
     },
@@ -112,7 +113,7 @@ function fanPoster(m, at, ry, w = 0.78, h = 1.05) {
 
 /** The entrance hall: black marble and red walls, twin stairs up the sides to a gallery, the desk under a chandelier. */
 export function lobby(m, solid) {
-  const k = kit(m, solid), H = HIGH.lobby, { steps, rise, tread, wide, from, top } = STAIRS, back = from - steps * tread, under = top - THICK
+  const k = kit(m, solid), H = HIGH.lobby
   k.liner('marble', BLACK, 0, 1.1, false, 0.06, GATE)
   k.liner('stucco', RED, 1.1, H, false, 0.06, GATE)
   k.liner('chrome', GOLD, 1.08, 1.14, false, 0.08, GATE)
@@ -131,56 +132,8 @@ export function lobby(m, solid) {
   for (const s of [-1, 1]) m.box('glowPink', [s * 1.42 - 0.02, 0.04, -7.4], [s * 1.42 + 0.02, 0.07, 1.9], WHITE, { skip: 'd' })
   for (const s of [-1, 1]) for (const z of [-2.9, -0.5, 1.6]) m.box('chrome', [s * 8.64 - 0.1, 0, z - 0.15], [s * 8.64 + 0.1, H - 0.06, z + 0.15], GOLD)
 
-  // The twin stairs: black marble, a red runner, a line of light under each step.
-  for (const s of [-1, 1]) {
-    const xa = s < 0 ? IN.x0 : IN.x1 - wide, xb = xa + wide, mid = (xa + xb) / 2
-    for (let i = 0; i < steps; i++) {
-      const z1 = from - i * tread, z0 = z1 - tread, y = rise * (i + 1)
-      solid(xa, 0, z0, xb, y, z1)
-      m.box('marble', [xa - g, 0, z0 - g], [xb + g, y + 0.01, z1 + g], BLACK)
-      m.box('velvet', [mid - 0.5, y + 0.01, z0], [mid + 0.5, y + 0.02, z1 + g], RED, { skip: 'd' })
-      m.box('glowGold', [xa, y - 0.05, z1 + g], [xb, y - 0.02, z1 + g + 0.012], WHITE)
-    }
-    // A gold rail up the open side, on posts.
-    const x = s < 0 ? xb : xa
-    for (let i = 0; i <= steps; i += 2) m.box('chrome', [x - 0.03, i ? rise * i : 0, from - i * tread - 0.03], [x + 0.03, rise * i + 1, from - i * tread + 0.03], GOLD)
-    m.loft('chrome', [[from, 1], [back, top + 1]].map(([z, y]) => [[x - 0.03, y - 0.03, z], [x + 0.03, y - 0.03, z], [x + 0.03, y + 0.03, z], [x - 0.03, y + 0.03, z]]), GOLD)
-  }
-
-  // The gallery: a landing at the head of each stair, and a bridge between them along the back wall.
-  const lift = LIFT.x0 - 0.3, mirror = -LIFT.x0
-  solid(IN.x0, 0, IN.z0, mirror, top, back, true)
-  m.box('marble', [IN.x0, 0, IN.z0], [mirror + g, top - 0.2, back + g], BLACK)
-  m.box('chrome', [mirror - 1.5, 0, back + g], [mirror - 0.3, 2.05, back + g + 0.03], GOLD)
-  m.box('gloss', [mirror - 1.44, 0, back + g + 0.03], [mirror - 0.36, 1.99, back + g + 0.04], BLACK)
-  // The landing over the elevator and the bridge are solid as deep as a floor is (see THICK), with room to walk beneath.
-  solid(lift, 0, LIFT.z0, LIFT.x0, under, LIFT.z1)
-  solid(lift, under, IN.z0, IN.x1, top, back, true)
-  solid(mirror, under, IN.z0, lift, top, -10, true)
-  const slab = (x0, z0, x1, z1) => {
-    m.box('marble', [x0, top - 0.2, z0], [x1, top - 0.015, z1], BLACK)
-    m.box('velvet', [x0 + 0.15, top - 0.015, z0 + 0.15], [x1 - 0.15, top - 0.005, z1 - 0.15], RED, { skip: 'd' })
-    m.box('glowGold', [x0, top - 0.2, z1], [x1, top - 0.16, z1 + 0.012], WHITE)
-  }
-  slab(IN.x0, IN.z0, mirror + g, back + g)
-  slab(lift - g, IN.z0, IN.x1, back + g)
-  slab(mirror, IN.z0, lift, -10)
-  const rail = (x0, z0, x1, z1) => {
-    k.pane(x0, top, z0, x1, top + 1, z1)
-    m.box('chrome', [x0 - 0.02, top + 1, z0 - 0.02], [x1 + 0.02, top + 1.05, z1 + 0.02], GOLD)
-  }
-  rail(mirror, -10.08, lift, -10)
-  rail(IN.x0 + wide, back - 0.08, mirror, back)
-  rail(mirror - 0.08, -10, mirror, back - 0.08)
-  rail(lift, back - 0.08, IN.x1 - wide, back)
-  rail(lift, -10, lift + 0.08, back - 0.08)
-  k.sofa(-8.5, -11.2, -6.4, -10.3, 'b', RED, top)
-  k.sofa(6.2, -11.2, 8.3, -10.3, 'b', RED, top)
-
-  // The elevator, under the right-hand landing. Its doorway is beside the foot of the stair's last step.
-  k.lift(under, GOLD, BLACK)
-  m.box('marble', [lift - g, under, LIFT.z0], [IN.x1, top - 0.2, LIFT.z1 + 0.1], BLACK)
-  m.box('glowGold', [LIFT.x0, under + 0.04, LIFT.z1 + 0.11], [IN.x1 - wide, under + 0.1, LIFT.z1 + 0.13], WHITE)
+  // Lift-first lobby: no gallery stairs (they would hit the 4 m slab). Gold palace desk and slots have the floor.
+  k.lift(H, GOLD, BLACK)
 
   // The wall behind the desk: red, framed in gold, with a setting sun in lights. The back door cuts the left of the panel.
   m.box('velvet', [GATE.x1 + 0.06, 0.15, IN.z0 + 0.06], [4.4, 2.05, IN.z0 + 0.09], RED)
@@ -218,8 +171,8 @@ export function lobby(m, solid) {
   m.ball('chrome', [-1.9, 1.22, -8.07], 0.045, GOLD, { seg: 8, rings: 5 })
 
   // The chandelier: three rings of lights on a gold stem.
-  m.cyl('chrome', [0, H - 2.9, -3], 0.04, 2.85, GOLD, { seg: 6 })
-  for (const [r, y, n] of [[1.9, H - 2.85, 12], [1.35, H - 2.4, 8], [0.8, H - 1.95, 6]]) {
+  m.cyl('chrome', [0, H - 1.55, -3], 0.04, 1.5, GOLD, { seg: 6 })
+  for (const [r, y, n] of [[1.9, H - 1.5, 12], [1.35, H - 1.15, 8], [0.8, H - 0.8, 6]]) {
     m.cyl('chrome', [0, y, -3], r + 0.02, 0.05, GOLD, { seg: 12, caps: 'none' })
     for (let i = 0; i < n; i++) m.ball('glowWarm', [Math.cos(i * 2 * Math.PI / n) * r, y - 0.1, -3 + Math.sin(i * 2 * Math.PI / n) * r], 0.085, WHITE, { seg: 5, rings: 3 })
   }
@@ -244,7 +197,6 @@ export function lobby(m, solid) {
   redWindow(m, [3.55, 1.52, wallB], 0, 0.46, 1.28)
   neonHeart(m, [3.05, 2.42, wallB], 0, 0.16)
   fanPoster(m, [-6.35, 2.15, wallB], 0, 0.7, 0.95)
-  for (const x of [-7.4, -5.5, -1.1, 1.15, 3.2]) redWindow(m, [x, 5.12, wallB], 0, 0.42, 1.18)
 }
 
 /** A loudspeaker, its cones facing -z. */
@@ -264,7 +216,7 @@ function speaker(m, x, y, z, w, h, d, cones) {
 
 /** The club: black and white, a wall of loudspeakers round the DJ, a long bar, the games room and a screen to sit at. */
 export function club(m, solid) {
-  const y = LEVEL.club, k = kit(m, solid, y), H = 4.6
+  const y = LEVEL.club, k = kit(m, solid, y), H = HIGH.club
   k.liner('concrete', '#34343c', 0, H, true)
   m.box('gloss', [IN.x0, 0, IN.z0], [IN.x1, 0.02, IN.z1], '#0e0e12', { skip: 'd' })
   m.box('paint', [IN.x0, H - 0.06, IN.z0], [IN.x1, H - 0.02, IN.z1], '#08080a', { skip: 'u' })
@@ -296,14 +248,14 @@ export function club(m, solid) {
   m.box('brushed', [-0.35, 1.33, 0.2], [0.35, 1.4, 0.76], '#3a3a42')
   for (let i = 0; i < 4; i++) m.box('glowWhite', [-0.26 + i * 0.16, 1.4, 0.3], [-0.2 + i * 0.16, 1.412, 0.6], WHITE)
   // Two hero stacks on the stage. Floor bins and hung speakers are gone so the east wall and the air stay clear.
-  for (const x of [-4.4, 4.4]) { speaker(m, x, 0.3, 1.25, 1.1, 3.5, 0.9, 2); solid(x - 0.55, y + 0.3, 0.8, x + 0.55, y + 3.8, 1.7) }
+  for (const x of [-4.4, 4.4]) { speaker(m, x, 0.3, 1.25, 1.1, 2.6, 0.9, 2); solid(x - 0.55, y + 0.3, 0.8, x + 0.55, y + 2.95, 1.7) }
   // The wall of light behind the booth, and a truss of lamps over the stage.
-  for (let i = 0; i < 5; i++) m.box('paint', [-1.7 + i * 0.85 - 0.18, 0.3, 1.78], [-1.7 + i * 0.85 + 0.18, 4.2, 1.83], '#0b0b0e')
-  m.box('brushed', [-5, 4.15, -0.5], [5, 4.25, -0.4], '#9a9da3')
+  for (let i = 0; i < 5; i++) m.box('paint', [-1.7 + i * 0.85 - 0.18, 0.3, 1.78], [-1.7 + i * 0.85 + 0.18, H - 0.15, 1.83], '#0b0b0e')
+  m.box('brushed', [-5, H - 0.22, -0.5], [5, H - 0.12, -0.4], '#9a9da3')
   for (let i = 0; i < 6; i++) {
     const glow = i % 2 ? 'glowPink' : 'glowTeal'
-    m.cyl('paint', [-4.4 + i * 1.76, 3.95, -0.45], 0.13, 0.2, '#0b0b0e', { seg: 10 })
-    m.cyl(glow, [-4.4 + i * 1.76, 3.93, -0.45], 0.1, 0.02, WHITE, { seg: 10 })
+    m.cyl('paint', [-4.4 + i * 1.76, H - 0.42, -0.45], 0.13, 0.2, '#0b0b0e', { seg: 10 })
+    m.cyl(glow, [-4.4 + i * 1.76, H - 0.44, -0.45], 0.1, 0.02, WHITE, { seg: 10 })
   }
 
   // West bay is open for the roulette table (plot.js). A thin floor line marks the games side.
@@ -895,4 +847,21 @@ export function roof(m, solid) {
     kit(m, solid).lift(3, '#e9e2d6', WHITE)
     m.box('glowPink', [LIFT.x0 - 0.3, 2.94, LIFT.z0], [LIFT.x1, 3.02, LIFT.z1], WHITE)
   })
+}
+
+/** Gold-palace open hall for tables, high-limit and spa: marble floor, gold coves, lift. Furniture is library props in plot.js. */
+export function hall(m, solid, y, look = {}) {
+  const k = kit(m, solid, y), H = HIGH.hall
+  const wall = look.wall || '#3a3238'
+  const floor = look.floor || '#fff4dc'
+  k.liner('marble', wall, 0, H)
+  m.box('marbleGold', [IN.x0, 0, IN.z0], [IN.x1, 0.03, IN.z1], floor, { skip: 'd' })
+  m.box('paint', [IN.x0, H - 0.06, IN.z0], [IN.x1, H - 0.01, IN.z1], '#1a1510', { skip: 'u' })
+  m.box('glowGold', [IN.x0 + 0.12, H - 0.14, IN.z0 + 0.12], [IN.x1 - 0.12, H - 0.08, IN.z0 + 0.2], WHITE)
+  m.box('glowPink', [IN.x0 + 0.12, H - 0.14, IN.z1 - 0.2], [IN.x1 - 0.12, H - 0.08, IN.z1 - 0.12], WHITE)
+  m.box('glowTeal', [IN.x0 + 0.12, H - 0.14, IN.z0 + 0.12], [IN.x0 + 0.2, H - 0.08, IN.z1 - 0.12], WHITE)
+  m.box('glowGold', [IN.x1 - 0.2, H - 0.14, IN.z0 + 0.12], [IN.x1 - 0.12, H - 0.08, IN.z1 - 0.12], WHITE)
+  m.box('velvet', [-1.4, 0.03, -7.2], [1.4, 0.045, 1.7], '#8f1220', { skip: 'd' })
+  for (const s of [-1, 1]) m.box('chrome', [s * 1.46 - 0.03, 0.03, -7.2], [s * 1.46 + 0.03, 0.05, 1.7], GOLD, { skip: 'd' })
+  k.lift(H, GOLD, '#1a1510')
 }

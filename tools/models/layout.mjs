@@ -4,17 +4,29 @@
 /** The tower's outer faces, and its inner ones (walls are 0.3 thick). */
 export const OUT = { x0: -9, x1: 9, z0: -11.8, z1: 2.2 }
 export const IN = { x0: -8.7, x1: 8.7, z0: -11.5, z1: 1.9 }
-/** Floor levels: where feet stand. */
-export const LEVEL = { lobby: 0, club: 7.2, a: 12.2, b: 16.2, ph: 20.2, pool: 24.2, deck: 25.2 }
-export const APARTMENTS = [LEVEL.a, LEVEL.b, LEVEL.ph]
+/** Floor levels: where feet stand. Lobby is 4 m so slot cabinets fit; every floor above is 3.6 m (camera perch). */
+export const LEVEL = {
+  lobby: 0,
+  tables: 4,
+  vip: 7.6,
+  club: 11.2,
+  spa: 14.8,
+  pent: 18.4,
+  pool: 22,
+  deck: 23.2,
+}
+/** Glass fronts with balconies: tables through penthouse. */
+export const GLAZED = [LEVEL.tables, LEVEL.vip, LEVEL.club, LEVEL.spa, LEVEL.pent]
+/** Only the penthouse still uses the apartment interior mesh. */
+export const APARTMENTS = [LEVEL.pent]
 /** Room heights, floor to ceiling, as drawn. Slabs are drawn 0.4 thick. */
-export const HIGH = { lobby: 6.8, club: 4.6, apartment: 3.6 }
-export const TOP = 26.3
+export const HIGH = { lobby: 4, club: 3.6, apartment: 3.6, hall: 3.6 }
+export const TOP = 24.4
 /** How thick the solid part of every floor over people's heads is. The game lifts the camera on top of anything solid whose top is
  *  within 1.3 m above it, and that would put it on the floor upstairs; a solid this thick keeps the camera far enough beneath its top.
  *  Its lower part is unseen, under the ceiling that is drawn. For the same reason a floor must be 3.6 m or more above the one under it. */
 export const THICK = 1.15
-/** The top of the walls of the elevator's house on the roof; its roof lies on them. */
+/** The top of the walls of the elevator's house on the roof; its roof lies on them. Gold cross sits on this. */
 export const HOUSE = LEVEL.deck + 3.3
 /** The elevator alcove, the same on every floor, open towards the front. */
 export const LIFT = { x0: 5.6, x1: 8.7, z0: -11.5, z1: -8.6, high: 3 }
@@ -23,11 +35,19 @@ export const POOL = { x0: -7.5, x1: 2.5, z0: -3, z1: 1.9, floor: LEVEL.pool, wat
 /** Balconies run between the two pylons at the front corners. */
 export const BALCONY = { x0: -8.4, x1: 8.4, z1: 3.5, door: [-7.5, -6] }
 /** The elevator's buttons, in the order they sit on the panel: the floor each goes to, and its light. plot.js has the same order. */
-export const BUTTONS = [['club', 'glowWhite'], ['lobby', 'glowGold'], ['a', 'glowPink'], ['b', 'glowTeal'], ['ph', 'glowPurple'], ['deck', 'glowBlue']]
-export const BUTTON_X = i => 6.3 + 0.36 * i
+export const BUTTONS = [
+  ['lobby', 'glowGold'],
+  ['tables', 'glowPink'],
+  ['vip', 'glowTeal'],
+  ['club', 'glowWhite'],
+  ['spa', 'glowPurple'],
+  ['pent', 'glowGold'],
+  ['deck', 'glowBlue'],
+]
+export const BUTTON_X = i => 6.12 + 0.32 * i
 /** Lobby back door, left of the desk: a hole in the rear wall so you can walk out of the building. */
 export const BACK_DOOR = { x0: -4.25, x1: -2.45, y1: 2.55 }
-/** The lobby's twin stairs and the gallery they climb to. */
+/** Unused: lift-first lobby, no gallery stairs (4 m lobby sits under the tables slab). */
 export const STAIRS = { steps: 12, rise: 0.3, tread: 0.45, wide: 1.6, from: -3.1, top: 3.6 }
 /** The pool table in the club: its middle, on the club's floor, long side along z. hw and hl are half the playing surface, r a ball. */
 export const TABLE = { x: 5.4, z: -2.55, hw: 0.65, hl: 1.3, top: 0.82, r: 0.05 }
@@ -37,6 +57,25 @@ export const BOARD = { x: 8.62, y: 1.75, z: 1.0, reach: 0.6 }
 export const LOOP = { xa: -5.4, xb: -0.6, z: 8.2, r: 2.45 }
 /** Visible walls are this much fatter than the solid boxes inside them, so the boxes never show. */
 export const SKIN = 0.03
+/** Stepped pyramid envelope: wide gold base, each casino floor steps in, cap under the cross.
+ *  The lift stays a gold spine on the right-rear so the cab never leaves the shaft. */
+export const PY = {
+  cx: 0,
+  cz: -4.15,
+  apexY: 31.15,
+  baseX: 11.35,
+  baseZ: 7.85,
+}
+/** Half-width and half-depth of the pyramid at height y (tapers to a point at PY.apexY). */
+export function pyHalf(y) {
+  const t = Math.max(0, Math.min(1, y / PY.apexY))
+  return { hx: PY.baseX * (1 - t) + 0.18 * t, hz: PY.baseZ * (1 - t) + 0.18 * t }
+}
+/** Outer plate of the pyramid at a floor. Lift shaft is allowed to sit outside this on the right. */
+export function plate(y) {
+  const { hx, hz } = pyHalf(y)
+  return { x0: PY.cx - hx, x1: PY.cx + hx, z0: PY.cz - hz, z1: PY.cz + hz }
+}
 
 /** Collects the solid boxes as the models are made. clear: true for one that must not be seen (floors you look at, glass). */
 export function solidList() {
