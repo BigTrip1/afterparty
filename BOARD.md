@@ -2,7 +2,7 @@
 
 Kept by Ace. Work that is not here does not start. Two agents never have the same file.
 
-Live: version 49. GitHub: committing now. Kit: 2026-12-29 14:00, up to date. Code: 199,874 of 200,000 characters. Till: 2,307 coins.
+Live and on GitHub: version 49 (`c542b56`). Kit: 2026-12-29 14:00, up to date. Code: 199,874 of 200,000 characters. Till: 2,307 coins.
 
 Night of 2026-12-30: Vince asked to post the latest update, then sleep. Floor walk waits.
 
