@@ -278,6 +278,7 @@ export const MATERIALS = {
   glowTeal: { glow: '#19e6d8', strength: 2.4 },
   glowPurple: { glow: '#9b5cff', strength: 3 },
   glowOrange: { glow: '#ff8a2a', strength: 2.6 },
+  glowLime: { glow: '#7be04a', strength: 2.4 },
   glowRed: { glow: '#ff2020', strength: 2.6 },
   glowBlue: { glow: '#2f7dff', strength: 2.6 },
   // exterior:begin (the exterior helper's). Rooms seen lit through the drawn windows of the sides and the back, dark in themselves so

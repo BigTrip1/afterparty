@@ -2,18 +2,18 @@
 
 Kept by Ace. Work that is not here does not start. Two agents never have the same file.
 
-Live and on GitHub: version 48 (`f285ebb`). Kit: 2026-12-29 14:00, up to date. Code: 199,307 of 200,000 characters. Till: 2,307 coins.
+Live: version 49. GitHub: committing now. Kit: 2026-12-29 14:00, up to date. Code: 199,874 of 200,000 characters. Till: 2,307 coins.
 
-Night of 2026-12-30: Vince wrapped up. Version 48 stays live. Cabinets and the rest wait until tomorrow.
+Night of 2026-12-30: Vince asked to post the latest update, then sleep. Floor walk waits.
 
 ## Now
 
 | Agent | Task | May change |
 |---|---|---|
 | Chip | Done: music, dance floor, volleyball. Free. | - |
-| Mason | Paused. Modern slot cabinets wait until tomorrow. Old cabinets stay in the live files. | - |
-| Reel | Done: sit at 5 and 5, bets 5/10/20, spins button always on. Free. | - |
-| Ace | Wrapped for the night. Version 48 is live and on GitHub. | - |
+| Mason | Done: five modern cabinets. VIP solid box still at the old place. Free. | - |
+| Reel | Done: plus and minus beside the spins count, steps of 5. Free. | - |
+| Ace | Version 49 is live. Next: GitHub, then sleep. Floor walk waits. | `src/core/`, `plot.json` |
 
 A copy of everything unfinished is in `.afterparty/archive/night-2026-12-30/`.
 
@@ -58,7 +58,8 @@ A copy of everything unfinished is in `.afterparty/archive/night-2026-12-30/`.
 
 ## Done
 
-- 2026-12-30: version 48 live and on GitHub (`f285ebb`): floors, music, volleyball, slots sit at 5 coins and 5 spins, bets 5/10/20. Cabinets wait until tomorrow.
+- 2026-12-30: version 49 live: modern slot cabinets, spins plus and minus in steps of 5.
+- 2026-12-30: version 48 live and on GitHub (`f285ebb`): floors, music, volleyball, slots sit at 5 coins and 5 spins, bets 5/10/20.
 - 2026-12-30: version 47 live and on GitHub: five slot machines, bets, rounds of 5, free play.
 - 2026-12-30: version 46 live and on GitHub.
 - 2026-12-30: version 45 live: worse-value paid posts out, unpaid wins remembered, no free coins at the door.

@@ -23,7 +23,7 @@ for (const id of process.argv[2] ? [process.argv[2]] : Object.keys(MACHINES)) {
     const rest = () => { const from = plot.time; let presses = 0; while (s.mode !== 'idle') { until(() => s.mode === 'idle' || waits()); if (waits()) { spin(); presses++; assert.equal(s.stage, 'reels', 'a press starts the next spin at once') } } return [plot.time - from, presses] }
     slots.sit(id, [0, 0, 0]); run(0.5)
     const tap = at => { frame(); slots.press({ key: 'fire', down: true, at }); slots.press({ key: 'fire', down: false, at }) }
-    const spins = n => { for (let i = 0; i < 4 && s.spins !== n; i++) tap([476, 636]) }
+    const spins = n => { for (let i = 0; i < 4 && s.spins !== n; i++) tap(s.spins < n ? [492, 636] : [336, 636]) }
     return { plot, slots, s, frame, run, rest, until, waits, said, asked, words, key, tap, spins, spin }
   }
   const to = (g, bet, n) => { while (g.s.bet !== bet) g.key('right'); g.spins(n) }
@@ -66,7 +66,7 @@ for (const id of process.argv[2] ? [process.argv[2]] : Object.keys(MACHINES)) {
       assert.equal(g.s.won, coins)
     }
     // One press ends a round that has nothing more, and asks for the next: with the key, and with the arrow.
-    for (const way of [g => g.tap([300, 636]), g => g.key('right')]) for (const coins of [0, 20]) {
+    for (const way of [g => g.tap([180, 636]), g => g.key('right')]) for (const coins of [0, 20]) {
       const g = game(done => done({ ok: true, prize: 'x', coins, why: '' })); g.spin(); g.until(g.waits); g.run(6); while (g.s.meter < coins) { if (g.waits()) g.spin(); g.frame() } g.until(() => g.waits() || g.s.mode === 'idle'); if (g.s.mode === 'idle') continue
       g.frame(); way(g); assert.equal(g.asked.length, 2); assert.equal(g.s.mode, 'find'); assert.equal(g.s.won, coins); assert.equal(g.s.spent, 50); g.rest(); assert.equal(g.s.won, coins * 2)
     }
@@ -81,11 +81,13 @@ for (const id of process.argv[2] ? [process.argv[2]] : Object.keys(MACHINES)) {
   { // The bet and the round: not while a go is asked or played, and kept after it.
     let answer; const g = game(done => { answer = done })
     g.key('left'); assert.equal(g.s.free, true); g.key('right'); assert.equal(g.s.free, false); assert.equal(g.s.bet, 5)
-    for (const n of [10, 20, 5]) { g.tap([476, 636]); assert.equal(g.s.spins, n) }
-    g.tap([476, 636]); g.tap([476, 636]); assert.equal(g.s.spins, 20); g.key('right'); assert.equal(g.s.bet, 10); assert.equal(g.s.spins, 5)
-    g.tap([476, 636]); assert.equal(g.s.spins, 10); g.key('right'); assert.equal(g.s.bet, 20); assert.equal(g.s.spins, 5)
-    g.tap([476, 636]); assert.equal(g.s.spins, 5); g.frame(); assert.ok(g.words.includes('5 SPINS') && g.words.includes('100 COINS'))
-    g.key('left'); g.key('left'); assert.equal(g.s.bet, 5); g.spin(); g.key('right'); g.tap([476, 636]); assert.equal(g.s.bet, 5); answer({ ok: true, prize: 'p20', coins: 20, why: '' })
+    g.tap([336, 636]); assert.equal(g.s.spins, 5)
+    for (const n of [10, 20]) { g.tap([492, 636]); assert.equal(g.s.spins, n) }
+    g.tap([492, 636]); assert.equal(g.s.spins, 20); g.tap([336, 636]); assert.equal(g.s.spins, 10); g.tap([336, 636]); assert.equal(g.s.spins, 5)
+    g.tap([492, 636]); g.tap([492, 636]); assert.equal(g.s.spins, 20); g.key('right'); assert.equal(g.s.bet, 10); assert.equal(g.s.spins, 5)
+    g.tap([492, 636]); assert.equal(g.s.spins, 10); g.tap([492, 636]); assert.equal(g.s.spins, 10); g.key('right'); assert.equal(g.s.bet, 20); assert.equal(g.s.spins, 5)
+    g.tap([492, 636]); assert.equal(g.s.spins, 5); g.frame(); assert.ok(g.words.includes('5 SPINS') && g.words.includes('100 COINS'))
+    g.key('left'); g.key('left'); assert.equal(g.s.bet, 5); g.spin(); g.key('right'); g.tap([492, 636]); assert.equal(g.s.bet, 5); assert.equal(g.s.spins, 5); answer({ ok: true, prize: 'p20', coins: 20, why: '' })
     g.run(0.3); g.key('right'); assert.equal(g.s.bet, 5); g.rest(); assert.equal(g.s.bet, 5); assert.equal(g.s.spent, 25); g.key('right'); assert.equal(g.s.bet, 10)
     g.spin(); assert.deepEqual(g.asked.at(-1), ['slots-50', 6]); console.log('bet     stays what it was while a go is asked or played; raising the bet drops spins that no longer fit')
   }

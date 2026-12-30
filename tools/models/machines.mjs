@@ -1,63 +1,145 @@
 // Our own light furniture for the casino floors, many to a file: slot cabinets with their stools, card tables, the lift cabin, the roof
 // cannon and the two glass doors. Everything faces +z with its feet at y 0, and is put in place with m.group.
 const GOLD = '#e6bd5e', BRONZE = '#9c7440', BLACK = '#0b0b12', WHITE = '#ffffff', WOOD = '#3a1d12'
+const STEEL = '#9aa3ae', INK = '#101018'
 
-/** A cabinet 1.9 m high. look: { art, glow, top, seat }, the materials of its panels and lights and the colour of its stool. */
-function cabinet(m, look) {
-  m.box('exteriorMetal', [-0.44, 0, -0.34], [0.44, 0.09, 0.36], GOLD, { skip: 'd' })
-  m.box('gloss', [-0.4, 0.09, -0.32], [0.4, 0.74, 0.3], BLACK, { skip: 'du' })
-  m.box(look.art, [-0.31, 0.18, 0.3], [0.31, 0.64, 0.315], WHITE, { skip: 'dbu' })
-  // The deck you lean on, with its buttons.
-  m.group({ at: [0, 0.74, 0.1], rx: 8 }, () => {
-    m.box('gloss', [-0.43, 0, -0.1], [0.43, 0.08, 0.42], '#1a1a24')
-    m.box('exteriorMetal', [-0.43, 0.01, 0.42], [0.43, 0.07, 0.445], GOLD, { skip: 'b' })
-    for (let i = 0; i < 4; i++) m.box(i === 3 ? 'glowRed' : 'glowWarm', [-0.33 + i * 0.18, 0.08, 0.2], [-0.2 + i * 0.18, 0.1, 0.32], WHITE, { skip: 'd' })
-  })
-  m.box('gloss', [-0.4, 0.8, -0.32], [0.4, 1.56, 0.1], BLACK, { skip: 'd' })
-  for (const s of [-1, 1]) m.box(look.glow, [Math.min(s * 0.36, s * 0.4), 0.86, 0.1], [Math.max(s * 0.36, s * 0.4), 1.54, 0.13], WHITE, { skip: 'bd' })
-  // Three reels behind glass, each with its symbols, and the line across them.
-  for (let k = -1; k <= 1; k++) {
-    const x = k * 0.215
-    m.box('homesGlowSoft', [x - 0.1, 0.92, 0.1], [x + 0.1, 1.3, 0.112], WHITE, { skip: 'bdulr' })
-    for (let r = 0; r < 3; r++) {
-      const y = 0.985 + r * 0.125, s = 0.045
-      m.face(['glowRed', 'glowGold', 'glowTeal'][(r + k + 4) % 3], [[x - s, y, 0.118], [x, y - s, 0.118], [x + s, y, 0.118], [x, y + s, 0.118]], WHITE, { normals: [0, 1, 2, 3].map(() => [0, 0, 1]) })
+/** Five looks, unmistakable from across the room. vip: richer, more gold. */
+const LOOK = {
+  flamingo: { body: '#2a1020', belly: '#e02878', trim: '#ff5fb0', metal: '#d8c4cc', glow: 'glowPink', glow2: 'glowTeal', seat: '#c2246c', screen: '#ff8ec8', mark: ['#ff5fb0', '#38e0cf', '#fff0f6'] },
+  vault: { body: '#1c222a', belly: '#5a6570', trim: '#c5ccd4', metal: STEEL, glow: 'glowRed', glow2: 'glowGold', seat: '#2a3038', screen: '#8a96a4', mark: ['#ff4a2e', '#ffb52e', '#ffffff'] },
+  desert: { body: '#0e2c30', belly: '#14948a', trim: '#e6bd5e', metal: GOLD, glow: 'glowTeal', glow2: 'glowGold', seat: '#7a5a1c', screen: '#7ee8dc', mark: ['#2ff0dc', '#ffc24a', '#fff6dc'] },
+  citrus: { body: '#241808', belly: '#e07018', trim: '#ff8a2a', metal: '#d4a060', glow: 'glowOrange', glow2: 'glowLime', seat: '#3a5a18', screen: '#ffd080', mark: ['#ff8a2a', '#7be04a', '#fff3c4'] },
+  bandit: { body: '#14080c', belly: '#8a1424', trim: '#ff2a3c', metal: '#3a3a42', glow: 'glowRed', glow2: 'glowRed', seat: '#2a080c', screen: '#6a1824', mark: ['#ff2a3c', '#ffb0b8', '#ffffff'] },
+}
+
+/** A thin disc facing +z, for bubbles, slices, bolts and drops. */
+const disc = (m, mat, x, y, z, r, col, seg = 6) => m.cyl(mat, [x, y, z], r, 0.012, col, { axis: 'z', seg, caps: 'top' })
+
+/** Motifs on the belly and beside the screen, cheap and readable. */
+function motifs(m, id, look, vip) {
+  const ink = vip ? GOLD : look.trim
+  if (id === 'flamingo') {
+    for (const [x, y, r] of [[-0.16, 0.28, 0.045], [0.14, 0.38, 0.055], [-0.08, 0.5, 0.035], [0.18, 0.22, 0.03]]) disc(m, 'glowTeal', x, y, 0.208, r, WHITE, 5)
+    disc(m, 'glowPink', 0.02, 0.34, 0.21, 0.04, WHITE, 5)
+  } else if (id === 'vault') {
+    for (const x of [-0.2, 0.2]) for (const y of [0.22, 0.52]) disc(m, 'exteriorMetal', x, y, 0.208, 0.028, look.metal, 5)
+    m.box('glowRed', [-0.22, 0.34, 0.206], [0.22, 0.37, 0.214], WHITE, { skip: 'bdulr' })
+  } else if (id === 'desert') {
+    m.box('glowGold', [-0.2, 0.24, 0.206], [0.2, 0.28, 0.214], WHITE, { skip: 'bdulr' })
+    m.box('glowTeal', [-0.2, 0.46, 0.206], [0.2, 0.5, 0.214], WHITE, { skip: 'bdulr' })
+    m.face('glowGold', [[0, 0.58, 0.21], [-0.08, 0.4, 0.21], [0.08, 0.4, 0.21]], WHITE)
+  } else if (id === 'citrus') {
+    disc(m, 'glowOrange', -0.12, 0.32, 0.208, 0.07, WHITE, 7)
+    disc(m, 'glowLime', 0.13, 0.42, 0.208, 0.065, WHITE, 7)
+    disc(m, 'satin', -0.12, 0.32, 0.22, 0.028, '#ffe08a', 5)
+    disc(m, 'satin', 0.13, 0.42, 0.22, 0.026, '#e8ffb0', 5)
+  } else {
+    for (const [x, y] of [[-0.14, 0.48], [0.12, 0.4], [-0.04, 0.26], [0.16, 0.22]]) {
+      m.cyl('glowRed', [x, y - 0.05, 0.208], 0.018, 0.05, WHITE, { seg: 5, r2: 0.006, caps: 'none' })
     }
+    m.box(ink === GOLD ? 'glowGold' : 'glowRed', [-0.22, 0.54, 0.206], [0.22, 0.565, 0.214], WHITE, { skip: 'bdulr' })
   }
-  m.box('glowRed', [-0.33, 1.106, 0.12], [0.33, 1.114, 0.124], WHITE, { skip: 'bdulr' })
-  m.box(look.art, [-0.32, 1.35, 0.1], [0.32, 1.52, 0.115], WHITE, { skip: 'bdulr' })
-  // A lit half-moon on top.
-  m.cyl('exteriorMetal', [0, 1.56, -0.14], 0.4, 0.2, GOLD, { axis: 'z', seg: 8, arc: [180, 360] })
-  m.cyl(look.top, [0, 1.58, 0.06], 0.3, 0.012, WHITE, { axis: 'z', seg: 8, arc: [180, 360], caps: 'top' })
 }
 
-/** Its stool: a round seat with a low back. */
-function stool(m, seat) {
-  m.cyl('exteriorMetal', [0, 0, 0], 0.2, 0.03, GOLD, { seg: 8, caps: 'top' })
-  m.cyl('exteriorMetal', [0, 0.03, 0], 0.035, 0.53, GOLD, { seg: 5, caps: 'none' })
-  m.cyl('satin', [0, 0.56, 0], 0.2, 0.09, seat, { seg: 8, r2: 0.22, caps: 'top' })
-  m.box('satin', [-0.17, 0.68, -0.22], [0.17, 0.96, -0.17], seat)
+/** Floating or ring toppers. Nothing above 1.94 m: the sit camera is at 2.02, names at 2.24. */
+function topper(m, id, look, vip) {
+  const metal = vip ? GOLD : look.metal, glow = look.glow, glow2 = look.glow2
+  m.box('exteriorMetal', [-0.26, 1.76, -0.16], [0.26, 1.8, 0.06], metal, { skip: 'd' })
+  if (id === 'flamingo') {
+    m.cyl(glow2, [0, 1.86, -0.02], 0.12, 0.014, WHITE, { axis: 'z', seg: 8, caps: 'none' })
+    m.cyl(glow, [0, 1.86, -0.01], 0.08, 0.01, WHITE, { axis: 'z', seg: 8, caps: 'none' })
+    disc(m, glow, 0, 1.86, 0.01, 0.035, WHITE, 6)
+    for (const [x, y, r] of [[-0.1, 1.9, 0.018], [0.09, 1.91, 0.016], [0.01, 1.915, 0.014]]) disc(m, glow2, x, y, 0, r, WHITE, 5)
+  } else if (id === 'vault') {
+    m.cyl('exteriorMetal', [0, 1.86, -0.04], 0.12, 0.04, metal, { axis: 'z', seg: 8 })
+    m.cyl(glow, [0, 1.86, 0.005], 0.095, 0.01, WHITE, { axis: 'z', seg: 8, caps: 'top' })
+    m.cyl(glow2, [0, 1.86, 0.016], 0.045, 0.01, WHITE, { axis: 'z', seg: 6, caps: 'top' })
+    for (let i = 0; i < 4; i++) {
+      const a = i * Math.PI / 2, x = Math.cos(a) * 0.07, y = 1.86 + Math.sin(a) * 0.07
+      m.box('exteriorMetal', [x - 0.01, y - 0.01, 0.02], [x + 0.01, y + 0.01, 0.034], metal)
+    }
+  } else if (id === 'desert') {
+    m.cyl(glow, [0, 1.82, -0.02], 0.11, 0.012, WHITE, { axis: 'z', seg: 8, caps: 'none' })
+    m.face(vip ? 'glowGold' : 'exteriorMetal', [[0, 1.94, -0.02], [-0.1, 1.82, 0.06], [0.1, 1.82, 0.06]], vip ? WHITE : GOLD)
+    m.face(glow2, [[0, 1.94, -0.02], [0.1, 1.82, 0.06], [0.1, 1.82, -0.09]], WHITE)
+    m.face(glow, [[0, 1.94, -0.02], [0.1, 1.82, -0.09], [-0.1, 1.82, -0.09]], WHITE)
+    m.face('glowGold', [[0, 1.94, -0.02], [-0.1, 1.82, -0.09], [-0.1, 1.82, 0.06]], WHITE)
+  } else if (id === 'citrus') {
+    m.cyl(glow, [0, 1.86, -0.03], 0.12, 0.022, WHITE, { axis: 'z', seg: 8, arc: [20, 340] })
+    m.cyl(glow2, [0, 1.86, -0.01], 0.09, 0.012, WHITE, { axis: 'z', seg: 8, caps: 'top' })
+    m.box(glow2, [-0.01, 1.78, 0.01], [0.01, 1.93, 0.026], WHITE)
+    m.box(glow, [-0.08, 1.85, 0.01], [0.08, 1.87, 0.026], WHITE)
+  } else {
+    m.cyl(glow, [0, 1.86, -0.02], 0.12, 0.012, WHITE, { axis: 'z', seg: 8, caps: 'none' })
+    disc(m, 'gloss', 0, 1.86, 0.01, 0.07, INK, 6)
+    for (const x of [-0.08, 0, 0.08]) m.cyl(glow, [x, 1.74, 0.04], 0.014, 0.07, WHITE, { seg: 5, r2: 0.004, caps: 'none' })
+  }
 }
 
-const MIAMI = { art: 'exteriorRoomRose', glow: 'glowPink', top: 'glowTeal', seat: '#c2246c' }
-const NILE = { art: 'exteriorRoomGold', glow: 'glowGold', top: 'glowOrange', seat: '#7a5a1c' }
+/** Tall slim cabinet: leaning portrait glass, one lit button, light on the floor. Top stays under the names at 2.24 m. */
+function cabinet(m, id, vip) {
+  const look = LOOK[id], metal = vip ? GOLD : look.metal, body = look.body
+  m.box(look.glow, [-0.3, 0.004, -0.18], [0.3, 0.02, 0.3], WHITE, { skip: 'd' })
+  m.box('gloss', [-0.32, 0.02, -0.24], [0.32, 0.1, 0.22], body, { skip: 'd' })
+  m.box('exteriorMetal', [-0.32, 0.02, 0.22], [0.32, 0.1, 0.245], metal, { skip: 'bd' })
+  m.box('gloss', [-0.3, 0.1, -0.24], [0.3, 0.7, 0.18], body, { skip: 'd' })
+  m.box('satin', [-0.26, 0.14, 0.18], [0.26, 0.64, 0.2], look.belly, { skip: 'bdulr' })
+  motifs(m, id, look, vip)
+  for (const s of [-1, 1]) m.box(look.glow, [Math.min(s * 0.3, s * 0.325), 0.12, 0.18], [Math.max(s * 0.3, s * 0.325), 0.68, 0.2], WHITE, { skip: 'bd' })
+  m.group({ at: [0, 0.7, 0.08], rx: 8 }, () => {
+    m.box('gloss', [-0.32, 0, -0.08], [0.32, 0.045, 0.28], INK)
+    m.box('exteriorMetal', [-0.32, 0.008, 0.28], [0.32, 0.04, 0.3], metal, { skip: 'b' })
+    m.cyl(look.glow, [0, 0.045, 0.12], 0.046, 0.018, WHITE, { seg: 8, caps: 'top' })
+  })
+  // Portrait glass, leaning a little toward the stool. homesGlowSoft keeps it readable on High.
+  m.group({ at: [0, 0.78, 0.05], rx: 6 }, () => {
+    m.box('gloss', [-0.3, 0, -0.05], [0.3, 0.98, 0.028], body)
+    m.box('homesGlowSoft', [-0.24, 0.05, 0.028], [0.24, 0.93, 0.036], look.screen, { skip: 'bdulr' })
+    m.box(look.glow, [-0.28, 0.03, 0.03], [-0.242, 0.95, 0.042], WHITE, { skip: 'bd' })
+    m.box(look.glow2, [0.242, 0.03, 0.03], [0.28, 0.95, 0.042], WHITE, { skip: 'bd' })
+    m.box(look.glow, [-0.24, 0.93, 0.03], [0.24, 0.96, 0.042], WHITE, { skip: 'bdulr' })
+    for (let k = -1; k <= 1; k++) for (let r = 0; r < 3; r++) {
+      const x = k * 0.14, y = 0.2 + r * 0.24, c = look.mark[(r + k + 4) % 3]
+      m.face(look.glow, [[x - 0.05, y, 0.038], [x, y - 0.05, 0.038], [x + 0.05, y, 0.038], [x, y + 0.05, 0.038]], c, { normals: [0, 1, 2, 3].map(() => [0, 0, 1]) })
+    }
+  })
+  m.box('gloss', [-0.28, 1.68, -0.22], [0.28, 1.76, 0.05], body, { skip: 'd' })
+  if (vip) {
+    m.box('exteriorMetal', [-0.3, 1.66, -0.22], [0.3, 1.71, 0.07], GOLD, { skip: 'd' })
+    m.box('glowGold', [-0.26, 0.66, 0.2], [0.26, 0.69, 0.21], WHITE, { skip: 'bdulr' })
+  }
+  topper(m, id, look, vip)
+}
+
+/** A modern stool: slim stem, round seat, a thin hoop for a back. */
+function stool(m, seat, metal) {
+  m.cyl('exteriorMetal', [0, 0, 0], 0.17, 0.022, metal, { seg: 8, caps: 'top' })
+  m.cyl('exteriorMetal', [0, 0.022, 0], 0.026, 0.5, metal, { seg: 5, caps: 'none' })
+  m.cyl('satin', [0, 0.522, 0], 0.18, 0.06, seat, { seg: 8, r2: 0.2, caps: 'top' })
+  m.cyl('exteriorMetal', [0, 0.6, -0.15], 0.15, 0.016, metal, { axis: 'z', seg: 8, caps: 'none', arc: [210, 330] })
+}
+
 /** One cabinet and its stool, `gap` metres in front of it. */
-const seatAt = (m, look, at, ry, gap) => m.group({ at, ry }, () => {
-  cabinet(m, look)
-  m.group({ at: [0, 0, gap], ry: 180 }, () => stool(m, look.seat))
+const seatAt = (m, id, at, ry, gap, vip) => m.group({ at, ry }, () => {
+  cabinet(m, id, vip)
+  m.group({ at: [0, 0, gap], ry: 180 }, () => stool(m, LOOK[id].seat, vip ? GOLD : LOOK[id].metal))
 })
 
-/** The lobby: five Miami cabinets along the left, five Nile along the right. */
+const LEFT = ['flamingo', 'vault', 'desert', 'citrus', 'bandit']
+const RIGHT = ['citrus', 'bandit', 'flamingo', 'vault', 'desert']
+const HIGH = ['desert', 'vault', 'bandit', 'flamingo']
+
+/** The lobby: the five machines of seats.js, left row then right. */
 export function slotsLobby(m) {
   for (let i = 0; i < 5; i++) {
     const z = -0.4 - i * 1.45
-    seatAt(m, MIAMI, [-7.15, 0, z], 90, 1.3)
-    seatAt(m, NILE, [7.15, 0, z], -90, 1.3)
+    seatAt(m, LEFT[i], [-7.15, 0, z], 90, 1.3, false)
+    seatAt(m, RIGHT[i], [7.15, 0, z], -90, 1.3, false)
   }
 }
-/** The high limit room: two of each. */
+/** The high limit room: the same looks, richer, lined up with seats.js at x -7.15. */
 export function slotsVip(m) {
-  for (let i = 0; i < 4; i++) seatAt(m, i < 2 ? MIAMI : NILE, [-6.4, 0, -1.2 - i * 1.7], 90, 1.2)
+  for (let i = 0; i < 4; i++) seatAt(m, HIGH[i], [-7.15, 0, -1.2 - i * 1.7], 90, 1.3, true)
 }
 
 function cardTable(m) {

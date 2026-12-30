@@ -1711,6 +1711,12 @@ export default function (plot) {
       if (s.mode !== 'idle') return
       if (s.free ? by > 0 : by < 0 && s.bet === BETS[0]) { s.free = !s.free; change(s.bet) } else if (!s.free) change(BETS[BETS.indexOf(s.bet) + by])
     }
+    /** Spins in steps of 5, only as far as a table exists. 5 is the floor. */
+    const nextSpins = by => {
+      if (s.mode !== 'idle') return
+      const ways = ROUNDS.filter(k => TABLES[s.bet * k]), n = ways[ways.indexOf(s.spins) + by]
+      if (n) change(s.bet, n)
+    }
     /** The till must hold the top prize. */
     const shut = () => !s.free && plot.till < 100
     const WHY = { no: 'No bet placed.', short: 'Not enough coins.', till: 'The house is refilling. Nothing was paid.', enough: 'You have won all you may this hour.', soon: 'One moment, then spin again.', where: 'Stand on the plot to play.' }
@@ -1809,8 +1815,8 @@ export default function (plot) {
     const scored = step => { s.meter += step.pay; if (step.wins.length) ding(s.m.sounds[step.pay ? 2 : 3], 0.4) }
 
     // ------------------------------ Drawing. Everything is laid out in 1280 x 720, or 720 x 1280 on an upright phone.
-    const WIDE = { W: 1280, H: 720, sign: [330, 14, 620, 104], reels: [232, 134, 816, 369], deck: 551, lever: [1156, 404, 170], spin: [640, 634, 104, 58], less: [146, 592, 84, 88], bet: [236, 592, 96, 88], more: [338, 592, 84, 88], five: [430, 592, 92, 88], win: [758, 592, 104, 88], visit: [868, 592, 104, 88], info: [980, 592, 78, 88], quick: [1064, 592, 82, 88], cost: [334, 573, 17, 376], line: [640, 534], side: [40, 170, 150, 320] }
-    const TALL = { W: 720, H: 1280, sign: [60, 26, 600, 150], reels: [30, 226, 660, 468], deck: 880, tall: true, spin: [360, 1136, 150, 84], less: [30, 920, 100, 96], bet: [138, 920, 164, 96], more: [310, 920, 100, 96], five: [440, 920, 250, 96], win: [30, 1036, 164, 88], visit: [526, 1036, 164, 88], info: [30, 1140, 130, 88], quick: [560, 1140, 130, 88], cost: [360, 901, 24, 660], line: [360, 734], side: [60, 766, 600, 96] }
+    const WIDE = { W: 1280, H: 720, sign: [330, 14, 620, 104], reels: [232, 134, 816, 369], deck: 551, lever: [1156, 404, 170], spin: [640, 634, 104, 58], less: [70, 592, 68, 88], bet: [142, 592, 84, 88], more: [230, 592, 68, 88], fewer: [306, 592, 60, 88], five: [370, 592, 88, 88], extra: [462, 592, 60, 88], win: [758, 592, 104, 88], visit: [868, 592, 104, 88], info: [980, 592, 78, 88], quick: [1064, 592, 82, 88], cost: [334, 573, 17, 376], line: [640, 534], side: [40, 170, 150, 320] }
+    const TALL = { W: 720, H: 1280, sign: [60, 26, 600, 150], reels: [30, 226, 660, 468], deck: 880, tall: true, spin: [360, 1136, 150, 84], less: [30, 920, 100, 96], bet: [138, 920, 164, 96], more: [310, 920, 100, 96], fewer: [440, 920, 68, 96], five: [512, 920, 106, 96], extra: [622, 920, 68, 96], win: [30, 1036, 164, 88], visit: [526, 1036, 164, 88], info: [30, 1140, 130, 88], quick: [560, 1140, 130, 88], cost: [360, 901, 24, 660], line: [360, 734], side: [60, 766, 600, 96] }
     const rounded = (c, x, y, w, h, r) => {
       c.beginPath(); c.moveTo(x + r, y)
       c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath()
@@ -2019,10 +2025,10 @@ export default function (plot) {
         text(c, label, x + w / 2, y + h / 2, label.length > 1 ? 23 : 52, on ? INK : CREAM, { most: w - 12 }); c.globalAlpha = 1; taps.push({ box: b, fn })
       }
       key(L.less, '\u2212', () => nextBet(-1), false, busy || s.free); key(L.more, '+', () => nextBet(1), false, busy || !s.free && s.bet === BETS.at(-1))
-      const ways = ROUNDS.filter(k => TABLES[s.bet * k])
-      if (round) { plate(c, L.five, 12, '#050104'); box(L.five, 'SPINS LEFT', String(left), '#ffffff') } else key(L.five, many.toUpperCase(), () => change(s.bet, ways[(ways.indexOf(n) + 1) % ways.length]), true, busy)
+      const ways = ROUNDS.filter(k => TABLES[s.bet * k]), top = ways.at(-1), group = [L.fewer[0], L.five[1], L.extra[0] + L.extra[2] - L.fewer[0], L.five[3]]
+      if (round) { plate(c, group, 12, '#050104'); box(group, 'SPINS LEFT', String(left), '#ffffff') } else { key(L.fewer, '\u2212', () => nextSpins(-1), false, busy || n === 5); key(L.five, many.toUpperCase(), () => {}, true, busy); key(L.extra, '+', () => nextSpins(1), false, busy || n === top) }
       const [ox, oy, high, wide] = L.cost
-      if (allIn()) key([L.less[0], L.less[1], L.five[0] - L.less[0] - 8, L.less[3]], 'NEXT ROUND', nextRound, true)
+      if (allIn()) key([L.less[0], L.less[1], L.fewer[0] - L.less[0] - 8, L.less[3]], 'NEXT ROUND', nextRound, true)
       if (told() && s.coins) for (const [part, ink] of [[1, '#050104'], [s.meter / s.coins, '#1fae62']]) { c.fillStyle = ink; c.fillRect(ox - wide / 2, oy - high / 2, wide * part, high) }
       text(c, told() && s.coins ? `${s.meter} OF ${s.coins}` : s.owner && !s.free ? 'DEMO, no coins: an owner cannot win from his own till' : says, ox, oy, high, '#ffd76a', { most: wide })
       key(L.info, 'INFO', () => { if (!busy) s.info = true }); key(L.quick, 'QUICK', () => { s.quick = !s.quick }, s.quick)
