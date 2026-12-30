@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Checks the slots: the odds come to 100% and pay back what they should, the machines show the same odds as the host rolls, and every
-// machine can show every prize at every bet, in one spin and in a round of 5, without a wait. node tools/slots/verify.mjs [plot.json]
+// machine can show every prize of every round (5, 10 or 20 spins at 5, 10 or 20 a spin), without a wait. node tools/slots/verify.mjs [plot.json]
 import { drawsIn } from '../../afterparty.mjs'
 import { draws as read, makeSlots } from './source.mjs'
 
@@ -19,15 +19,16 @@ for (const [id, d] of Object.entries(draws)) {
 }
 
 const slots = makeSlots({ time: 0 }, () => {}), { TABLES } = slots
-for (const [bet, t] of Object.entries(TABLES)) {
+for (const [cost, t] of Object.entries(TABLES)) {
   const d = draws[t.draw]
-  if (!d) { fail(`bet ${bet}: no draw called ${t.draw}`); continue }
+  if (!d) { fail(`cost ${cost}: no draw called ${t.draw}`); continue }
   const host = Object.values(d.prizes).map(p => [p.coins ?? 0, p.chance, p.name])
-  if (d.coins !== Number(bet) || JSON.stringify(host) !== JSON.stringify(t.odds)) fail(`bet ${bet} is not the same as ${t.draw} in the draws`)
+  if (d.coins !== Number(cost) || JSON.stringify(host) !== JSON.stringify(t.odds)) fail(`cost ${cost} is not the same as ${t.draw} in the draws`)
 }
 
 // The rules of a machine as its info page says them, worked out here a second time, apart from the engine.
-const at = (bet, n) => (bet === 50 ? 40 + n * 5 : n * bet / 2)
+// Line pays are scaled from a bet of 5. Bet 20 uses the bet-10 scale so 70 and 90 can be shown.
+const at = (bet, n) => n * (bet === 20 ? 10 : bet) / 2
 const PAYS = [[10, 20, 50], [8, 20, 50], [6, 10, 20], [4, 8, 20], [4, 6, 10], [2, 6, 10], [2, 4, 8]]
 const TEN = ['11111', '00000', '22222', '01210', '21012', '00122', '22100', '10001', '12221', '10121']
 /** Three or more alike from the left, on ten lines. letters: the symbols, the best first, which is also what nothing but wilds counts as. */
@@ -45,28 +46,28 @@ const RULES = {
       return sum + Math.min(100, at(bet, fruit[real[0] ?? 'x']) * 2 ** on.filter(q => q === '2').length * 3 ** on.filter(q => q === '3').length)
     }, 0)
   },
-  vault(steps, bet, spins) {
-    const prizes = TABLES[bet * spins].odds.map(o => o[0]).filter(Boolean).sort((a, b) => a - b), full = prizes.length + 2
+  vault(steps, cost) {
+    const prizes = TABLES[cost].odds.map(o => o[0]).filter(Boolean).sort((a, b) => a - b), full = prizes.length + 2
     let locked = [], left = 0
     for (const [i, step] of steps.entries()) {
       const now = step.grid.flatMap((col, k) => col.flatMap((q, r) => (q === 'g' ? [k * 3 + r] : [])))
       if (!locked.every(c => now.includes(c))) return `a locked coin went away in turn ${i}`
-      if (i && !left && spins === 1) return 'it went on after it was over'
+      if (i && !left) return 'it went on after it was over'
       left = now.length < 3 || now.length >= full ? 0 : now.length > locked.length ? 3 : left - 1
       locked = now
     }
-    if (spins > 1 ? steps.length !== spins : left) return `it stopped with ${left} respins left`
+    if (left) return `it stopped with ${left} respins left`
     return locked.length < 3 ? 0 : prizes[Math.min(locked.length, full) - 3]
   },
-  desert(steps, bet, spins) {
-    let big = null, left = spins, sum = 0
+  desert(steps, bet) {
+    let big = null, left = 1, sum = 0
     for (const { grid } of steps) {
       if (!left) return 'it went on after it was over'
       left--
       sum += lines(big ? grid.map(col => (col.includes(big) ? [big, big, big] : col)) : grid, 'skfrulp', '', bet)
-      if (big || grid.flat().filter(q => q === 'c').length < 3 || (spins > 1 && !left)) continue
+      if (big || grid.flat().filter(q => q === 'c').length < 3) continue
       big = steps.find(q => q.big)?.big; if (!big) return 'three crowns and nothing happened'
-      if (spins === 1) left = 3
+      left = 3
     }
     return left ? `${left} spins are missing` : sum
   },
@@ -78,21 +79,22 @@ const RULES = {
   },
 }
 
-const TRIES = 100_000
-for (const [id, m] of Object.entries(slots.MACHINES)) for (const bet of Object.keys(TABLES).map(Number)) {
-  const pays = [], turns = {}, start = performance.now()
-  for (let i = 0; i < TRIES; i++) { const go = slots.play(m, (i * 2654435761) | 0, bet); pays.push(slots.paid(go)); turns[go.length] = (turns[go.length] ?? 0) + 1 }
+const TRIES = 100_000, WAYS = [[5, 5], [5, 10], [5, 20], [10, 5], [10, 10], [20, 5]]
+for (const [id, m] of Object.entries(slots.MACHINES)) for (const [bet, n] of WAYS) {
+  const cost = bet * n, t = TABLES[cost], pays = [], turns = {}, start = performance.now()
+  for (let i = 0; i < TRIES; i++) { const go = slots.play(m, (i * 2654435761) | 0, bet, cost); pays.push(slots.paid(go)); turns[go.length] = (turns[go.length] ?? 0) + 1 }
   const us = (performance.now() - start) * 1000 / TRIES
-  if (RULES[id]) for (const n of id !== 'citrus' && TABLES[bet * 5] ? [1, 5] : [1]) for (let i = 0; i < 20_000; i++) { const go = slots.play(m, (i * 2654435761) | 0, bet, n), said = RULES[id](go, bet, n); if (said !== slots.paid(go)) { fail(`${m.name}, ${n} x ${bet}, seed ${i}: pays ${slots.paid(go)}, by the rules ${said}`); break } }
-  console.log(`\n${m.name}, ${bet} a spin: ${us.toFixed(1)} microseconds a try${RULES[id] ? ', 20,000 worked out again by the rules' : ''}. Turns of the reels ${JSON.stringify(turns)}`)
-  for (const n of TABLES[bet * 5] ? [1, 5] : [1]) {
-    const seen = new Map(), t = TABLES[bet * n]
-    for (let i = 0; i < TRIES; i++) { let sum = 0; if (n > 1 && m.whole) sum = slots.paid(slots.play(m, i, bet, n)); else for (let k = 0; k < n; k++) sum += n === 1 ? pays[i] : slots.paid(slots.play(m, Math.floor(Math.random() * 4294967296) | 0, bet, n)); seen.set(sum, (seen.get(sum) ?? 0) + 1) }
-    const every = t.odds.map(([coins]) => TRIES / (seen.get(coins) ?? 0))
-    console.log(`  ${n} spin${n > 1 ? 's' : ' '} on ${t.draw.padEnd(8)}  one in: ${t.odds.map(([coins], i) => `${coins}: ${every[i].toFixed(0)}`).join('  ')}`)
-    // One spin is found in 4,000 that are put away; a round is put together from them, 20,000 times a frame. Some rounds are one piece.
-    if (!(Math.max(...every) < (n > 1 && !m.whole ? 40_000 : 2_000))) fail(`${m.name} takes too long to show every prize of ${t.draw} in ${n}`)
+  if (RULES[id]) for (let i = 0; i < 20_000; i++) { const go = slots.play(m, (i * 2654435761) | 0, bet, cost), said = RULES[id](go, id === 'vault' ? cost : bet); if (said !== slots.paid(go)) { fail(`${m.name} at ${bet} for ${cost}, seed ${i}: pays ${slots.paid(go)}, by the rules ${said}`); break } }
+  console.log(`\n${m.name}, ${n} spins of ${bet}: ${us.toFixed(1)} microseconds a try${RULES[id] ? ', 20,000 worked out again by the rules' : ''}. Turns of the reels ${JSON.stringify(turns)}`)
+  // As the machine does it: 4,000 spins are put away, and a go is put together from them, 20,000 looks a frame.
+  const pool = pays.slice(0, 4000), looks = []
+  for (const [coins] of t.odds) {
+    let i = 0, most = 0
+    for (let go = 0; go < 200; go++) { let rest = coins, have = 0, k = 0; for (; k < 100_000; k++) { const p = pool[Math.floor(Math.random() * 4000)]; if (rest ? !p || p > rest : p) continue; rest -= p; if (++have < n) { if (rest && !pool.some(x => x && x <= rest)) { rest = coins; have = 0 } continue } if (!rest) break; rest = coins; have = 0 } if (k >= 100_000) fail(`${m.name} cannot put together ${coins} in ${n} spins at ${bet}`); i += k; most = Math.max(most, k) }
+    looks.push([coins, Math.round(i / 200), most])
   }
+  console.log(`  ${String(n).padStart(2)} spins on ${t.draw.padEnd(8)}  looks for a round, on average and at most: ${looks.map(([c, i, most]) => `${c}: ${i}/${most}`).join('  ')}`)
+  if (Math.max(...looks.map(q => q[2])) > 100_000) fail(`${m.name} takes too long to put together a round of ${n} at ${bet}`)
 }
 console.log(bad ? `\n${bad} thing${bad > 1 ? 's' : ''} wrong` : '\nAll good')
 process.exit(bad ? 1 : 0)

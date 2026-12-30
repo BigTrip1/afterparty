@@ -7,7 +7,7 @@
     ad: () => paintAd(),
     volley: m => {
       const x = Number(m.x), z = Number(m.z), vx = Number(m.vx), vz = Number(m.vz)
-      if ([x, z, vx, vz].every(Number.isFinite)) Object.assign(volley, { x, z, vx, vz, y: LEVEL.pool + 1.4, air: true, last: plot.time })
+      if ([x, z, vx, vz].every(Number.isFinite)) Object.assign(volley, { x, z, vx, vz, y: Number(m.y) || LEVEL.pool + 1.4, air: true, last: plot.time })
     },
   }
   plot.heard(m => { if (m && typeof m === 'object' && Object.hasOwn(ears, m.k)) ears[m.k](m) })

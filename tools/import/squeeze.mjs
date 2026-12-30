@@ -9,9 +9,9 @@ import { weld, meshopt } from '@gltf-transform/functions'
 import { MeshoptDecoder, MeshoptEncoder } from 'meshoptimizer'
 import sharp from 'sharp'
 
-/** Grain that is finer than anyone can see: these come back every 42 to 140 cm. The same in every model, as the game keeps a picture that
+/** Grain that is finer than anyone can see: these come back every 42 to 180 cm. The same in every model, as the game keeps a picture that
  *  several models share only once. */
-const HALF = new Set(['velvet', 'mahogany', 'felt', 'wood'])
+const HALF = new Set(['velvet', 'mahogany', 'felt', 'wood', 'carpet'])
 
 await Promise.all([MeshoptDecoder.ready, MeshoptEncoder.ready])
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder, 'meshopt.encoder': MeshoptEncoder })

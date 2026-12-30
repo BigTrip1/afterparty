@@ -36,7 +36,7 @@ export function front(m, solid) {
   const posts = [...leftRail, ...rightRail, [-11.5, 4.55], [7.45, 4.55]]
   for (const [x, z] of posts) {
     m.cyl('exteriorMetal', [x, 0, z], 0.035, 0.92, GOLD, { seg: 6, caps: 'none' })
-    m.cyl('exteriorMetal', [x, 0.92, z], 0.05, 0.04, GOLD, { seg: 6 })
+    m.cyl('exteriorMetal', [x, 0.92, z], 0.05, 0.04, GOLD, { seg: 6, caps: 'top' })
   }
   const rail = (a, b) => m.box('paint', [Math.min(a[0], b[0]), 0.86, a[1] - 0.012], [Math.max(a[0], b[0]), 0.9, a[1] + 0.012], GOLD)
   for (let i = 0; i < leftRail.length - 1; i++) rail(leftRail[i], leftRail[i + 1])
@@ -62,7 +62,7 @@ export function front(m, solid) {
     m.box('wood', [11.3, 1.0 + row * 0.42, b.z0 + 0.1], [11.56, 1.04 + row * 0.42, b.z1 - 0.1], '#7a563c')
     for (let k = 0; k < 14; k++) {
       const z0 = b.z0 + 0.35 + k * 0.33, tall = 0.2 + ((k * 7 + row * 3) % 4) * 0.03
-      m.cyl(bottles[(k + row * 2) % bottles.length], [11.42, 1.04 + row * 0.42, z0], 0.045, tall, WHITE, { seg: 6 })
+      m.cyl(bottles[(k + row * 2) % bottles.length], [11.42, 1.04 + row * 0.42, z0], 0.045, tall, WHITE, { seg: 5, caps: 'top' })
     }
   }
   for (let k = 0; k < 5; k++) {
@@ -83,7 +83,7 @@ export function front(m, solid) {
   }
   for (const zz of [z0, z1]) m.face('thatch', [[eave0, low, zz], [eave1, low, zz], [ridge, top, zz]], straw, { normals: [0, 1, 2].map(() => [0, 0, zz === z0 ? -1 : 1]) })
   m.box('wood', [ridge - 0.05, top - 0.02, z0 - 0.1], [ridge + 0.05, top + 0.08, z1 + 0.1], '#d1a85c')
-  for (let k = 0; k < 10; k++) m.ball('glowWarm', [eave0 - 0.02, low - 0.12, z0 + 0.3 + k * 0.62], 0.06, WHITE, { seg: 6, rings: 4 })
+  for (let k = 0; k < 10; k++) m.ball('glowWarm', [eave0 - 0.02, low - 0.12, z0 + 0.3 + k * 0.62], 0.06, WHITE, { seg: 5, rings: 3 })
   m.box('paint', [eave0 - 0.03, low - 0.05, z0], [eave0 - 0.01, low - 0.03, z1], '#2a2c36')
 
   // Two torches where the terrace meets the pavement.
@@ -102,7 +102,7 @@ export function front(m, solid) {
   for (const x of [-1.62, 1.62]) {
     for (const z of POSTS) {
       m.cyl('exteriorMetal', [x, 0, z], 0.034, 0.96, GOLD, { seg: 6, caps: 'none' })
-      m.ball('glowGold', [x, 1, z], 0.05, WHITE, { seg: 6, rings: 4 })
+      m.ball('glowGold', [x, 1, z], 0.05, WHITE, { seg: 5, rings: 3 })
       m.cyl('exteriorMetal', [x, 0, z], 0.13, 0.04, GOLD, { seg: 8, caps: 'top' })
     }
     for (let i = 0; i + 1 < POSTS.length; i++) {

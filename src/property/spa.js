@@ -1,7 +1,1 @@
-  words('GYM + SAUNA', [0, LEVEL.spa + 2.35, 1.4], { size: 0.2, color: TEAL, glow: 2.4 })
-  plot.model('props:outdoor-shower', { at: spot([-5.2, LEVEL.spa, -2.4]), turn: [0, 90 + quarter, 0], fit: 1.8, solid: true })
-  plot.model('props:sun-lounger', { at: spot([-5.2, LEVEL.spa, -5.2]), turn: [0, 90 + quarter, 0], fit: 1.8, solid: true })
-  made.cylinder({ at: spot([4.8, LEVEL.spa, -3.2]), size: [1.1, 0.42, 1.1], color: '#b06a8c', rough: 0.9, solid: true })
-  plot.model('props:park-bench', { at: spot([4.8, LEVEL.spa, -5.4]), turn: [0, -90 + quarter, 0], fit: 1.6, solid: true })
-  box(-2.4, LEVEL.spa, -8.4, 2.4, LEVEL.spa + 2.4, -6.6, { color: '#cfe8e6', opacity: 0.35, glow: 1.1, solid: true })
-  words('SAUNA', [0, LEVEL.spa + 1.55, -7.4], { size: 0.16, color: GOLD, glow: 2 })
+  // See files/spa.glb.

@@ -3,25 +3,24 @@
   // exactly that, and that one is shown. Nothing here decides what anybody wins.
   const makeSlots = (plot, sound) => {
     const TURN = Math.PI * 2, CREAM = '#fff6e8', INK = '#14060f', SAND = '#ffe2a6'
-    // The bets: what a go costs, and every prize with its chance in percent, as in plot.json. tools/slots/verify.mjs compares the two.
-    // pays: what a line that pays n at a bet of 2 pays here, at most 100. A round of 5 spins is one go of the table of 5 bets.
+    // The rounds: what a go costs, and every prize with its chance in percent, as in plot.json. tools/slots/verify.mjs compares the two.
+    // Line pays: what a line that pays n at a bet of 5 pays here, at most 100. Bet 20 uses the bet-10 scale so 70 and 90 can be shown.
     const TABLES = {
-      2: { draw: 'slots-2', pays: n => n, odds: [[100, 0.05, 'Top prize'], [50, 0.15, 'Huge win'], [20, 1, 'Big win'], [10, 2, 'Great win'], [8, 2.5, 'Good win'], [6, 5, 'Nice win'], [4, 8, 'Small win'], [2, 19.75, 'Bet back'], [0, 61.55, 'No win']] },
-      10: { draw: 'slots-10', pays: n => n * 5, odds: [[100, 1.2, 'Top prize'], [50, 2, 'Huge win'], [40, 2.5, 'Big win'], [30, 4, 'Great win'], [20, 9, 'Good win'], [10, 25, 'Bet back'], [0, 56.3, 'No win']] },
-      20: { draw: 'slots-20', pays: n => n * 10, odds: [[100, 4, 'Top prize'], [80, 3, 'Big win'], [60, 5, 'Great win'], [40, 10, 'Good win'], [20, 20, 'Bet back'], [0, 58, 'No win']] },
-      50: { draw: 'slots-50', pays: n => 40 + n * 5, odds: [[100, 14, 'Top prize'], [90, 5, 'Big win'], [80, 6, 'Great win'], [70, 7, 'Good win'], [60, 8, 'Small win'], [50, 21, 'Bet back'], [0, 39, 'No win']] },
+      25: { draw: 'slots-25', odds: [[100, 1.8, 'Top prize'], [50, 7, 'Huge win'], [40, 9, 'Big win'], [30, 11, 'Great win'], [25, 28.6, 'Bet back'], [20, 9, 'Good win'], [10, 6, 'Small win'], [0, 27.6, 'No win']] },
+      50: { draw: 'slots-50', odds: [[100, 14, 'Top prize'], [90, 5, 'Big win'], [80, 6, 'Great win'], [70, 7, 'Good win'], [60, 8, 'Small win'], [50, 21, 'Bet back'], [0, 39, 'No win']] },
+      100: { draw: 'slots-100', odds: [[100, 39, 'Top prize'], [90, 30, 'Big win'], [80, 21, 'Great win'], [70, 6, 'Good win'], [0, 4, 'No win']] },
     }
-    const BETS = Object.keys(TABLES).map(Number)
-    const worth = (bet, n, times = 1) => Math.min(100, TABLES[bet].pays(n) * times)
-    /** The prizes of a bet, the lowest first. */
-    const ladder = bet => TABLES[bet].odds.map(o => o[0]).filter(Boolean).reverse()
+    const BETS = [5, 10, 20], ROUNDS = [5, 10, 20]
+    const worth = (bet, n, times = 1) => Math.min(100, n * (bet === 20 ? 10 : bet) / 2 * times)
+    /** The prizes of a round, the lowest first. */
+    const ladder = cost => TABLES[cost].odds.map(o => o[0]).filter(Boolean).reverse()
     const LINES = [[1, 1, 1, 1, 1], [0, 0, 0, 0, 0], [2, 2, 2, 2, 2], [0, 1, 2, 1, 0], [2, 1, 0, 1, 2], [0, 0, 1, 2, 2], [2, 2, 1, 0, 0], [1, 0, 0, 0, 1], [1, 2, 2, 2, 1], [1, 0, 1, 2, 1]]
     const LINE_INK = ['#ff3d7f', '#18b8a6', '#f29a1f', '#7a4df0', '#2f8cff', '#e0402a', '#1f9d4d', '#c43bd0', '#d9a400', '#0aa3c2']
     const GOLD = ['#fff3c4', '#e9b949', '#9a6a1c', '#f3d27a', '#7a4d10'], STEEL = ['#ffffff', '#b9c0cb', '#5d6573', '#dfe3ea', '#3c424d']
     const PAYS = [[10, 20, 50], [8, 20, 50], [6, 10, 20], [4, 8, 20], [4, 6, 10], [2, 6, 10], [2, 4, 8]]
     // art: the sheet and its first row. pays: coins for 3, 4 and 5 at a bet of 2, for the last symbols. mix: how often each is on a reel.
     // show: when the game tells what one spin won. sounds: turning, a stop, a win, something special, a great win. rain: what flies about
-    // after a win. fills: a symbol can fill a reel. whole: a round of 5 is played as one. hot: a symbol with a light behind it.
+    // after a win. fills: a symbol can fill a reel. hot: a symbol with a light behind it.
     // look.shoulder: the left side of the cabinet, from the deck up.
     const MACHINES = {
       flamingo: {
@@ -40,19 +39,19 @@
         rules: ['Three alike on a line pay. 2x and 3x stand in for any fruit.', '2x doubles what its line pays and 3x triples it, up to 100 coins.'],
       },
       vault: {
-        name: 'Vault 13', feature: 'hold', across: 5, lines: 0, art: ['files/slots-b.webp', 0], wild: '', lock: 'g', whole: true, hot: ['g', '#3a2405', '#c98a1c'], pays: [],
+        name: 'Vault 13', feature: 'hold', across: 5, lines: 0, art: ['files/slots-b.webp', 0], wild: '', lock: 'g', hot: ['g', '#3a2405', '#c98a1c'], pays: [],
         symbols: [['g', 'Coin'], ['b', 'Box'], ['w', 'Wheel'], ['p', 'Padlock'], ['k', 'Key'], ['d', 'Dial'], ['c', 'Camera'], ['s', 'Bars']],
         mix: 'ggg bbbb www ppp kk ddd cc s', gap: 0.16, speed: 30, show: 6, sounds: ['reel', 'step', 'coins', 'crack', 'blast'], rain: ['g', true],
         look: { room: '#2b313a', body: ['#99a2ae', '#3d444f'], neon: '#ff4a2e', second: '#ffb52e', reel: ['#39404b', '#1c2027'], sign: 'Black Ops One', round: 0.12, metal: STEEL, deck: ['#3a414c', '#1a1e25', '#07090c'], key: '#4d5663', button: ['#fff0b8', '#e5a51d', '#8a5608'], shoulder: [[-44, 535], [-44, 60], [-14, 14]] },
         wide: { side: [22, 140, 176, 400] },
-        rules: ['Three coins or more lock and give three respins. Every new coin locks too, and gives three again.', 'The coins that are locked at the end say what you win. Enough for GRAND opens the vault at once.', 'In a round of 5 every coin stays locked until the last spin, and then they pay once.'],
+        rules: ['Three coins or more lock and give three respins. Every new coin locks too, and gives three again.', 'The coins that are locked at the end say what you win. Enough for GRAND opens the vault at once.'],
       },
       desert: {
-        name: 'Desert Crown', feature: 'free', across: 5, lines: 10, art: ['files/slots-b.webp', 2], wild: '', pays: PAYS, fills: true, whole: true,
+        name: 'Desert Crown', feature: 'free', across: 5, lines: 10, art: ['files/slots-b.webp', 2], wild: '', pays: PAYS, fills: true,
         symbols: [['c', 'Crown'], ['s', 'Scarab'], ['k', 'Black cat'], ['f', 'Falcon'], ['r', 'Ruby'], ['u', 'Jar'], ['l', 'Lotus'], ['p', 'Palm']],
         mix: 'cccc ssss kkk fff rrr uuu lll ppp', gap: 0.12, speed: 22, show: 6, sounds: ['reel', 'tick', 'chips', 'spring-low', 'gong'], tags: ['3 FREE SPINS', '10 LINES', 'FROM THE LEFT'], rain: ['crls', true],
         look: { room: '#1a1450', body: ['#19a79b', '#0a3f52'], neon: '#2ff0dc', second: '#ffc24a', reel: ['#fff6dc', '#ecca8c'], sign: 'Righteous', round: 0.2, deck: ['#1d2f6b', '#0e1538', '#05060f'], key: '#137a78', button: ['#fff3c4', '#e0962a', '#8a4a0c'], shoulder: [[-20, 535], [-20, 330], [16, 330], [16, 200], [52, 200], [52, 110], [92, 110], [92, 40]] },
-        rules: ['Three or more alike on a line pay, from the left. Three crowns give 3 free spins.', 'One symbol then fills every reel it lands on. In a round of 5 it does so for the rest of the round.'],
+        rules: ['Three or more alike on a line pay, from the left. Three crowns give 3 free spins.', 'One symbol then fills every reel it lands on.'],
       },
       bandit: {
         name: 'Wet Bandit', feature: 'grab', across: 5, lines: 10, art: ['files/slots-c.webp', 0], wild: 'b', wildReels: [1, 2, 3, 4], hot: ['b', '#3a0508', '#d0142c'], pays: PAYS,
@@ -129,19 +128,12 @@
         }
         return steps
       },
-      free: (m, roll, bet, spins) => {
-        const steps = []
-        let grows = '', left = spins, says = ''
-        while (left--) {
-          const step = turn(m, roll, bet, grows), cells = where(step.grid, 'c')
-          steps.push({ ...step, ...(spins > 1 ? { spin: steps.length } : grows && { gap: 0.07, rest: 0.45 }), says })
-          if (grows || cells.length < 3 || !left && spins > 1) continue
-          const [big, name] = m.symbols[1 + Math.floor(roll() * 7)]
-          Object.assign(steps.at(-1), { big, rest: 1.3, wins: [...step.wins, { cells, pay: 0 }] })
-          grows = big; says = `${name} fills its reels`
-          if (spins === 1) left = 3
-        }
-        return steps
+      free: (m, roll, bet) => {
+        const first = turn(m, roll, bet), cells = where(first.grid, 'c')
+        if (cells.length < 3) return [first]
+        const [big, name] = m.symbols[1 + Math.floor(roll() * 7)]
+        first.wins.push({ cells, pay: 0 })
+        return [{ ...first, big, rest: 1.3 }, ...[1, 2, 3].map(i => ({ ...turn(m, roll, bet, big), gap: 0.07, rest: 0.45, says: `Free spin ${i} of 3. ${name} fills its reels` }))]
       },
       grab: (m, roll, bet) => {
         const step = turn(m, roll, bet), { grid } = step, [from] = where(grid, m.wild), others = grid.flat().filter(q => q !== m.wild)
@@ -150,39 +142,43 @@
         // fresh: something to show, but no reel is filled.
         return [{ ...step, full, from, loot: where(grid, loot), fresh: [-1], wins: lineWins(m, full, bet), tells: `He grabs: ${m.symbols.find(q => q[0] === loot)[1]}` }]
       },
-      // Three coins give respins. In a round of 5 there are none: all coins stay locked, and the end pays once.
-      hold: (m, roll, bet, spins) => {
-        const prizes = ladder(bet * spins), round = spins > 1, steps = []
-        let held = [], left = spins
+      hold: (m, roll, bet, cost) => {
+        const prizes = ladder(cost), steps = []
+        let held = [], left = 1
         while (left) {
-          const spin = steps.length, more = spin && !round && { first: 0.3, gap: 0.02, rest: 0.3, says: `Respins left: ${left}` }, step = turn(m, roll, bet, '', [], round || spin ? m.lean : m.reels)
+          const more = steps.length && { first: 0.3, gap: 0.02, rest: 0.3, says: `Respins left: ${left}` }, step = turn(m, roll, bet, '', [], more ? m.lean : m.reels)
           const grid = step.grid.map((col, k) => col.map((q, r) => (held.includes(k * 3 + r) ? m.lock : q))), cells = where(grid, m.lock), n = cells.length, fresh = n > held.length
-          left = round || (n > 2 && n < prizes.length + 2 && !fresh) ? left - 1 : n < 3 || n > prizes.length + 1 ? 0 : 3
+          left = n < 3 || n > prizes.length + 1 ? 0 : fresh ? 3 : left - 1
           const pay = !left && n > 2 ? prizes[Math.min(n - 3, prizes.length - 1)] : 0
-          steps.push({ ...step, grid, held, ...more, ...(round && { spin }), wins: pay || (fresh && (round || n > 2)) ? [{ cells, pay }] : [] })
+          steps.push({ ...step, grid, held, ...more, wins: pay || (fresh && n > 2) ? [{ cells, pay }] : [] })
           held = cells.map(([k, r]) => k * 3 + r)
         }
         return steps
       },
     }
-    const play = (m, seed, bet, spins = 1) => FEATURES[m.feature](m, dice(seed), bet, spins).map(q => ({ ...q, pay: q.wins.reduce((a, w) => a + w.pay, 0) }))
+    const play = (m, seed, bet, cost) => FEATURES[m.feature](m, dice(seed), bet, cost).map(q => ({ first: 0.4, gap: m.gap, rest: 0.7, ...q, pay: q.wins.reduce((a, w) => a + w.pay, 0) }))
     const paid = steps => steps.reduce((a, q) => a + q.pay, 0)
     const LAND = 0.34, SETTLE = 0.16, GROW = 0.4
     /** The seconds these steps take. */
     const lasts = steps => steps.reduce((a, q) => a + q.first + SETTLE + q.gap * (q.stops.filter(k => k >= 0).length - 1) + (q.fresh.length ? GROW : 0) + (q.wins.length ? q.rest : 0.05), 0)
-    /** Puts spins away with what they pay, to find a go in. */
-    const stockUp = tries => { for (let i = 0; i < tries && s.pool.length < 4000; i++) { const seed = Math.floor(Math.random() * 4294967296) | 0; s.pool.push({ seed, pay: paid(play(s.m, seed, s.bet, offer().n)) }) } }
-    /** Takes spins at random until they pay exactly what was rolled, and do not take too long to show. */
+    /** Puts spins away to find a go in: none that takes too long, and no free spins that come to nothing. */
+    const stockUp = tries => {
+      for (let i = 0; i < tries && s.pool.length < 4000; i++) {
+        const seed = Math.floor(Math.random() * 4294967296) | 0, steps = play(s.m, seed, s.bet, s.bet * s.spins), pay = paid(steps)
+        if (lasts(steps) < 7.5 && (pay || !steps[0].big)) s.pool.push({ seed, pay })
+      }
+    }
+    /** Takes spins at random: winning ones until they pay exactly what was rolled, then others, each at any place in the round. */
     const findGo = () => {
-      const { n } = offer(), any = () => s.pool[Math.floor(Math.random() * s.pool.length)]
+      const { n } = offer()
+      let go = [], rest = s.coins
       for (let i = 0; i < 20000; i++) {
-        const go = Array.from({ length: s.m.whole ? 1 : n }, any)
-        if (go.reduce((a, q) => a + q.pay, 0) !== s.coins || new Set(go).size < go.length) continue
-        const steps = go.flatMap((q, spin) => play(s.m, q.seed, s.bet, n).map(step => ({ spin, first: 0.4, gap: n > 1 ? 0.07 : s.m.gap, rest: n > 1 ? 0.35 : 0.7, ...step })))
-        // Too long to show, or free spins that come to nothing.
-        if (lasts(steps) > 7.5 || (!s.coins && steps.some(q => q.big))) continue
-        s.pool = s.pool.filter(q => !go.includes(q))
-        return steps
+        const q = s.pool[Math.floor(Math.random() * s.pool.length)]
+        if (go.includes(q) || (rest ? !q.pay || q.pay > rest : q.pay)) continue
+        go.splice(Math.floor(Math.random() * (go.length + 1)), 0, q); rest -= q.pay
+        if (go.length < n) { if (rest && !s.pool.some(p => p.pay && p.pay <= rest)) { go = []; rest = s.coins } continue }
+        if (!rest) { s.pool = s.pool.filter(q => !go.includes(q)); return go.flatMap((q, spin) => play(s.m, q.seed, s.bet, s.bet * s.spins).map(step => ({ ...step, spin }))) }
+        go = []; rest = s.coins
       }
     }
 
@@ -200,19 +196,20 @@
       const m = MACHINES[id], roll = dice(id.length * 71 + 5)
       loadArt(m); layers = null; pointer = null
       const stops = m.reels.map(reel => Math.floor(roll() * reel.length))
-      Object.assign(s, { m, at, wide: { ...WIDE, ...m.wide }, tall: { ...TALL, ...m.tall }, bet, five: false, pool: [], mode: 'idle', last: plot.time, steps: [], coins: 0, meter: 0, spent: 0, won: 0, result: null, demo: false, info: false, hurry: false, grab: null, pulled: -9 })
+      Object.assign(s, { m, at, wide: { ...WIDE, ...m.wide }, tall: { ...TALL, ...m.tall }, bet, spins: 5, pool: [], mode: 'idle', last: plot.time, steps: [], coins: 0, meter: 0, spent: 0, won: 0, result: null, demo: false, info: false, hurry: false, grab: null, pulled: -9 })
       s.view = m.reels.map((reel, k) => [0, 1, 2].map(r => reel[(stops[k] + r) % reel.length]))
       s.cols = stops.map(pos => ({ pos, mode: 'still' }))
-      s.line = s.free ? offer().says : 'Choose your bet, then spin. Or press − for free play'
+      s.line = s.free ? offer().says : `${offer().many} for ${offer().cost} coins. Or press − for free play`
     }
-    /** What a go is now: n spins, for cost coins in all, on this table. show: seconds until the game tells the win, at most 6. */
-    const offer = () => { const n = s.five && !s.free && TABLES[s.bet * 5] ? 5 : 1, cost = s.bet * n; return { n, cost, t: TABLES[cost], show: n > 1 ? 6 : s.m.show, says: s.free ? 'Free play: no coins, nothing to win. + plays for coins' : n > 1 ? `5 spins for ${cost} coins in all. One prize is rolled for all 5.` : `1 spin for ${cost} coins` } }
-    const change = (bet, five = s.five) => {
-      if (s.mode !== 'idle' || !TABLES[bet]) return
-      Object.assign(s, { bet, five, pool: [], steps: [], result: null, meter: 0, demo: false }); s.line = offer().says
+    /** What a go is now: n spins, for cost coins in all, on this table. show: seconds until the game tells the win. */
+    const offer = () => { const n = s.spins, cost = s.bet * n, many = `${n} spins`; return { n, cost, many, t: TABLES[cost], show: 6, says: s.free ? 'Free play: no coins, nothing to win. + plays for coins' : `${many} for ${cost} coins in all. One prize is rolled for all ${n}.` } }
+    const change = (bet, spins = s.spins) => {
+      if (s.mode !== 'idle' || !BETS.includes(bet)) return
+      if (!TABLES[bet * spins]) spins = 5
+      Object.assign(s, { bet, spins, pool: [], steps: [], result: null, meter: 0, demo: false }); s.line = offer().says
       ding('tick', 0.4)
     }
-    /** Below the lowest bet is free play: the same odds, nothing paid or won, and so no question from the game before each spin. */
+    /** Below the lowest bet is free play: the same odds, nothing paid or won, and no question. */
     const nextBet = by => {
       if (s.mode !== 'idle') return
       if (s.free ? by > 0 : by < 0 && s.bet === BETS[0]) { s.free = !s.free; change(s.bet) } else if (!s.free) change(BETS[BETS.indexOf(s.bet) + by])
@@ -222,12 +219,12 @@
     const WHY = { no: 'No bet placed.', short: 'Not enough coins.', till: 'The house is refilling. Nothing was paid.', enough: 'You have won all you may this hour.', soon: 'One moment, then spin again.', where: 'Stand on the plot to play.' }
     const spin = () => {
       if (!s.m || s.info) return
-      if (s.mode === 'play') { s.hurry = true; return }
+      s.pressed = s.clock
+      if (s.mode === 'play') { s.held = true; if (s.stage === 'wait') startStep(s.i + 1); else s.hurry = true; return }
       if (s.mode !== 'idle' || shut()) return
       const { t, says, show } = offer(), asked = s.asked = {}
-      s.pressed = s.clock
       if (typeof plot.draw !== 'function') { s.line = 'Reload the page to play.'; return }
-      // Once the game has said that this is the owner, he gets spins to look at: nothing is paid or won.
+      // The owner gets spins to look at: nothing is paid or won.
       const demo = () => { let u = Math.random() * 100; begin((t.odds.find(o => (u -= o[1]) < 0) ?? t.odds.at(-1))[0], true) }
       if (s.free || s.owner) return demo()
       s.mode = 'ask'; s.result = null; s.line = says
@@ -238,9 +235,13 @@
         s.mode = 'idle'; s.line = WHY[r.why] ?? 'No spin this time.'
       }, { show })
     }
+    /** The game tells the prize of a round after 6 seconds, whatever is still to come. */
+    const told = () => s.mode === 'play' && offer().n > 1 && plot.time > s.due + 0.4
+    const allIn = () => told() && s.meter >= s.coins
+    const nextRound = () => { finish(); spin() }
     const noCoins = () => (s.free ? 'FREE PLAY' : 'DEMO')
     const begin = (coins, demo) => {
-      Object.assign(s, { mode: 'find', steps: [], coins, demo, meter: 0, line: demo ? noCoins() : 'Good luck', pulled: s.clock, hurry: false, due: plot.time + offer().show - 0.4 })
+      Object.assign(s, { mode: 'find', steps: [], result: null, held: false, coins, demo, meter: 0, line: demo ? noCoins() : 'Good luck', pulled: s.clock, due: plot.time + offer().show - 0.4 })
       if (!demo) s.spent += offer().cost
       s.cols = s.cols.map(c => ({ ...c, mode: 'run', from: s.clock, stop: Infinity }))
       ding('lever', 0.6); ding(s.m.sounds[0], 0.45)
@@ -248,9 +249,10 @@
     const startStep = i => {
       const step = s.steps[i]
       let n = 0
-      // What is left goes faster when it would end after the game has told the win.
-      Object.assign(s, { i, mode: 'play', stage: 'reels', since: s.clock, rate: Math.max(1, lasts(s.steps.slice(i)) / Math.max(0.2, s.due - plot.time)) })
-      s.line = [offer().n > 1 && `Spin ${step.spin + 1} of 5`, step.says].filter(Boolean).join('. ') || s.line
+      if (step.spin !== s.steps[i - 1]?.spin) s.hurry = false
+      // A spin alone has to end before the game tells the win.
+      Object.assign(s, { i, mode: 'play', stage: 'reels', since: s.clock, rate: offer().n > 1 ? 1.4 : Math.max(1, lasts(s.steps.slice(i)) / Math.max(0.2, s.due - plot.time)) })
+      s.line = [offer().n > 1 && `Spin ${step.spin + 1} of ${offer().n}`, step.says].filter(Boolean).join('. ') || s.line
       s.cols = s.cols.map((c, k) => {
         if (step.stops[k] < 0) return { pos: 0, mode: 'still' }
         return { pos: c.pos, reel: step.reels[k], mode: 'run', from: i ? s.clock : c.from, stop: s.clock + step.first + step.gap * n++, target: step.stops[k] }
@@ -258,10 +260,14 @@
       if (i) ding(s.m.sounds[0], 0.35)
     }
     const finish = () => {
+      if (!s.result) award()
+      s.mode = 'idle'
+      s.line = `${s.demo ? `${noCoins()}  ` : ''}${s.result.name}${s.coins ? `: ${s.coins} coins${s.result.big || s.free ? '' : ', what you paid'}` : ''}`
+    }
+    const award = () => {
       const { t, cost } = offer(), name = t.odds.find(o => o[0] === s.coins)[2]
       if (!s.demo) s.won += s.coins
-      Object.assign(s, { mode: 'idle', hurry: false, meter: s.coins, result: { coins: s.coins, name, at: s.clock, big: s.coins > cost } })
-      s.line = `${s.demo ? `${noCoins()}  ` : ''}${name}${s.coins ? `: ${s.coins} coins${s.coins > cost || s.free ? '' : ', what you paid'}` : ''}`
+      Object.assign(s, { meter: s.coins, result: { coins: s.coins, name, at: s.clock, big: s.coins > cost } })
       if (s.coins === 100 || s.coins >= cost * 10) { ding(s.m.sounds[4], 0.7); ding('level-up', 0.6) } else if (s.coins > cost) ding('coins', 0.6)
     }
     const tick = () => {
@@ -298,8 +304,10 @@
       } else if (s.stage === 'grow' && been > GROW) {
         s.view = step.full; to('wins')
       } else if (s.stage === 'wins' && been > (step.wins.length ? step.rest : 0.05)) {
-        if (s.i + 1 < s.steps.length) startStep(s.i + 1); else finish()
+        const next = s.steps[s.i + 1]
+        if (!next) finish(); else if (next.spin === step.spin || s.hurry || s.held) startStep(s.i + 1); else s.stage = 'wait'
       }
+      if (s.stage === 'wait' && allIn() && !s.result) award()
     }
     const scored = step => { s.meter += step.pay; if (step.wins.length) ding(s.m.sounds[step.pay ? 2 : 3], 0.4) }
 
@@ -438,7 +446,7 @@
     }
     /** What every number of locked coins pays. */
     const drawLadder = (c, L, m) => {
-      const [x, y, w, h] = L.side, prizes = ladder(offer().cost), many = prizes.length, step = s.steps[s.i]
+      const [x, y, w, h] = L.side, prizes = ladder(s.bet * s.spins), many = prizes.length, step = s.steps[s.i]
       const locked = step ? s.cols.flatMap((col, k) => [0, 1, 2].filter(r => (col.mode === 'still' ? s.view[k][r] === m.lock : step.held.includes(k * 3 + r)))).length : 0
       prizes.forEach((coins, i) => {
         const past = Math.min(locked, many + 2) - 3 - i, name = ['GRAND', 'MAJOR', 'MINI'][many - 1 - i] ?? 'COINS'
@@ -451,7 +459,7 @@
     /** The lines that paid: all together first, then one after the other. */
     const drawWins = (c, L) => {
       // At rest the last grid is on the reels, so only a win on that one can be shown.
-      const live = s.mode === 'play' && s.stage === 'wins', step = live ? s.steps[s.i] : s.mode === 'idle' && s.result?.coins ? s.steps.at(-1) : null
+      const live = s.mode === 'play' && (s.stage === 'wins' || s.stage === 'wait'), step = live ? s.steps[s.i] : s.mode === 'idle' && s.result?.coins ? s.steps.at(-1) : null
       if (!step?.wins.length) return
       const { across, lines, look } = s.m, [x, y, w, h] = L.reels, cw = w / across, ch = h / 3, since = live ? 0 : s.clock - s.result.at
       const shown = since < 1.4 ? step.wins : [step.wins[Math.floor((since - 1.4) / 1.1) % step.wins.length]]
@@ -470,7 +478,7 @@
       c.restore()
       if (live && step.big) {
         plate(c, [x + w / 2 - 190, y + 14, 380, h - 28], 24, look.deck[1], 5); symbol(c, s.m, step.big, x + w / 2, y + h * 0.44, h * 0.72 * Math.min(1, (s.clock - s.since) / 0.3))
-        text(c, offer().n > 1 ? 'FILLS ITS REELS' : '3 FREE SPINS', x + w / 2, y + h - 50, 40, look.second)
+        text(c, '3 FREE SPINS', x + w / 2, y + h - 50, 40, look.second)
       } else if (shown.length === 1 && shown[0].pay) {
         const q = shown[0], [px, py] = middle(L, q.cells.at(-1)[0], q.cells.at(-1)[1])
         plate(c, [px - 34, py + ch * 0.2, 68, 36], 18, INK, 0); text(c, `+${q.pay}`, px, py + ch * 0.2 + 19, 26, '#ffe08a')
@@ -501,10 +509,10 @@
     }
     const over = ([x, y, w, h]) => pointer && pointer[0] >= x && pointer[0] <= x + w && pointer[1] >= y && pointer[1] <= y + h
     const drawDeck = (c, L, m) => {
-      const { look } = m, { n, says } = offer(), net = s.won - s.spent, busy = s.mode !== 'idle'
+      const { look } = m, { n, cost, many, says } = offer(), round = s.mode === 'play' && n > 1, left = round && n - 1 - s.steps[s.i].spin, net = s.won - s.spent, busy = s.mode !== 'idle'
       const box = ([x, y, w, h], head, value, colour) => { text(c, head, x + w / 2, y + 22, 17, '#c99bb4', { most: w - 12 }); text(c, value, x + w / 2, y + h * 0.65, 40, colour, { most: w - 20 }) }
       const count = s.result?.big ? Math.round(s.meter * Math.min(1, (s.clock - s.result.at) / 0.9)) : s.meter
-      box(L.bet, n > 1 ? 'BET, 5 TIMES' : 'BET', s.free ? 'FREE' : String(s.bet), '#ffd76a'); box(L.win, s.demo ? s.free ? 'FREE WIN' : 'DEMO WIN' : 'WIN', String(count), count ? '#7dffb0' : '#5d7a68')
+      box(L.bet, n > 1 ? `BET, ${n} TIMES` : 'BET', s.free ? 'FREE' : String(s.bet), '#ffd76a'); box(L.win, s.demo ? s.free ? 'FREE WIN' : 'DEMO WIN' : 'WIN', String(count), count ? '#7dffb0' : '#5d7a68')
       box(L.visit, 'THIS VISIT', net > 0 ? `+${net}` : net < 0 ? `\u2212${-net}` : '0', net > 0 ? '#7dffb0' : net < 0 ? '#ff9aa8' : '#d8c6d0')
       const key = (b, label, fn, on, off) => {
         const [x, y, w, h] = b
@@ -514,12 +522,15 @@
         text(c, label, x + w / 2, y + h / 2, label.length > 1 ? 23 : 52, on ? INK : CREAM, { most: w - 12 }); c.globalAlpha = 1; taps.push({ box: b, fn })
       }
       key(L.less, '\u2212', () => nextBet(-1), false, busy || s.free); key(L.more, '+', () => nextBet(1), false, busy || !s.free && s.bet === BETS.at(-1))
-      key(L.five, '5 SPINS', () => { if (!s.free && TABLES[s.bet * 5]) change(s.bet, !s.five) }, n > 1, busy || s.free || !TABLES[s.bet * 5])
+      const ways = ROUNDS.filter(k => TABLES[s.bet * k])
+      if (round) { plate(c, L.five, 12, '#050104'); box(L.five, 'SPINS LEFT', String(left), '#ffffff') } else key(L.five, many.toUpperCase(), () => change(s.bet, ways[(ways.indexOf(n) + 1) % ways.length]), true, busy)
       const [ox, oy, high, wide] = L.cost
-      text(c, s.owner && !s.free ? 'DEMO, no coins: an owner cannot win from his own till' : says, ox, oy, high, '#ffd76a', { most: wide })
+      if (allIn()) key([L.less[0], L.less[1], L.five[0] - L.less[0] - 8, L.less[3]], 'NEXT ROUND', nextRound, true)
+      if (told() && s.coins) for (const [part, ink] of [[1, '#050104'], [s.meter / s.coins, '#1fae62']]) { c.fillStyle = ink; c.fillRect(ox - wide / 2, oy - high / 2, wide * part, high) }
+      text(c, told() && s.coins ? `${s.meter} OF ${s.coins}` : s.owner && !s.free ? 'DEMO, no coins: an owner cannot win from his own till' : says, ox, oy, high, '#ffd76a', { most: wide })
       key(L.info, 'INFO', () => { if (!busy) s.info = true }); key(L.quick, 'QUICK', () => { s.quick = !s.quick }, s.quick)
       // The big button: lit while it waits for you, down while it is pressed.
-      const [x, y, rx, ry] = L.spin, down = s.clock - s.pressed < 0.14 || busy ? 7 : 0, glow = busy || shut() ? 0 : 0.5 + 0.5 * Math.sin(s.clock * 4)
+      const [x, y, rx, ry] = L.spin, rests = (busy && !round) || (!busy && shut()), down = s.clock - s.pressed < 0.14 || rests ? 7 : 0, glow = rests ? 0 : 0.5 + 0.5 * Math.sin(s.clock * 4)
       const oval = (ox, oy, a, b) => { c.beginPath(); c.ellipse(ox, oy, a, b, 0, 0, TURN) }
       oval(x, y + 12, rx + 10, ry + 8); c.fillStyle = gold(c, y - ry, y + ry + 20); c.fill()
       oval(x, y + 11, rx, ry); c.fillStyle = look.deck[2]; c.fill()
@@ -527,12 +538,13 @@
       const g = c.createRadialGradient(x - rx * 0.3, y - ry * 0.5 + down, 6, x, y + down, rx)
       look.button.forEach((colour, i) => g.addColorStop(i / 2, colour))
       oval(x, y + down, rx, ry); c.fillStyle = g; c.fill()
-      if (busy || shut()) { c.fillStyle = 'rgba(12,2,8,0.45)'; c.fill() }
+      if (rests) { c.fillStyle = 'rgba(12,2,8,0.45)'; c.fill() }
       oval(x, y + down - ry * 0.45, rx * 0.66, ry * 0.3); c.fillStyle = 'rgba(255,255,255,0.2)'; c.fill()
-      text(c, s.mode === 'play' ? 'FASTER' : busy ? '...' : 'SPIN', x, y + down + 2, ry * (s.mode === 'play' ? 0.5 : 0.72), '#ffffff')
+      text(c, s.mode === 'play' && !round ? 'FASTER' : rests && busy ? '...' : 'SPIN', x, y + down - ry * 0.12, ry * 0.68, '#ffffff', { most: rx * 1.5 })
+      if (!s.free) text(c, round ? `${left} LEFT` : `${cost} COINS`, x, y + down + ry * 0.52, ry * 0.32, '#ffffff')
       taps.push({ box: [x - rx, y - ry, rx * 2, ry * 2 + 14], fn: spin })
       const [lx, ly] = L.line
-      text(c, s.line, lx, ly, L.tall ? 30 : 21, s.result?.big ? '#ffe08a' : CREAM, { most: L.reels[2] })
+      text(c, !told() ? s.line : s.meter < s.coins ? `ROUND PRIZE ${s.coins}. SPIN TO COLLECT IT` : `${s.coins ? `ROUND PRIZE ${s.coins} IS IN` : 'NO PRIZE THIS ROUND'}. THE SPINS LEFT WIN NOTHING`, lx, ly, L.tall ? 30 : 21, s.result?.big ? '#ffe08a' : CREAM, { most: L.reels[2] })
     }
     const drawShut = (c, L) => {
       const [x, y, w, h] = L.reels, mid = x + w / 2, r = Math.min(w, h * 1.6) * 0.42
@@ -561,10 +573,10 @@
     }
     /** What every symbol pays, the lines, and the true odds. */
     const drawInfo = (c, L, m) => {
-      const { tall } = L, { n: spins, cost, t } = offer(), back = t.odds.reduce((a, [n, p]) => a + n * p, 0) / cost
+      const { tall } = L, { n: spins, cost, many, t } = offer(), back = t.odds.reduce((a, [n, p]) => a + n * p, 0) / cost
       c.fillStyle = 'rgba(8,1,6,0.94)'; c.fillRect(0, 0, L.W, L.H)
       text(c, m.name, L.W / 2, 46, 44, m.look.neon, { font: fonts[m.look.sign] })
-      const list = m.lock ? ladder(cost).map((n, i) => [m.lock, `${i + 3} locked`, n]) : m.symbols.filter(q => m.pays[q[0]]).map(q => [...q, ...m.pays[q[0]].map(n => worth(s.bet, n))]), x0 = tall ? 40 : 50, y0 = tall ? 130 : 128, step = m.lock ? 52 : tall ? 74 : 60
+      const list = m.lock ? ladder(s.bet * s.spins).map((n, i) => [m.lock, `${i + 3} locked`, n]) : m.symbols.filter(q => m.pays[q[0]]).map(q => [...q, ...m.pays[q[0]].map(n => worth(s.bet, n))]), x0 = tall ? 40 : 50, y0 = tall ? 130 : 128, step = m.lock ? 52 : tall ? 74 : 60
       text(c, `COINS FOR ${m.lock ? '3 OR MORE' : m.across > 3 ? '3, 4 AND 5' : '3 ALIKE'}, AT ${s.bet} A SPIN`, x0, y0 - 38, 20, SAND, { align: 'left' })
       list.forEach(([letter, name, ...pays], i) => {
         const y = y0 + 12 + i * step
@@ -580,12 +592,12 @@
         c.fillStyle = LINE_INK[i]; rows.forEach((r, k) => c.fillRect(bx + k * 18, by + r * 17, 16, 15))
       })
       const ox = tall ? 440 : 880, right = tall ? 680 : 1230
-      text(c, `CHANCES, ${spins > 1 ? '5 SPINS' : '1 SPIN'} FOR ${cost} COINS`, ox, y0 - 38, 20, SAND, { align: 'left', most: right - ox })
+      text(c, `CHANCES, ${many.toUpperCase()} FOR ${cost} COINS`, ox, y0 - 38, 20, SAND, { align: 'left', most: right - ox })
       t.odds.forEach(([n, p, name], i) => {
         const y = y0 + i * (tall ? 46 : 40)
         text(c, n ? `${name}, ${n}` : name, ox, y, 21, CREAM, { align: 'left' }); text(c, `${p}%`, right, y, 21, '#ffd76a', { align: 'right' })
       })
-      const notes = [...m.rules, `Over a very long time this machine pays back ${back.toFixed(0)}% of what is bet. The house keeps the rest.`, `The game first rolls one prize${spins > 1 ? ' for all 5 spins together' : ''}. The reels then show exactly that.`]
+      const notes = [...m.rules, `Over a very long time this machine pays back ${back.toFixed(0)}% of what is bet. The house keeps the rest.`, `The game first rolls one prize${spins > 1 ? ` for all ${spins} spins together` : ''}. The reels then show exactly that.`]
       const ry = tall ? 890 : 566
       notes.forEach((line, i) => text(c, line, x0, ry + i * (tall ? 42 : 31), 20, '#e8cfdc', { align: 'left', most: L.W - (tall ? 80 : 340) }))
       const b = tall ? [230, 1130, 260, 84] : [1020, 610, 210, 74]
@@ -614,17 +626,18 @@
       if (!s.m || !s.fit) return
       const { L, k, W, H } = s.fit
       if (e.at) pointer = [(e.at[0] - (W - L.W * k) / 2) / k, (e.at[1] - (H - L.H * k) / 2) / k]
+      if (!e.down && e.key !== 'move') s.held = false
       if (e.down && (e.key === 'use' || e.key === 'jump')) { if (s.info) s.info = false; else spin(); return }
-      if (e.down && (e.key === 'left' || e.key === 'right')) return nextBet(e.key === 'left' ? -1 : 1)
+      if (e.down && (e.key === 'left' || e.key === 'right')) return allIn() ? nextRound() : nextBet(e.key === 'left' ? -1 : 1)
       if (e.key !== 'fire') return
       // The arm is pulled down, or only tapped.
-      if (!e.down) { const pull = s.pull, held = s.grab; s.grab = null; if (!held) return; s.pulled = s.clock - 0.16; if (pull > 0.45 || pull < 0.05) spin(); return }
+      if (!e.down) { const pull = s.pull, held = s.grab; s.grab = null; if (!held) return; s.pulled = s.clock - 0.16; if (pull > 0.45 || pull < 0.05) spin(); s.held = false; return }
       const hit = e.at && [...taps].reverse().find(q => over(q.box))
-      if (hit?.lever && s.mode === 'idle') { s.grab = pointer; ding('tick', 0.5) } else hit?.fn()
+      if (hit?.lever && (s.mode === 'idle' || s.stage === 'wait')) { s.grab = pointer; ding('tick', 0.5) } else hit?.fn()
     }
     /** They stood up. A spin that still turned is paid already: say what it was. */
     const leave = () => {
-      if ((s.mode === 'play' || s.mode === 'find') && !s.demo) plot.say(`Your last ${offer().n > 1 ? '5 spins' : 'spin'} ${s.coins ? `paid ${s.coins} coins` : 'did not win'}.`, 4)
+      if ((s.mode === 'play' || s.mode === 'find') && !s.demo) plot.say(`Your last ${offer().many} ${s.coins ? `paid ${s.coins} coins` : 'did not win'}.`, 4)
       s.mode = 'idle'; s.m = null; s.grab = null
     }
     return { sit, draw, press, leave, MACHINES, TABLES, ladder, play, paid, state: s }

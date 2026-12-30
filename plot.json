@@ -1,6 +1,6 @@
 {
   "name": "The House Of Passion",
-  "about": "A Miami casino HQ: 5 $PARTY at the door, sit-down slots, tables, a penthouse night for 300 $PARTY, a roof pool and a gold cross on the skyline.",
+  "about": "A Miami casino HQ: 5 $PARTY at the door, sit-down slots, tables, a penthouse night for 300 $PARTY and a roof pool.",
   "items": {
     "neon-vape": {
       "name": "Neon vape",
@@ -150,79 +150,34 @@
     }
   },
   "draws": {
-    "slots-2": {
-      "name": "One 2-coin spin",
-      "coins": 2,
+    "slots-25": {
+      "name": "5 spins of 5",
+      "coins": 25,
       "prizes": {
         "p100": {
           "name": "Top prize",
-          "chance": 0.05,
+          "chance": 1.8,
           "coins": 100
         },
         "p50": {
           "name": "Huge win",
-          "chance": 0.15,
-          "coins": 50
-        },
-        "p20": {
-          "name": "Big win",
-          "chance": 1,
-          "coins": 20
-        },
-        "p10": {
-          "name": "Great win",
-          "chance": 2,
-          "coins": 10
-        },
-        "p8": {
-          "name": "Good win",
-          "chance": 2.5,
-          "coins": 8
-        },
-        "p6": {
-          "name": "Nice win",
-          "chance": 5,
-          "coins": 6
-        },
-        "p4": {
-          "name": "Small win",
-          "chance": 8,
-          "coins": 4
-        },
-        "p2": {
-          "name": "Bet back",
-          "chance": 19.75,
-          "coins": 2
-        },
-        "none": {
-          "name": "No win",
-          "chance": 61.55
-        }
-      }
-    },
-    "slots-10": {
-      "name": "One 10-coin spin, or 5 spins of 2",
-      "coins": 10,
-      "prizes": {
-        "p100": {
-          "name": "Top prize",
-          "chance": 1.2,
-          "coins": 100
-        },
-        "p50": {
-          "name": "Huge win",
-          "chance": 2,
+          "chance": 7,
           "coins": 50
         },
         "p40": {
           "name": "Big win",
-          "chance": 2.5,
+          "chance": 9,
           "coins": 40
         },
         "p30": {
           "name": "Great win",
-          "chance": 4,
+          "chance": 11,
           "coins": 30
+        },
+        "p25": {
+          "name": "Bet back",
+          "chance": 28.6,
+          "coins": 25
         },
         "p20": {
           "name": "Good win",
@@ -230,53 +185,18 @@
           "coins": 20
         },
         "p10": {
-          "name": "Bet back",
-          "chance": 25,
+          "name": "Small win",
+          "chance": 6,
           "coins": 10
         },
         "none": {
           "name": "No win",
-          "chance": 56.3
-        }
-      }
-    },
-    "slots-20": {
-      "name": "One 20-coin spin",
-      "coins": 20,
-      "prizes": {
-        "p100": {
-          "name": "Top prize",
-          "chance": 4,
-          "coins": 100
-        },
-        "p80": {
-          "name": "Big win",
-          "chance": 3,
-          "coins": 80
-        },
-        "p60": {
-          "name": "Great win",
-          "chance": 5,
-          "coins": 60
-        },
-        "p40": {
-          "name": "Good win",
-          "chance": 10,
-          "coins": 40
-        },
-        "p20": {
-          "name": "Bet back",
-          "chance": 20,
-          "coins": 20
-        },
-        "none": {
-          "name": "No win",
-          "chance": 58
+          "chance": 27.6
         }
       }
     },
     "slots-50": {
-      "name": "One 50-coin spin, or 5 spins of 10",
+      "name": "5 spins of 10, or 10 of 5",
       "coins": 50,
       "prizes": {
         "p100": {
@@ -312,6 +232,36 @@
         "none": {
           "name": "No win",
           "chance": 39
+        }
+      }
+    },
+    "slots-100": {
+      "name": "5 spins of 20, 10 of 10, 20 of 5",
+      "coins": 100,
+      "prizes": {
+        "p100": {
+          "name": "Top prize",
+          "chance": 39,
+          "coins": 100
+        },
+        "p90": {
+          "name": "Big win",
+          "chance": 30,
+          "coins": 90
+        },
+        "p80": {
+          "name": "Great win",
+          "chance": 21,
+          "coins": 80
+        },
+        "p70": {
+          "name": "Good win",
+          "chance": 6,
+          "coins": 70
+        },
+        "none": {
+          "name": "No win",
+          "chance": 4
         }
       }
     },

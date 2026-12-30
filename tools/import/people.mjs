@@ -53,10 +53,10 @@ async function dress(bytes, wear) {
 // ---- The cast: [file, who, clothes, moves, share of the body and of the head to keep, what they wear or carry besides]
 // The first move is also how they stand until the plot starts it, so nobody is ever seen with their arms out.
 const CAST = [
-  ['guard', 'business-male-01', '', ['Idle'], 0.22, 0.2, { armed: true, shades: true }],
+  ['guard', 'business-male-01', '', ['Idle'], 0.165, 0.15, { armed: true, shades: true }],
   ['npc-boss', 'male-adult-03', 'velvet', ['Idle'], 0.24, 0.26],
   ['host', 'female-adult-09', 'crimson', ['Idle', 'Wave'], 0.18, 0.26],
-  ['npc-mix', 'male-adult-13', 'waiter', ['Idle'], 0.24, 0.27],
+  ['npc-mix', 'male-adult-13', 'waiter', ['Idle'], 0.21, 0.24],
   ['npc-club-a', 'female-party-01', 'gold', ['Dance'], 0.23, 0.2, { gown: { col: '#e89a24', hem: -0.33, flare: 0.3 } }],
   ['npc-club-b', 'female-adult-13', 'emerald', ['Dance'], 0.23, 0.23, { gown: { col: '#0fa868', hem: -0.93, flare: 0.33 } }],
   ['npc-bar-a', 'female-adult-03', 'rose', ['Sit'], 0.23, 0.22, { gown: { col: '#e0186a', hem: -0.8, flare: 0.25, satin: true } }],

@@ -1,7 +1,7 @@
   // ---------------------------------------------------------------- Reception: she welcomes you, then walks you through the house
   const DESK = [
     { does: 'talk to reception', line: 'Welcome. I have been waiting on a face like that. You are on the list, so the whole house is open. VIP too.' },
-    { does: 'ask about the basement', line: 'Come downstairs and play with my Wet Bandit. Slots, darts, pool, roulette. I will keep your seat warm.' },
+    { does: 'ask about the games', line: 'Slots right here. Roulette and 21 on floor 1, darts and pool in the club. I will keep your seat warm.' },
     { does: 'ask about a room', line: 'A room upstairs. Pink is a night with us. Gold is a key, so you can keep coming back to me.' },
     { does: 'ask about the roof', line: 'Roof pool is on. Save me a lap when you are done showing off.' },
     { does: 'take the lift to the club', line: 'Club is floor 3. Go make a little trouble. I will be right here when you come back up.', go: 3 },
@@ -31,7 +31,6 @@
   deskShow()
   passion(host, 'talk to reception', P.host, 1.7)
 
-  // VIP gallery is gone (4 m lobby sits under the tables slab). Boss sits in reception.
   const BOSS_AT = [2.8, 0, -6.2]
   const boss = person('files/npc-boss.glb', BOSS_AT)
   // One on each side of the lift, clear of the slot machines.
@@ -74,7 +73,6 @@
   model('files/suit-show.glb', [1.2, 1.15, -7.2], { turn: 0, scale: 0.35 })
   model('files/passion-bumper.glb', [-2.4, 1.16, -7.15], { turn: 0 })
   // Suit and shades are slot jackpots, not desk sales (prize ids cannot also be shop SKUs).
-  // house-crate dropped: shop SKUs are the casino.
   const gear = (id, does, x, y, z, color, line) => {
     post(x, y, z, color).use(does, () => { plot.say(line, 4); sound('coins', [x, y + 1, z], 0.4) }, buy(id, { reach: 1.3 }))
   }

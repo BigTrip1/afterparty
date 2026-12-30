@@ -83,7 +83,7 @@ function redWindow(m, at, ry, w = 0.5, h = 1.42) {
     m.box('glowPink', [w / 2 - 0.1, -h / 2 + 0.025, 0.068], [w / 2 - 0.025, h / 2 - 0.025, 0.076], WHITE)
     m.box('glowGold', [-w / 2 + 0.025, h / 2 - 0.1, 0.068], [w / 2 - 0.025, h / 2 - 0.025, 0.076], WHITE)
     const ink = '#160508'
-    m.ball('paint', [0.02, h * 0.16, 0.082], 0.07, ink, { seg: 8, rings: 5 })
+    m.ball('paint', [0.02, h * 0.16, 0.082], 0.07, ink, { seg: 6, rings: 4 })
     m.box('paint', [-0.05, 0, 0.07], [0.08, h * 0.14, 0.09], ink)
     m.box('paint', [-0.15, -h * 0.42, 0.07], [0.16, 0.02, 0.09], ink)
     m.box('paint', [-0.12, -0.04, 0.07], [-0.02, h * 0.1, 0.09], ink)
@@ -92,8 +92,8 @@ function redWindow(m, at, ry, w = 0.5, h = 1.42) {
 /** A neon heart on the wall. */
 function neonHeart(m, at, ry, s = 0.2) {
   m.group({ at, ry }, () => {
-    m.ball('glowPink', [-s * 0.34, s * 0.12, 0.03], s * 0.4, WHITE, { seg: 8, rings: 5 })
-    m.ball('glowPink', [s * 0.34, s * 0.12, 0.03], s * 0.4, WHITE, { seg: 8, rings: 5 })
+    m.ball('glowPink', [-s * 0.34, s * 0.12, 0.03], s * 0.4, WHITE, { seg: 6, rings: 4 })
+    m.ball('glowPink', [s * 0.34, s * 0.12, 0.03], s * 0.4, WHITE, { seg: 6, rings: 4 })
     m.face('glowPink', [[-s * 0.7, s * 0.02, 0.03], [s * 0.7, s * 0.02, 0.03], [0, -s * 0.82, 0.03]], WHITE)
   })
 }
@@ -258,6 +258,13 @@ export function club(m, solid) {
     m.cyl(glow, [-4.4 + i * 1.76, H - 0.44, -0.45], 0.1, 0.02, WHITE, { seg: 10 })
   }
 
+  // Two moving-light heads on the truss, and the rod of the mirror ball (ball.glb, which turns by itself).
+  for (const x of [-3.4, 3.4]) m.group({ at: [x, H - 0.36, -2.2], rx: 30, ry: x < 0 ? 35 : -35 }, () => {
+    m.box('paint', [-0.13, -0.04, -0.05], [0.13, 0.34, 0.05], '#16161a')
+    m.cyl('paint', [0, -0.3, 0], 0.13, 0.3, '#0b0b0e', { seg: 8 })
+    m.cyl(x < 0 ? 'glowPink' : 'glowTeal', [0, -0.31, 0], 0.11, 0.015, WHITE, { seg: 8, caps: 'bottom' })
+  })
+  m.box('chrome', [-0.012, H - 0.28, -4.212], [0.012, H - 0.06, -4.188], GOLD, { skip: 'ud' })
   // West bay is open for the roulette table (plot.js). A thin floor line marks the games side.
   m.box('glowGold', [IN.x0 + 0.2, 0.03, -10.4], [IN.x0 + 2.4, 0.04, -10.36], WHITE, { skip: 'd' })
   m.box('glowGold', [IN.x0 + 0.2, 0.03, -5.4], [IN.x0 + 2.4, 0.04, -5.36], WHITE, { skip: 'd' })
@@ -509,7 +516,7 @@ export function apartment(m, solid, y, P) {
   } else {
     box('chrome', [5.47, 3.0, -6.2], [5.53, 3.05, -3.8], M)
     for (const z of [-5.9, -4.1]) box('chrome', [5.495, 3.05, z - 0.005], [5.505, 3.42, z + 0.005], M, { skip: 'ud' })
-    for (let i = 0; i < 6; i++) m.ball('glowWarm', [5.5, 2.92, -6 + i * 0.4], 0.085, WHITE, { seg: 7, rings: 4 })
+    for (let i = 0; i < 6; i++) m.ball('glowWarm', [5.5, 2.92, -6 + i * 0.4], 0.085, WHITE, { seg: 6, rings: 3 })
   }
   // On the island: a bowl of fruit and a vase.
   m.cyl('chrome', [5.55, 0.995, -4.3], 0.1, 0.07, M, { seg: 10, r2: 0.2, caps: 'none' })
@@ -633,7 +640,7 @@ export function apartment(m, solid, y, P) {
     // A ring of lights.
     m.cyl('chrome', [5.1, 3.0, -0.55], 0.62, 0.07, M, { seg: 16, caps: 'none' })
     m.cyl('chrome', [5.1, 3.0, -0.55], 0.57, 0.07, M, { seg: 16, caps: 'bottom', capMat: 'homesGlowSoft', capCol: WHITE })
-    for (let i = 0; i < 12; i++) m.ball('glowWarm', [5.1 + Math.cos(i * Math.PI / 6) * 0.62, 2.95, -0.55 + Math.sin(i * Math.PI / 6) * 0.62], 0.055, WHITE, { seg: 6, rings: 4 })
+    for (let i = 0; i < 12; i++) m.ball('glowWarm', [5.1 + Math.cos(i * Math.PI / 6) * 0.62, 2.95, -0.55 + Math.sin(i * Math.PI / 6) * 0.62], 0.055, WHITE, { seg: 5, rings: 3 })
     for (const dx of [-0.5, 0.5]) box('chrome', [5.1 + dx - 0.005, 3.07, -0.555], [5.1 + dx + 0.005, 3.42, -0.545], M, { skip: 'ud' })
   } else {
     for (const [dx, dz, h] of [[-0.45, 0, 2.98], [0, 0.08, 2.86], [0.45, -0.05, 3.04]]) {
@@ -788,7 +795,7 @@ export function apartment(m, solid, y, P) {
 
 /** The roof: the pool against its glass front, the sun deck, a diving board, a bar under a pergola, and the elevator's house. */
 export function roof(m, solid) {
-  const y = LEVEL.deck, k = kit(m, solid, 0), sand = '#f3d7b0', aqua = '#2eb8cc', p = POOL
+  const y = LEVEL.deck, k = kit(m, solid, 0), sand = '#7d6450', aqua = '#2eb8cc', p = POOL
   const f = p.floor
   m.box('tile', [IN.x0, f, IN.z0], [IN.x1, y, p.z0], sand, { skip: 'd' })
   m.box('tile', [p.x1, f, p.z0], [IN.x1, y, IN.z1], sand, { skip: 'd' })
@@ -840,7 +847,9 @@ export function roof(m, solid) {
   m.box('glowTeal', [-8.5, y + 2.46, -8.56], [-4.3, y + 2.5, -8.52], WHITE)
   m.box('glowPink', [-8.5, y + 2.46, -11.28], [-4.3, y + 2.5, -11.24], WHITE)
   m.box('glowPink', [IN.x0 + 0.1, y + 0.04, IN.z0 + 0.1], [IN.x1 - 0.1, y + 0.1, IN.z0 + 0.18], WHITE)
-  m.box('glowTeal', [p.x1 + 0.08, y + 0.04, p.z0], [IN.x1 - 0.1, y + 0.1, IN.z1 - 0.1], WHITE)
+  // The sun deck beside the pool: dark planks inside a thin line of light.
+  m.box('wood', [p.x1 + 0.16, y, p.z0 + 0.08], [IN.x1 - 0.18, y + 0.03, IN.z1 - 0.18], '#8a6a4c', { skip: 'd' })
+  for (const [x0, z0, x1, z1] of [[p.x1 + 0.1, p.z0, IN.x1 - 0.1, p.z0 + 0.06], [IN.x1 - 0.16, p.z0, IN.x1 - 0.1, IN.z1 - 0.1], [p.x1 + 0.1, IN.z1 - 0.16, IN.x1 - 0.1, IN.z1 - 0.1]]) m.box('glowTeal', [x0, y, z0], [x1, y + 0.045, z1], WHITE, { skip: 'd' })
 
   // The elevator's house, with a neon crown (the House of Passion sign sits above on plot.js).
   m.group({ at: [0, y, 0] }, () => {

@@ -142,15 +142,13 @@
   }
   passion(person('files/npc-club-a.glb', [-2.8, LEVEL.club, -4.1], 25, 'Dance'), 'say hi', P.clubA)
   passion(person('files/npc-club-b.glb', [0.4, LEVEL.club, -4.4], -50, 'Dance'), 'say hi', P.clubB)
-  const ball = plot.model('props:mirror-ball', { at: spot([0, LEVEL.club + 2.55, -4.2]), fit: 0.85 })
-  if (ball && typeof ball.spin === 'function') ball.spin([0, 36, 0])
-  plot.model('props:disco-light', { at: spot([-3.4, LEVEL.club + 2.45, -2.2]), fit: 0.7 })
-  plot.model('props:disco-light', { at: spot([3.4, LEVEL.club + 2.45, -2.2]), fit: 0.7 })
+  model('files/ball.glb', [0, LEVEL.club + 2.95, -4.2]).spin([0, 36, 0])
   passion(person('files/npc-bar-a.glb', [9.55, 0.11, 5.5], -65, 'Sit'), 'say hi', P.barA)
   passion(person('files/npc-bar-b.glb', [9.55, 0.05, 9.3], 60, 'Sit'), 'say hi', P.barB)
   passion(person('files/npc-bar-a.glb', [-5.9, LEVEL.deck + 0.1, -8.95], 15, 'Sit'), 'say hi', P.poolA)
   passion(person('files/npc-walk-b.glb', [3.1, LEVEL.deck, -5.2], 45, 'Dance'), 'say hi', P.poolB)
   passion(person('files/npc-club-b.glb', [4.3, LEVEL.deck, -4.1], -135, 'Dance'), 'say hi', P.roof)
+  passion(person('files/npc-mix.glb', [5.15, LEVEL.vip, -7.2], 100), 'talk to your host', P.vipL)
   const mixer = person('files/npc-mix.glb', [11, 0.05, 7.35], -90)
   passion(mixer, 'talk to the bartender', P.mix, 2.1)
   const adW = 512, adH = 128

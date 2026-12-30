@@ -10,7 +10,7 @@
   box(4.7, LEVEL.deck + 0.33, 0.05, 5.7, LEVEL.deck + 0.365, 0.45, { color: PINK, glow: 0.25 })
   post(-6.75, LEVEL.ph, 1.5, TEAL, 1.15).use('look out over the driveway', () => {
     plot.place(spot([-6.75, LEVEL.ph + 0.12, 1]))
-    plot.say('The car show and the beach bar, twelve floors down.', 5)
+    plot.say('The car show and the beach bar, five floors down.', 5)
     sound('tick', [-6.75, LEVEL.ph + 1, 1.5], 0.35)
   }, { reach: 1.4 })
   bothSides('TELESCOPE', [-6.75, LEVEL.ph + 1.25, 1.5], { size: 0.1, color: TEAL })

@@ -1,9 +1,9 @@
-  // ---------------------------------------------------------------- Where things are on the screen: drawing and pressing both go by these
+  // ---------------------------------------------------------------- Where things are on the screen, for drawing and for pressing
   const dartMap = (W, H) => {
     const cx = W / 2, cy = H / 2, s = Math.min(W, H) * 0.47 / 225.5
     return { s, toPx: (x, y) => [cx + x * s, cy - y * s], toBoard: ([px, py]) => [(px - cx) / s, (cy - py) / s] }
   }
-  /** The pool table lies along a wide screen and stands up on a tall one, the cue ball at the thumb's end. hx, hy: half the cloth in pixels. */
+  /** The table lies along a wide screen and stands up on a tall one. hx, hy: half the cloth in pixels. */
   const poolMap = (W, H) => {
     const tall = H > W, edge = 0.12, top = H * (tall ? 0.085 : 0.1), low = H * (tall ? 0.05 : 0.065), long = (T.hl + edge) * 2, wide = (T.hw + edge) * 2
     const s = Math.min((W - (tall ? 90 : 120)) / (tall ? wide : long), (H - top - low) / (tall ? long : wide))
@@ -14,7 +14,7 @@
       toXZ: ([px, py]) => (tall ? [(cx - px) / s, (cy - py) / s] : [(cy - py) / s, (px - cx) / s]),
     }
   }
-  /** What the cue ball meets on its way: the spot it is at then (gx, gz), and which ball that is, 0 for the cushion. */
+  /** Where the cue ball is when it meets something (gx, gz), and which ball that is, 0 for the cushion. */
   const aimHit = angle => {
     const c = pg.balls[0], dx = Math.sin(angle), dz = Math.cos(angle), wall = (at, way, half) => (way ? (Math.sign(way) * (half - T.r) - at) / way : 9)
     let far = Math.min(wall(c.x, dx, T.hw), wall(c.z, dz, T.hl)), ball = 0

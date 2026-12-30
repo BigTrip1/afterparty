@@ -1,4 +1,4 @@
-  // ---------------------------------------------------------------- The screens of darts and pool. No letter is under 11 points on a phone.
+  // ---------------------------------------------------------------- Darts and pool on the screen, no letter under 11 points on a phone
   const small = (W, H) => Math.min(W, H) * 0.032
   const disc = (c, x, y, r, color) => { c.fillStyle = color; c.beginPath(); c.arc(x, y, Math.max(0, r), 0, TAU); c.fill() }
   const line = (c, x0, y0, x1, y1, color, w) => { c.strokeStyle = color; c.lineWidth = w; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke() }
@@ -18,7 +18,7 @@
     disc(c, x, y, 15.9 * s, '#17904f')
     disc(c, x, y, 6.35 * s, '#d3202e')
     for (let i = 0; i < 20; i++) { const a = (i + 0.5) * TAU / 20, k = Math.cos(a) * s, m = Math.sin(a) * s; line(c, x + k * 15.9, y + m * 15.9, x + k * 170, y + m * 170, '#c9ccd2', s) }
-    for (const r of [6.35, 15.9, 99, 107, 162, 170]) { c.beginPath(); c.arc(x, y, r * s, 0, TAU); c.stroke() }
+    for (const r of [6.35, 15.9, 99, 107, 162, 170]) hoop(c, x, y, r * s, '#c9ccd2', s)
     disc(c, x, y, 225.5 * s, lamplight(c, x, y - 90 * s, 330 * s, 'rgba(255,240,205,0.1)', 'rgba(0,0,0,0.34)'))
   }
   /** A dart seen from behind, its point at x, y. */
@@ -37,41 +37,39 @@
     if (dg.next && plot.time > dg.next) beginVisit()
     const fly = dg.fly, u = fly ? (plot.time - fly.from) / 0.28 : 0
     if (u >= 1) { dg.fly = null; landed(fly.x, fly.y) }
-    const { s, toPx } = dartMap(W, H), tall = H > W, z = small(W, H), touch = plot.me.touch, count = !!dg.game.left, over = dg.mode === 'shown'
-    const out = count ? (dg.left === 50 ? 25 : dg.left <= 40 && dg.left % 2 === 0 ? dg.left / 2 : 0) : dg.game.key === 'darts.world' ? Math.min(25, dg.target === 21 ? 25 : dg.target) : 25
+    const { s, toPx } = dartMap(W, H), tall = H > W, z = small(W, H), touch = plot.me.touch, { game, left, hits } = dg, count = !!game.left, over = dg.mode === 'shown', most = W * (tall ? 0.9 : 0.22)
+    const out = count ? (left === 50 ? 25 : left <= 40 && left % 2 === 0 ? left / 2 : 0) : game.key === 'darts.world' && dg.target < 21 ? dg.target : 25, bed = out === 25 ? 'BULL' : out
     c.fillStyle = lamplight(c, W / 2, H * 0.42, Math.max(W, H) * 0.62, '#5a3328', '#120a10'); c.fillRect(0, 0, W, H)
     disc(c, W / 2 + 5 * s, H / 2 + 9 * s, 227 * s, 'rgba(0,0,0,0.45)')
     drawBoard(c, W / 2, H / 2, s, over ? 0 : out)
-    for (const d of dg.hits) drawDart(c, ...toPx(d.x, d.y), s)
+    for (const d of hits) drawDart(c, ...toPx(d.x, d.y), s)
     if (dg.fly) { const [x, y] = toPx(fly.x, fly.y), k = 1 - u; drawDart(c, x + (W * 0.55 - x) * k * k, y + (H - y) * k * k - H * 0.12 * u * k, s * (1 + 4 * k)) }
     // What there is to go, and the three darts of this turn.
     const ax = tall ? W / 2 : W * 0.115, ay = H * (tall ? 0.035 : 0.2), bx = tall ? W / 2 : W * 0.885, by = H * (tall ? 0.8 : 0.24)
-    write(c, dg.game.name.toUpperCase(), ax, ay, z * 1.15, GOLD)
-    write(c, over ? 'WON' : count ? String(dg.left) : dg.target > 20 || dg.game.key === 'darts.bull' ? 'BULL' : String(dg.target), ax, ay + z * 3, z * 3.6)
-    write(c, over ? `IN ${dg.n} DARTS` : count ? (out ? `FINISH: ${out === 25 ? 'BULL' : `D${out}`}` : 'TO GO') : 'HIT THIS', ax, ay + z * 5.6, z, '#ffe2b0')
-    write(c, over ? dg.end : best(dg.game.key) ? `BEST: ${best(dg.game.key)} DARTS` : `DARTS: ${dg.n}`, ax, ay + z * 7, z, over ? GOLD : '#cdb9ae', 'center', W * (tall ? 0.9 : 0.22))
-    const sum = dg.hits.reduce((a, h) => a + h.pts, 0)
+    write(c, game.name.toUpperCase(), ax, ay, z * 1.15, GOLD)
+    write(c, String(over ? 'WON' : count ? left : bed), ax, ay + z * 3, z * 3.6)
+    write(c, over ? `IN ${dg.n} DARTS` : count ? out ? `FINISH: ${out === 25 ? '' : 'D'}${bed}` : 'TO GO' : 'HIT THIS', ax, ay + z * 5.6, z, '#ffe2b0')
+    write(c, over ? dg.end : best(game.key) ? `BEST: ${best(game.key)} DARTS` : `DARTS: ${dg.n}`, ax, ay + z * 7, z, over ? GOLD : '#cdb9ae', 'center', most)
     for (let i = 0; i < 3; i++) {
-      const x = tall ? bx + (i - 1) * W * 0.2 : bx, y = tall ? by : by + i * z * 2.4
-      write(c, dg.hits[i] ? dg.hits[i].name : '\u2013', x, y, z * 1.8, dg.hits[i] ? WHITE : 'rgba(255,255,255,0.35)')
+      const x = tall ? bx + (i - 1) * W * 0.2 : bx, y = tall ? by : by + i * z * 2.4, h = hits[i]
+      write(c, h ? h.name : '\u2013', x, y, z * 1.8, h ? WHITE : 'rgba(255,255,255,0.35)')
     }
-    const ty = by + z * (tall ? 2.3 : 7.4)
-    write(c, dg.bust ? `BUST: BACK TO ${dg.start}` : dg.hits.length ? `THIS TURN: ${sum}` : 'THIS TURN', bx, ty, z * 1.15, dg.bust ? '#ff8078' : GOLD, 'center', W * (tall ? 0.9 : 0.22))
+    write(c, dg.bust ? `BUST: BACK TO ${dg.start}` : `THIS TURN: ${hits.reduce((a, h) => a + h.pts, 0)}`, bx, by + z * (tall ? 2.3 : 7.4), z * 1.15, dg.bust ? '#ff8078' : GOLD, 'center', most)
     const tips = over ? [touch ? 'TAP TO PLAY AGAIN' : 'CLICK TO PLAY AGAIN'] : [touch ? 'HOLD TO AIM' : 'HOLD THE MOUSE TO AIM', 'LET GO TO THROW']
-    if (tall) { write(c, tips.join(', '), bx, H - z * 3, z * 1.1); if (!over) write(c, dg.game.how.join(', '), bx, H - z * 1.3, z, '#cdb9ae', 'center', W * 0.94) }
-    else [[tips, bx, WHITE], [dg.game.how, ax, '#cdb9ae']].forEach(([lines, x, ink]) => lines.forEach((text, i) => write(c, text, x, H * 0.74 + i * z * 1.5, z, ink, 'center', W * 0.21)))
+    if (tall) { write(c, tips.join(', '), bx, H - z * 3, z * 1.1); if (!over) write(c, game.how.join(', '), bx, H - z * 1.3, z, '#cdb9ae', 'center', W * 0.94) }
+    else [[tips, bx, WHITE], [game.how, ax, '#cdb9ae']].forEach(([lines, x, ink]) => lines.forEach((text, i) => write(c, text, x, H * 0.74 + i * z * 1.5, z, ink, 'center', W * 0.21)))
     if (over || dg.next || dg.fly) return
     const [x, y] = dartAt(), [px, py] = toPx(x, y)
     drawCross(c, px, py, 15 * s)
     if (!touch || !dg.hold) return
     // A finger hides what it aims at: a glass above it shows that, twice as big.
-    const r = W * 0.16, gx = Math.max(r + 6, Math.min(W - r - 6, px)), gy = py - r * 1.75
+    const r = W * 0.16, gx = clamp(px, r + 6, W - r - 6), gy = py - r * 1.75
     c.save(); c.beginPath(); c.arc(gx, gy, r, 0, TAU); c.clip()
     c.fillStyle = '#120a10'; c.fillRect(gx - r, gy - r, r * 2, r * 2)
     drawBoard(c, gx - x * s * 2, gy + y * s * 2, s * 2, out)
     drawCross(c, gx, gy, 20 * s)
     c.restore()
-    c.strokeStyle = GOLD; c.lineWidth = 5; c.beginPath(); c.arc(gx, gy, r, 0, TAU); c.stroke()
+    hoop(c, gx, gy, r, GOLD, 5)
   }
 
   const drawPoolBall = (c, i, x, y, r) => {
@@ -87,7 +85,7 @@
   }
   const drawPoolHud = (c, W, H) => {
     const m = poolMap(W, H), { s, rail, hx, hy, cx, cy, toPx } = m, z = small(W, H), touch = plot.me.touch
-    const slab = (grow, color, r = 0) => { round(c, { x: cx - hx - grow, y: cy - hy - grow, w: (hx + grow) * 2, h: (hy + grow) * 2 }, r); c.fillStyle = color; c.fill() }
+    const slab = (grow, color, r = 0) => panel(c, { x: cx - hx - grow, y: cy - hy - grow, w: (hx + grow) * 2, h: (hy + grow) * 2 }, r, color)
     c.fillStyle = '#0b0a10'; c.fillRect(0, 0, W, H)
     slab(rail, '#5f3519', rail * 0.6)
     slab(rail * 0.34, '#0d4527', 4)
@@ -101,7 +99,7 @@
     if (aiming) {
       const h = aimHit(pg.angle), [x, y] = toPx(cue.x, cue.z), [gx, gy] = toPx(h.gx, h.gz), fine = !h.ball || legalBall(h.ball), ink = fine ? 'rgba(255,255,255,0.9)' : '#ff6a5e'
       c.setLineDash([8, 7]); line(c, x, y, gx, gy, ink, 2.5); c.setLineDash([])
-      c.strokeStyle = ink; c.beginPath(); c.arc(gx, gy, T.r * s, 0, TAU); c.stroke()
+      hoop(c, gx, gy, T.r * s, ink, 2.5)
       // Which way the ball that is hit goes.
       if (h.ball) { const b = pg.balls[h.ball], k = 0.2 / (T.r * 2); line(c, ...toPx(b.x, b.z), ...toPx(b.x + (b.x - h.gx) * k, b.z + (b.z - h.gz) * k), ink, 2.5) }
     }

@@ -190,6 +190,12 @@ export default function (plot) {
   room('files/spa.glb', LEVEL.spa)
   room('files/home-ph.glb', LEVEL.pent)
   model('files/roof.glb')
+  // Solid: x0, z0, x1, z1, high. As SOLID in tools/models/floors.mjs.
+  for (const [y, ...list] of [
+    [LEVEL.tables, [-8.7, -9.65, -4.65, -9.05, 3.5], [-4.85, -11.5, -4.65, -9.6, 3.5], [3.6, 0.55, 6.6, 1.45, 0.45], [-7.2, 0.55, -4.2, 1.45, 0.45]],
+    [LEVEL.vip, [-7.7, -9.55, -2.3, -8.85, 1.1], [1.95, -4.35, 4.45, -3.05, 0.92], [-3.15, -4.35, -0.25, -3.05, 0.9], [-4.75, 1.26, 4.75, 1.4, 3.5], [-4.6, 0.3, -1.9, 1.2, 0.45], [1.9, 0.3, 4.6, 1.2, 0.45], [7.7, -4.6, 8.6, -1.4, 0.45]],
+    [LEVEL.spa, [-8.7, -7.95, -5.6, -7.85, 3.5], [-4.5, -7.95, -3.35, -7.85, 3.5], [-3.45, -11.5, -3.35, -7.85, 3.5], [-8.7, -10.55, -4.5, -9.95, 0.45], [-8.7, -11.5, -4.5, -10.55, 0.9], [-4.3, -11.35, -3.55, -10.55, 0.75], [2, -4.7, 6.4, -4.38, 0.52], [2, -1.02, 6.4, -0.7, 0.52], [2, -4.38, 2.32, -1.02, 0.52], [6.08, -4.38, 6.4, -1.02, 0.52], [1.5, -3.3, 2, -2.1, 0.27], [-7.95, -5.8, -6.1, -3.5, 0.2], [-7.75, -2.4, -6.5, -1.9, 0.9], [-5.4, -2.8, -3.9, -1.5, 0.52], [-7.6, 0.75, -4.55, 1.1, 0.9]],
+  ]) for (const [x0, z0, x1, z1, high] of list) box(x0, y, z0, x1, y + high, z1, { solid: true, opacity: 0 })
   for (const f of ['files/neon-passion.glb', 'files/neon-house-of.glb', 'files/neon-horus.glb', 'files/neon-of-the-a.glb', 'files/neon-of-the-b.glb', 'files/horus-marks.glb']) model(f)
   model('files/mark.glb', [0, 3.64, 2.5])
   // The people are Microsoft Rocketbox (MIT), dressed and made lighter by tools/import/people.mjs. Each starts a little later than the one before,
@@ -527,15 +533,13 @@ export default function (plot) {
   }
   passion(person('files/npc-club-a.glb', [-2.8, LEVEL.club, -4.1], 25, 'Dance'), 'say hi', P.clubA)
   passion(person('files/npc-club-b.glb', [0.4, LEVEL.club, -4.4], -50, 'Dance'), 'say hi', P.clubB)
-  const ball = plot.model('props:mirror-ball', { at: spot([0, LEVEL.club + 2.55, -4.2]), fit: 0.85 })
-  if (ball && typeof ball.spin === 'function') ball.spin([0, 36, 0])
-  plot.model('props:disco-light', { at: spot([-3.4, LEVEL.club + 2.45, -2.2]), fit: 0.7 })
-  plot.model('props:disco-light', { at: spot([3.4, LEVEL.club + 2.45, -2.2]), fit: 0.7 })
+  model('files/ball.glb', [0, LEVEL.club + 2.95, -4.2]).spin([0, 36, 0])
   passion(person('files/npc-bar-a.glb', [9.55, 0.11, 5.5], -65, 'Sit'), 'say hi', P.barA)
   passion(person('files/npc-bar-b.glb', [9.55, 0.05, 9.3], 60, 'Sit'), 'say hi', P.barB)
   passion(person('files/npc-bar-a.glb', [-5.9, LEVEL.deck + 0.1, -8.95], 15, 'Sit'), 'say hi', P.poolA)
   passion(person('files/npc-walk-b.glb', [3.1, LEVEL.deck, -5.2], 45, 'Dance'), 'say hi', P.poolB)
   passion(person('files/npc-club-b.glb', [4.3, LEVEL.deck, -4.1], -135, 'Dance'), 'say hi', P.roof)
+  passion(person('files/npc-mix.glb', [5.15, LEVEL.vip, -7.2], 100), 'talk to your host', P.vipL)
   const mixer = person('files/npc-mix.glb', [11, 0.05, 7.35], -90)
   passion(mixer, 'talk to the bartender', P.mix, 2.1)
   const adW = 512, adH = 128
@@ -617,15 +621,15 @@ export default function (plot) {
   const lasers = []
   const laser = (from, rig) => lasers.push({ from, rig, thing: plot.cylinder({ at: spot(from), size: [0.1, 1, 0.1], color: GOLD, glow: 3, opacity: 0, shadow: false }), shown: 0 })
   for (const s of [-1, 1]) for (let j = 0; j < 3; j++) laser([s * 11.35, 2.95, 11.35], act => [
-    { a: [s * (9.6 - 2 * j), 9 + 2 * j, 3.6], b: [s * 0.4 * j, 31, -4.2], secs: 8, color: GOLD },
-    { a: [s * 11, 4 + 7 * j, 3.9], b: [-s * 2, 9 + 7 * j, 3.6], secs: 4, color: LASER[1] },
-    { a: [-s * (10 - 3 * j), 8 + 6 * j, 3.8], b: [s * (2 + 2 * j), 26 - 6 * j, 3.4], secs: 16 / 3, color: LASER[0] },
-    { a: [s * 3 * j, 29, -2], b: [s * 0.9 * (j - 1), 14.5, 3.3], secs: 4, color: LASER[j] }, // on the eye at 4 seconds in every 8: the wink
+    { a: [s * (9.6 - 2 * j), 9 + 2 * j, 5.2], b: [s * 0.4 * j, 31, 5], secs: 8, color: GOLD },
+    { a: [s * 11, 4 + 7 * j, 4.6], b: [-s * 2, 9 + 7 * j, 4.6], secs: 4, color: LASER[1] },
+    { a: [-s * (10 - 3 * j), 8 + 6 * j, 5], b: [s * (2 + 2 * j), 26 - 6 * j, 5], secs: 16 / 3, color: LASER[0] },
+    { a: [s * 3 * j, 29, 5], b: [s * 0.9 * (j - 1), 14.5, 3.3], secs: 4, color: LASER[j] }, // on the eye at 4 seconds in every 8: the wink
   ][act])
   for (const s of [-1, 1]) for (let j = 0; j < 3; j++) laser([s * 10.82, 9.35, -11.55], act => ({
     a: [s * 10.75, 12 + 3 * j, 2], b: [s * 10.6, 30, -9 + 2 * j], secs: [8, 4, 16 / 3, 4][act], color: [GOLD, LASER[1], LASER[0], LASER[j]][act],
   }))
-  for (let i = 0; i < 6; i++) laser([0, 31.3, -4.75], act => ({ spin: [10, 18, -14, 26][act], turn: [0, i * 60, 122], long: 12, color: [GOLD, LASER[1], LASER[0], LASER[i % 3]][act] }))
+  for (let i = 0; i < 6; i++) laser([0, 31.3, -4.75], act => ({ spin: [10, 18, -14, 26][act], turn: [0, i * 60, 118], long: 12, color: [GOLD, LASER[1], LASER[0], LASER[i % 3]][act] }))
   for (let i = 0; i < 6; i++) laser([-1.5 + 0.6 * i, 3.75, 4.7], act => {
     const k = i - 2.5
     return [
@@ -1023,7 +1027,7 @@ export default function (plot) {
   // ---------------------------------------------------------------- Reception: she welcomes you, then walks you through the house
   const DESK = [
     { does: 'talk to reception', line: 'Welcome. I have been waiting on a face like that. You are on the list, so the whole house is open. VIP too.' },
-    { does: 'ask about the basement', line: 'Come downstairs and play with my Wet Bandit. Slots, darts, pool, roulette. I will keep your seat warm.' },
+    { does: 'ask about the games', line: 'Slots right here. Roulette and 21 on floor 1, darts and pool in the club. I will keep your seat warm.' },
     { does: 'ask about a room', line: 'A room upstairs. Pink is a night with us. Gold is a key, so you can keep coming back to me.' },
     { does: 'ask about the roof', line: 'Roof pool is on. Save me a lap when you are done showing off.' },
     { does: 'take the lift to the club', line: 'Club is floor 3. Go make a little trouble. I will be right here when you come back up.', go: 3 },
@@ -1053,7 +1057,6 @@ export default function (plot) {
   deskShow()
   passion(host, 'talk to reception', P.host, 1.7)
 
-  // VIP gallery is gone (4 m lobby sits under the tables slab). Boss sits in reception.
   const BOSS_AT = [2.8, 0, -6.2]
   const boss = person('files/npc-boss.glb', BOSS_AT)
   // One on each side of the lift, clear of the slot machines.
@@ -1096,7 +1099,6 @@ export default function (plot) {
   model('files/suit-show.glb', [1.2, 1.15, -7.2], { turn: 0, scale: 0.35 })
   model('files/passion-bumper.glb', [-2.4, 1.16, -7.15], { turn: 0 })
   // Suit and shades are slot jackpots, not desk sales (prize ids cannot also be shop SKUs).
-  // house-crate dropped: shop SKUs are the casino.
   const gear = (id, does, x, y, z, color, line) => {
     post(x, y, z, color).use(does, () => { plot.say(line, 4); sound('coins', [x, y + 1, z], 0.4) }, buy(id, { reach: 1.3 }))
   }
@@ -1171,7 +1173,7 @@ export default function (plot) {
     glasses.push(g)
     return g
   }
-  const serve = (g, color, line, pop = 'splash-small', beside = []) => {
+  const pour = (g, color, line, pop = 'splash-small', beside = []) => {
     g.beside.forEach(t => t.set({ visible: false }))
     g.beside = beside
     beside.forEach(t => t.set({ visible: true }))
@@ -1184,9 +1186,9 @@ export default function (plot) {
   }
   const bottle = (x, y, z, color) => pad(x, y, z, 0.14, 0.34, 0.14, { opacity: 1, color, glow: 1.4 })
   const beach = glassAt(10.25, 1.12, 7.3), sky = glassAt(-5.6, LEVEL.deck + 1.12, -9.75)
-  bottle(10.4, 1.12, 6.2, '#7dff9a').sells('mint-cooler', () => serve(beach, '#7dff9a', 'One mint cooler, ice cold. For you. Cheers, trouble.'), { reach: 1.5 })
-  bottle(10.4, 1.12, 8.4, '#ff8a2a').sells('sunset-punch', () => serve(beach, '#ff8a2a', 'Sunset punch. I poured it pretty. Do not waste it.'), { reach: 1.5 })
-  bottle(-6.4, LEVEL.deck + 1.12, -9.8, PINK).use('a poolside spritz — on the house', () => serve(sky, PINK, 'A poolside spritz. Sip it slow. I am watching.'), { reach: 1.5 })
+  bottle(10.4, 1.12, 6.2, '#7dff9a').sells('mint-cooler', () => pour(beach, '#7dff9a', 'One mint cooler, ice cold. For you. Cheers, trouble.'), { reach: 1.5 })
+  bottle(10.4, 1.12, 8.4, '#ff8a2a').sells('sunset-punch', () => pour(beach, '#ff8a2a', 'Sunset punch. I poured it pretty. Do not waste it.'), { reach: 1.5 })
+  bottle(-6.4, LEVEL.deck + 1.12, -9.8, PINK).use('a poolside spritz — on the house', () => pour(sky, PINK, 'A poolside spritz. Sip it slow. I am watching.'), { reach: 1.5 })
 
   // ---------------------------------------------------------------- Driveway: four supercars split around a red carpet into the door
   // Made from "Car Concept" by Eric Chadwick, Darmstadt Graphics Group, CC BY 4.0, changed: see tools/import/cars.mjs.
@@ -1265,7 +1267,7 @@ export default function (plot) {
   box(4.7, LEVEL.deck + 0.33, 0.05, 5.7, LEVEL.deck + 0.365, 0.45, { color: PINK, glow: 0.25 })
   post(-6.75, LEVEL.ph, 1.5, TEAL, 1.15).use('look out over the driveway', () => {
     plot.place(spot([-6.75, LEVEL.ph + 0.12, 1]))
-    plot.say('The car show and the beach bar, twelve floors down.', 5)
+    plot.say('The car show and the beach bar, five floors down.', 5)
     sound('tick', [-6.75, LEVEL.ph + 1, 1.5], 0.35)
   }, { reach: 1.4 })
   bothSides('TELESCOPE', [-6.75, LEVEL.ph + 1.25, 1.5], { size: 0.1, color: TEAL })
@@ -1322,11 +1324,11 @@ export default function (plot) {
     sound('lever', [-4.75, LEVEL.club + 1, -9.7], 0.4)
   }, { reach: 1.4 })
   const TRACKS = ['Midnight Causeway', 'Pink Flamingo Drive', 'Low Tide, High Bass', 'Palm Shadow', 'Chrome Sunrise']
-  const playing = label([0, LEVEL.club + 4.24, 1.7], { size: 0.17, turn: 180 })
+  const playing = label([0, LEVEL.club + 3.2, 1.7], { size: 0.17, turn: 180 })
   const track = () => ((Number(plot.kept('dj')) || 0) % TRACKS.length + TRACKS.length) % TRACKS.length
   // Five bars of light behind the booth and four beams over the floor, all run from the shared clock so everyone sees one show.
-  const bars = Array.from({ length: 5 }, (_, i) => box(-1.6 + i * 0.8, LEVEL.club + 0.35, 1.72, -1.2 + i * 0.8, LEVEL.club + 4.15, 1.76, { color: WHITE, glow: 1, solid: false }))
-  const BEAM = 4.2
+  const bars = Array.from({ length: 5 }, (_, i) => box(-1.6 + i * 0.8, LEVEL.club + 0.35, 1.72, -1.2 + i * 0.8, LEVEL.club + 3.05, 1.76, { color: WHITE, glow: 1, solid: false }))
+  const BEAM = 3.4
   const beams = Array.from({ length: 4 }, () => made.cone({ size: [1.1, BEAM, 1.1], color: WHITE, glow: 1.5, opacity: 0.16 }))
   let dropped = -100, dropWait = 0
   let musicOn = true
@@ -1334,7 +1336,7 @@ export default function (plot) {
     dropped = plot.time
     if (!musicOn) return
     sound('blast', [0, LEVEL.club + 1.5, 0.5], 0.85)
-    for (let i = 1; i <= 10; i++) plot.after(i * 0.35, () => { if (musicOn) sound(i % 2 ? 'hit' : 'step', [0, LEVEL.club + 1.5, 0.5], 0.55) })
+    for (let i = 1; i <= 10; i++) plot.after(i * 0.5, () => { if (musicOn) sound(i % 2 ? 'hit' : 'step', [0, LEVEL.club + 1.5, 0.5], 0.55) })
   }
   pad(0, LEVEL.club + 0.3, 1.3, 2.4, 1, 0.7).use('drop the next track', () => {
     if (plot.time < dropWait) return plot.say('Let this one play a moment.', 2)
@@ -1350,11 +1352,11 @@ export default function (plot) {
     if (barBeat(t) || hot) bars.forEach((b, i) => b.set({ glow: 0.08 + 2.2 * Math.max(0, Math.sin(t * 3 - i * 0.9)) ** 3 + (hot ? beat * 2.4 : 0), color: hot && i % 2 ? GOLD : WHITE }))
     beams.forEach((b, i) => {
       const lean = 0.55 * Math.sin(t * (hot ? 3.2 : 0.75) + i * 1.05), x = -3.3 + i * 2.2
-      b.set({ at: spot([x + BEAM * Math.sin(lean), LEVEL.club + 4.5 - BEAM * Math.cos(lean), -3.2]), turn: [0, quarter, lean * 180 / Math.PI], color: i % 2 ? GOLD : WHITE, glow: (0.45 + beat * (hot ? 4.2 : 1.1)) * (musicOn ? 1 : 0.2), opacity: (hot ? 0.38 : 0.12) * (musicOn ? 1 : 0.2) })
+      b.set({ at: spot([x + BEAM * Math.sin(lean), LEVEL.club + 3.5 - BEAM * Math.cos(lean), -3.2]), turn: [0, quarter, lean * 180 / Math.PI], color: i % 2 ? GOLD : WHITE, glow: (0.45 + beat * (hot ? 4.2 : 1.1)) * (musicOn ? 1 : 0.2), opacity: (hot ? 0.38 : 0.12) * (musicOn ? 1 : 0.2) })
     })
     stageLamp.set({
       color: hot ? (Math.floor(t * 2) % 2 ? PINK : GOLD) : '#4a5160',
-      at: spot([hot ? Math.sin(t * 2.4) * 1.1 : 0, LEVEL.club + 3.8, hot ? -2.6 + Math.cos(t * 1.9) * 0.7 : -2.6]),
+      at: spot([hot ? Math.sin(t * 2.4) * 1.1 : 0, LEVEL.club + 3.3, hot ? -2.6 + Math.cos(t * 1.9) * 0.7 : -2.6]),
     })
   }
   lightShow()
@@ -1377,65 +1379,102 @@ export default function (plot) {
   // Coins from the till for dance, swim, volleyball and slots. If the till is short, pay() parks them at the cashier. Keep paying.
   const award = (coins, why, at) => { pay(coins, why); burst(at) }
 
-  // ---------------------------------------------------------------- Dance floor: free. Coins for hitting the beat, a multiplier for a run.
-  const onDance = p => !!p && p[1] > LEVEL.club - 0.2 && p[1] < LEVEL.club + 2 && p[0] > -4.2 && p[0] < 4.2 && p[2] > -2.4 && p[2] < 1.15
-  let danceCombo = 1, danceWait = 0
-  bothSides('DANCE FLOOR: E on the beat. Coins.', [0, LEVEL.club + 0.12, -2.55], { size: 0.13, color: PINK })
-  const musicPost = post(-3.55, LEVEL.club, -2.35, TEAL, 0.7)
-  const bindMusic = () => musicPost.use(musicOn ? 'club music off' : 'club music on', () => {
-    musicOn = !musicOn
-    bindMusic()
-    plot.say(musicOn ? 'Club music on.' : 'Club music off. The floor is quiet.', 3)
-    if (musicOn) sound('blast', [0, LEVEL.club + 1.4, -0.6], 0.45)
-  }, { reach: 1.4 })
+  // ---------------------------------------------------------------- Dance floor: free. Coins for hitting the beat, more for a run.
+  const onDance = p => !!p && floor === CLUB && Math.abs(p[0] + 1) < 3.2 && p[2] > -5.7 && p[2] < -0.7
+  bothSides('DANCE FLOOR: press when the ring closes', [-1, LEVEL.club + 0.3, -5.85], { size: 0.15, color: PINK })
+  const musicPost = post(-4.6, LEVEL.club, -1.2, TEAL, 0.7)
+  const bindMusic = () => musicPost.use(musicOn ? 'club music off' : 'club music on', () => { musicOn = !musicOn; bindMusic() }, { reach: 1.4 })
   bindMusic()
-  pad(0, LEVEL.club, -0.6, 8, 0.2, 3.4).use('dance to the beat', () => {
-    const p = here()
-    if (!onDance(p) || plot.time < danceWait) return
-    danceWait = plot.time + 0.5
-    const beat = (plot.time * 2) % 1
-    const hit = beat < 0.22 || beat > 0.82
-    if (!hit) { danceCombo = 1; plot.say('Off the beat. Combo lost.', 2); if (musicOn) sound('tick', p, 0.3); return }
-    danceCombo = Math.min(8, danceCombo + 1)
-    const n = Math.min(16, 2 * danceCombo)
-    award(n, `dancing, x${danceCombo}`, p)
-    plot.say(danceCombo > 4 ? `On fire: x${danceCombo}. ${n} coins.` : `On beat. x${danceCombo}, ${n} coins.`, 2)
-    if (musicOn) sound(danceCombo > 4 ? 'level-up' : 'hit', [0, LEVEL.club + 1.2, 0], 0.45)
+  // Our own loop (tools/make-music.mjs), two beats to a second like the lights, for who is in the club. The sound card has its own clock:
+  // so it sets off on a beat, and again every four rounds, in the silence at its seam. Its first beat is 23 ms in.
+  let music = null, musicNext = 0
+  const loopMusic = volume => plot.loop('files/club-loop.mp3', { at: spot([0, LEVEL.club + 1.6, 0.5]), volume, reach: 18 })
+  loopMusic(0).stop() // fetches it, for later
+  each(0.2, () => {
+    const t = plot.time, wanted = () => musicOn && floor === CLUB && !!here()
+    if (!wanted()) { music?.stop(); music = null; musicNext = 0 }
+    else if (t > musicNext - 0.3) {
+      const at = music ? musicNext : Math.ceil((t + 0.1) * 2) / 2
+      musicNext = at + (music ? 96 : 24) // the first may have started late, still loading
+      plot.after(at - 0.08 - t, () => { music?.stop(); music = wanted() ? loopMusic(0.3) : null })
+    }
+  })
+  // The floor lights up on every beat, and a ring closes round the player's feet: press when it is as small as the disc.
+  const DANCES = ['Groove', 'Kick Step', 'Running Man', 'Disco'], flat = { color: WHITE, glow: 3, shadow: false, visible: false }
+  const floorLight = pad(-0.9, LEVEL.club + 0.03, -3.2, 6.2, 0.01, 4.8, { color: PINK, glow: 2.4, shadow: false })
+  const feet = made.cylinder({ ...flat, size: [0.9, 0.012, 0.9], opacity: 0.5 })
+  const ringLook = { ...flat, size: [1, 1, 0.05], turn: [90, 0, 0] }, closing = thrifty(plot.ring(ringLook), ringLook)
+  let danceRun = 1, lastBeat = 0, danceInk = WHITE, streakShown = null
+  const danceStep = (p, t) => {
+    const beat = Math.floor(t * 2), part = t * 2 - beat, visible = onDance(p), scale = 2.6 - 1.6 * part, [x, , z] = spot(p), color = t * 2 > lastBeat + 0.5 ? WHITE : danceInk
+    if (t * 2 > lastBeat + 4.5) danceRun = 1
+    floorLight.set({ opacity: floor === CLUB ? 0.03 + 0.3 * (1 - part) ** 2 : 0, color: beat % 2 ? PINK : TEAL })
+    feet.set({ visible, color, at: [x, LEVEL.club + 0.05, z] })
+    closing.set({ visible, color, scale, at: [x, LEVEL.club + 0.07, z - scale / 2] })
+    const streak = visible && danceRun > 1 ? `x${danceRun}` : null
+    if (streak !== streakShown) plot.stat('Dance streak', streakShown = streak)
+  }
+  // One press counts for each beat, so pressing faster wins nothing.
+  pad(-1, LEVEL.club, -3.2, 6, 0.2, 4.8).use('dance to the beat', () => {
+    const p = here(), beat = Math.round(plot.time * 2), off = plot.time * 2 - beat, hit = off > -0.2 && off < 0.28
+    if (!onDance(p) || beat === lastBeat) return
+    lastBeat = beat
+    danceRun = hit ? Math.min(8, danceRun + 1) : 1
+    danceInk = hit ? GOLD : '#ff3b30'
+    plot.act(DANCES[Math.max(0, (danceRun >> 1) - 1)])
+    if (hit) return award(2 * danceRun, `dancing, x${danceRun}`, p)
+    sound('tick', p, 0.3)
+    plot.say(off < 0 ? 'Too early. Wait until the ring closes.' : 'Too late. Press as it closes.', 2)
   }, { reach: 1.2 })
-
   // ---------------------------------------------------------------- Roof volleyball and swim tricks (free; coins from the till)
-  const scoreSides = [180, 0].map((turn, i) => label([-2.5, LEVEL.deck + 1.55, -0.5 + 0.06 * i], { size: 0.14, color: GOLD, turn }))
-  const volleyLabel = text => scoreSides.forEach(side => side(text))
-  const showVolley = () => volleyLabel(`Volley ${volley.a} – ${volley.b}   x${volley.combo}`)
-  showVolley()
-  const volleyReset = () => { Object.assign(volley, { x: -4.8, y: LEVEL.pool + 1.15, z: -0.5, vx: 0, vz: 0, air: false }) }
-  volleyReset()
-  // E works about the ball, wherever it is, and leaves the diving board its own.
-  const volleyPad = pad(volley.x, LEVEL.pool + 0.6, volley.z, 0.6, 0.6, 0.6)
-  volleyPad.use('hit the volleyball', () => {
-    const p = here()
-    if (!p || !(inPool(p) || (p[1] > LEVEL.deck - 0.2 && p[1] < LEVEL.deck + 1.6 && p[0] > -7.6 && p[0] < 2.6 && p[2] > -3.1 && p[2] < 2))) return
-    const dx = volley.x - p[0], dz = volley.z - p[2]
-    if (Math.hypot(dx, dz, volley.y - (p[1] + 0.8)) > 2.2) return plot.say('Get closer to the ball.', 2)
-    const left = p[0] < -2.5
-    volley.hit = left ? 'a' : 'b'
-    volley.vx = (left ? 4.6 : -4.6) + dx * -0.4
-    volley.vz = (volley.z > p[2] ? 1.4 : -1.4)
-    volley.y = Math.max(volley.y, p[1] + 1.1)
-    volley.air = true
-    volley.last = plot.time
-    plot.send({ k: 'volley', x: volley.x, z: volley.z, vx: volley.vx, vz: volley.vz })
-    sound('hit', [volley.x, volley.y, volley.z], 0.5)
-  }, { reach: 1.9 })
+  // The ball must clear the net and comes down on the disc. Alone you play the duck, which swims slower as the rally gets longer; who hits the
+  // ball back from the other side takes its place. volley: a your points, b theirs, combo your hits in this rally, hit who hit last: 1 you, 2 they.
+  const NET = -2.5, NET_TOP = LEVEL.pool + 2.05, WATER = LEVEL.pool + 0.95, LIFT = 3.6, FALL = 3.2
+  box(NET - 0.01, NET_TOP - 0.75, -1.25, NET + 0.01, NET_TOP, 1.8, { picture: 'files/net.png', holes: true, glow: 0.4, shadow: false })
+  const duck = made.model('props:rubber-duck', { fit: 1.2 }), volleyPad = made.cylinder({ size: [0.8, 0.02, 0.8], color: GOLD, glow: 2, opacity: 0.6, shadow: false })
+  const scoreSides = [180, 0].map((turn, i) => label([NET, LEVEL.deck + 1.55, -0.5 + 0.06 * i], { size: 0.14, color: GOLD, turn }))
+  let mySide = -1, launched = 0, pressed = -9, rivalUntil = -9, playedAt = -99, mark = [0, 0], from = mark, duckAt = [0, 0.3]
+  const markBall = (x, z) => { mark = [x, z]; volleyPad.set({ at: spot([x, WATER + 0.02, z]) }) }
+  /** Seconds in the air from this height. */
+  const airTime = y => (LIFT + Math.sqrt(LIFT * LIFT + 2 * FALL * (y - WATER))) / FALL
+  const launch = (hit, x, z) => {
+    const y = Math.max(volley.y, WATER + 0.2), secs = airTime(y)
+    launched = plot.time
+    from = [volley.x, y, volley.z]
+    Object.assign(volley, { y, vx: (x - volley.x) / secs, vz: (z - volley.z) / secs, air: true, last: launched, hit })
+    markBall(x, z)
+    sound('hit', [volley.x, y, volley.z], 0.5)
+  }
+  /** The ball floats on your side, for you to hit it off. */
+  const newBall = () => {
+    Object.assign(volley, { x: NET + mySide * 2.3, z: 0.3, air: false, combo: 0 })
+    markBall(volley.x, volley.z)
+    scoreSides.forEach(side => side(`YOU ${volley.a} – ${volley.b} ${plot.time < rivalUntil ? 'THEM' : 'DUCK'}`))
+  }
+  newBall()
+  const point = mine => {
+    const over = ++volley[mine ? 'a' : 'b'] > 4
+    if (mine) award(clamp(2 * volley.combo, 2, 12) + (over ? 10 : 0), over ? 'a volleyball game' : 'a volleyball point', [volley.x, WATER, volley.z])
+    plot.say(`${mine ? 'Your point' : volley.hit === 1 ? 'Into the net' : 'It fell on your side'}: ${volley.a} – ${volley.b}. ${over ? `You ${mine ? 'win' : 'lose'} the game.` : ''}`, 3)
+    if (over) volley.a = volley.b = 0
+    newBall()
+  }
+  volleyPad.use('hit the volleyball', () => { pressed = plot.time }, { reach: 2.2 })
+  /** A press just too early still hits. You aim with your feet: the ball goes from you through where it is. */
+  const playBall = (p, t) => {
+    if (t - pressed > 0.4 || (volley.air && volley.hit === 1) || Math.hypot(volley.x - p[0], volley.y - p[1] - 1.1, volley.z - p[2]) > 2) return
+    pressed = -9
+    playedAt = t
+    volley.combo++
+    launch(1, NET - mySide * clamp(2.4 + (p[0] - volley.x) * mySide, 1.1, 4), clamp(volley.z + (volley.z - p[2]) * 1.4, -1, 1.6))
+    plot.send({ k: 'volley', x: volley.x, y: volley.y, z: volley.z, vx: volley.vx, vz: volley.vz })
+  }
   const trick = (why, at) => {
     if (plot.time < swimUntil) return
     swimCombo = swimUntil && plot.time < swimUntil + 8 ? Math.min(6, swimCombo + 1) : 1
     swimUntil = plot.time + 2.5
-    const n = Math.min(16, 3 * swimCombo)
-    award(n, why, at)
-    plot.say(`${why}. Combo x${swimCombo}: ${n} coins.`, 3)
+    award(Math.min(16, 3 * swimCombo), `${why}, x${swimCombo}`, at)
   }
-
   // One screen for the lift and every game. Each fills it, and with a back colour the game does not draw its world behind it: faster on a phone.
   const makeHud = () => (typeof plot.hud === 'function'
     ? plot.hud({ pixels: plot.me && plot.me.tall ? [720, 1280] : [1280, 720], back: '#0b0a10' })
@@ -1461,25 +1500,24 @@ export default function (plot) {
   // exactly that, and that one is shown. Nothing here decides what anybody wins.
   const makeSlots = (plot, sound) => {
     const TURN = Math.PI * 2, CREAM = '#fff6e8', INK = '#14060f', SAND = '#ffe2a6'
-    // The bets: what a go costs, and every prize with its chance in percent, as in plot.json. tools/slots/verify.mjs compares the two.
-    // pays: what a line that pays n at a bet of 2 pays here, at most 100. A round of 5 spins is one go of the table of 5 bets.
+    // The rounds: what a go costs, and every prize with its chance in percent, as in plot.json. tools/slots/verify.mjs compares the two.
+    // Line pays: what a line that pays n at a bet of 5 pays here, at most 100. Bet 20 uses the bet-10 scale so 70 and 90 can be shown.
     const TABLES = {
-      2: { draw: 'slots-2', pays: n => n, odds: [[100, 0.05, 'Top prize'], [50, 0.15, 'Huge win'], [20, 1, 'Big win'], [10, 2, 'Great win'], [8, 2.5, 'Good win'], [6, 5, 'Nice win'], [4, 8, 'Small win'], [2, 19.75, 'Bet back'], [0, 61.55, 'No win']] },
-      10: { draw: 'slots-10', pays: n => n * 5, odds: [[100, 1.2, 'Top prize'], [50, 2, 'Huge win'], [40, 2.5, 'Big win'], [30, 4, 'Great win'], [20, 9, 'Good win'], [10, 25, 'Bet back'], [0, 56.3, 'No win']] },
-      20: { draw: 'slots-20', pays: n => n * 10, odds: [[100, 4, 'Top prize'], [80, 3, 'Big win'], [60, 5, 'Great win'], [40, 10, 'Good win'], [20, 20, 'Bet back'], [0, 58, 'No win']] },
-      50: { draw: 'slots-50', pays: n => 40 + n * 5, odds: [[100, 14, 'Top prize'], [90, 5, 'Big win'], [80, 6, 'Great win'], [70, 7, 'Good win'], [60, 8, 'Small win'], [50, 21, 'Bet back'], [0, 39, 'No win']] },
+      25: { draw: 'slots-25', odds: [[100, 1.8, 'Top prize'], [50, 7, 'Huge win'], [40, 9, 'Big win'], [30, 11, 'Great win'], [25, 28.6, 'Bet back'], [20, 9, 'Good win'], [10, 6, 'Small win'], [0, 27.6, 'No win']] },
+      50: { draw: 'slots-50', odds: [[100, 14, 'Top prize'], [90, 5, 'Big win'], [80, 6, 'Great win'], [70, 7, 'Good win'], [60, 8, 'Small win'], [50, 21, 'Bet back'], [0, 39, 'No win']] },
+      100: { draw: 'slots-100', odds: [[100, 39, 'Top prize'], [90, 30, 'Big win'], [80, 21, 'Great win'], [70, 6, 'Good win'], [0, 4, 'No win']] },
     }
-    const BETS = Object.keys(TABLES).map(Number)
-    const worth = (bet, n, times = 1) => Math.min(100, TABLES[bet].pays(n) * times)
-    /** The prizes of a bet, the lowest first. */
-    const ladder = bet => TABLES[bet].odds.map(o => o[0]).filter(Boolean).reverse()
+    const BETS = [5, 10, 20], ROUNDS = [5, 10, 20]
+    const worth = (bet, n, times = 1) => Math.min(100, n * (bet === 20 ? 10 : bet) / 2 * times)
+    /** The prizes of a round, the lowest first. */
+    const ladder = cost => TABLES[cost].odds.map(o => o[0]).filter(Boolean).reverse()
     const LINES = [[1, 1, 1, 1, 1], [0, 0, 0, 0, 0], [2, 2, 2, 2, 2], [0, 1, 2, 1, 0], [2, 1, 0, 1, 2], [0, 0, 1, 2, 2], [2, 2, 1, 0, 0], [1, 0, 0, 0, 1], [1, 2, 2, 2, 1], [1, 0, 1, 2, 1]]
     const LINE_INK = ['#ff3d7f', '#18b8a6', '#f29a1f', '#7a4df0', '#2f8cff', '#e0402a', '#1f9d4d', '#c43bd0', '#d9a400', '#0aa3c2']
     const GOLD = ['#fff3c4', '#e9b949', '#9a6a1c', '#f3d27a', '#7a4d10'], STEEL = ['#ffffff', '#b9c0cb', '#5d6573', '#dfe3ea', '#3c424d']
     const PAYS = [[10, 20, 50], [8, 20, 50], [6, 10, 20], [4, 8, 20], [4, 6, 10], [2, 6, 10], [2, 4, 8]]
     // art: the sheet and its first row. pays: coins for 3, 4 and 5 at a bet of 2, for the last symbols. mix: how often each is on a reel.
     // show: when the game tells what one spin won. sounds: turning, a stop, a win, something special, a great win. rain: what flies about
-    // after a win. fills: a symbol can fill a reel. whole: a round of 5 is played as one. hot: a symbol with a light behind it.
+    // after a win. fills: a symbol can fill a reel. hot: a symbol with a light behind it.
     // look.shoulder: the left side of the cabinet, from the deck up.
     const MACHINES = {
       flamingo: {
@@ -1498,19 +1536,19 @@ export default function (plot) {
         rules: ['Three alike on a line pay. 2x and 3x stand in for any fruit.', '2x doubles what its line pays and 3x triples it, up to 100 coins.'],
       },
       vault: {
-        name: 'Vault 13', feature: 'hold', across: 5, lines: 0, art: ['files/slots-b.webp', 0], wild: '', lock: 'g', whole: true, hot: ['g', '#3a2405', '#c98a1c'], pays: [],
+        name: 'Vault 13', feature: 'hold', across: 5, lines: 0, art: ['files/slots-b.webp', 0], wild: '', lock: 'g', hot: ['g', '#3a2405', '#c98a1c'], pays: [],
         symbols: [['g', 'Coin'], ['b', 'Box'], ['w', 'Wheel'], ['p', 'Padlock'], ['k', 'Key'], ['d', 'Dial'], ['c', 'Camera'], ['s', 'Bars']],
         mix: 'ggg bbbb www ppp kk ddd cc s', gap: 0.16, speed: 30, show: 6, sounds: ['reel', 'step', 'coins', 'crack', 'blast'], rain: ['g', true],
         look: { room: '#2b313a', body: ['#99a2ae', '#3d444f'], neon: '#ff4a2e', second: '#ffb52e', reel: ['#39404b', '#1c2027'], sign: 'Black Ops One', round: 0.12, metal: STEEL, deck: ['#3a414c', '#1a1e25', '#07090c'], key: '#4d5663', button: ['#fff0b8', '#e5a51d', '#8a5608'], shoulder: [[-44, 535], [-44, 60], [-14, 14]] },
         wide: { side: [22, 140, 176, 400] },
-        rules: ['Three coins or more lock and give three respins. Every new coin locks too, and gives three again.', 'The coins that are locked at the end say what you win. Enough for GRAND opens the vault at once.', 'In a round of 5 every coin stays locked until the last spin, and then they pay once.'],
+        rules: ['Three coins or more lock and give three respins. Every new coin locks too, and gives three again.', 'The coins that are locked at the end say what you win. Enough for GRAND opens the vault at once.'],
       },
       desert: {
-        name: 'Desert Crown', feature: 'free', across: 5, lines: 10, art: ['files/slots-b.webp', 2], wild: '', pays: PAYS, fills: true, whole: true,
+        name: 'Desert Crown', feature: 'free', across: 5, lines: 10, art: ['files/slots-b.webp', 2], wild: '', pays: PAYS, fills: true,
         symbols: [['c', 'Crown'], ['s', 'Scarab'], ['k', 'Black cat'], ['f', 'Falcon'], ['r', 'Ruby'], ['u', 'Jar'], ['l', 'Lotus'], ['p', 'Palm']],
         mix: 'cccc ssss kkk fff rrr uuu lll ppp', gap: 0.12, speed: 22, show: 6, sounds: ['reel', 'tick', 'chips', 'spring-low', 'gong'], tags: ['3 FREE SPINS', '10 LINES', 'FROM THE LEFT'], rain: ['crls', true],
         look: { room: '#1a1450', body: ['#19a79b', '#0a3f52'], neon: '#2ff0dc', second: '#ffc24a', reel: ['#fff6dc', '#ecca8c'], sign: 'Righteous', round: 0.2, deck: ['#1d2f6b', '#0e1538', '#05060f'], key: '#137a78', button: ['#fff3c4', '#e0962a', '#8a4a0c'], shoulder: [[-20, 535], [-20, 330], [16, 330], [16, 200], [52, 200], [52, 110], [92, 110], [92, 40]] },
-        rules: ['Three or more alike on a line pay, from the left. Three crowns give 3 free spins.', 'One symbol then fills every reel it lands on. In a round of 5 it does so for the rest of the round.'],
+        rules: ['Three or more alike on a line pay, from the left. Three crowns give 3 free spins.', 'One symbol then fills every reel it lands on.'],
       },
       bandit: {
         name: 'Wet Bandit', feature: 'grab', across: 5, lines: 10, art: ['files/slots-c.webp', 0], wild: 'b', wildReels: [1, 2, 3, 4], hot: ['b', '#3a0508', '#d0142c'], pays: PAYS,
@@ -1587,19 +1625,12 @@ export default function (plot) {
         }
         return steps
       },
-      free: (m, roll, bet, spins) => {
-        const steps = []
-        let grows = '', left = spins, says = ''
-        while (left--) {
-          const step = turn(m, roll, bet, grows), cells = where(step.grid, 'c')
-          steps.push({ ...step, ...(spins > 1 ? { spin: steps.length } : grows && { gap: 0.07, rest: 0.45 }), says })
-          if (grows || cells.length < 3 || !left && spins > 1) continue
-          const [big, name] = m.symbols[1 + Math.floor(roll() * 7)]
-          Object.assign(steps.at(-1), { big, rest: 1.3, wins: [...step.wins, { cells, pay: 0 }] })
-          grows = big; says = `${name} fills its reels`
-          if (spins === 1) left = 3
-        }
-        return steps
+      free: (m, roll, bet) => {
+        const first = turn(m, roll, bet), cells = where(first.grid, 'c')
+        if (cells.length < 3) return [first]
+        const [big, name] = m.symbols[1 + Math.floor(roll() * 7)]
+        first.wins.push({ cells, pay: 0 })
+        return [{ ...first, big, rest: 1.3 }, ...[1, 2, 3].map(i => ({ ...turn(m, roll, bet, big), gap: 0.07, rest: 0.45, says: `Free spin ${i} of 3. ${name} fills its reels` }))]
       },
       grab: (m, roll, bet) => {
         const step = turn(m, roll, bet), { grid } = step, [from] = where(grid, m.wild), others = grid.flat().filter(q => q !== m.wild)
@@ -1608,39 +1639,43 @@ export default function (plot) {
         // fresh: something to show, but no reel is filled.
         return [{ ...step, full, from, loot: where(grid, loot), fresh: [-1], wins: lineWins(m, full, bet), tells: `He grabs: ${m.symbols.find(q => q[0] === loot)[1]}` }]
       },
-      // Three coins give respins. In a round of 5 there are none: all coins stay locked, and the end pays once.
-      hold: (m, roll, bet, spins) => {
-        const prizes = ladder(bet * spins), round = spins > 1, steps = []
-        let held = [], left = spins
+      hold: (m, roll, bet, cost) => {
+        const prizes = ladder(cost), steps = []
+        let held = [], left = 1
         while (left) {
-          const spin = steps.length, more = spin && !round && { first: 0.3, gap: 0.02, rest: 0.3, says: `Respins left: ${left}` }, step = turn(m, roll, bet, '', [], round || spin ? m.lean : m.reels)
+          const more = steps.length && { first: 0.3, gap: 0.02, rest: 0.3, says: `Respins left: ${left}` }, step = turn(m, roll, bet, '', [], more ? m.lean : m.reels)
           const grid = step.grid.map((col, k) => col.map((q, r) => (held.includes(k * 3 + r) ? m.lock : q))), cells = where(grid, m.lock), n = cells.length, fresh = n > held.length
-          left = round || (n > 2 && n < prizes.length + 2 && !fresh) ? left - 1 : n < 3 || n > prizes.length + 1 ? 0 : 3
+          left = n < 3 || n > prizes.length + 1 ? 0 : fresh ? 3 : left - 1
           const pay = !left && n > 2 ? prizes[Math.min(n - 3, prizes.length - 1)] : 0
-          steps.push({ ...step, grid, held, ...more, ...(round && { spin }), wins: pay || (fresh && (round || n > 2)) ? [{ cells, pay }] : [] })
+          steps.push({ ...step, grid, held, ...more, wins: pay || (fresh && n > 2) ? [{ cells, pay }] : [] })
           held = cells.map(([k, r]) => k * 3 + r)
         }
         return steps
       },
     }
-    const play = (m, seed, bet, spins = 1) => FEATURES[m.feature](m, dice(seed), bet, spins).map(q => ({ ...q, pay: q.wins.reduce((a, w) => a + w.pay, 0) }))
+    const play = (m, seed, bet, cost) => FEATURES[m.feature](m, dice(seed), bet, cost).map(q => ({ first: 0.4, gap: m.gap, rest: 0.7, ...q, pay: q.wins.reduce((a, w) => a + w.pay, 0) }))
     const paid = steps => steps.reduce((a, q) => a + q.pay, 0)
     const LAND = 0.34, SETTLE = 0.16, GROW = 0.4
     /** The seconds these steps take. */
     const lasts = steps => steps.reduce((a, q) => a + q.first + SETTLE + q.gap * (q.stops.filter(k => k >= 0).length - 1) + (q.fresh.length ? GROW : 0) + (q.wins.length ? q.rest : 0.05), 0)
-    /** Puts spins away with what they pay, to find a go in. */
-    const stockUp = tries => { for (let i = 0; i < tries && s.pool.length < 4000; i++) { const seed = Math.floor(Math.random() * 4294967296) | 0; s.pool.push({ seed, pay: paid(play(s.m, seed, s.bet, offer().n)) }) } }
-    /** Takes spins at random until they pay exactly what was rolled, and do not take too long to show. */
+    /** Puts spins away to find a go in: none that takes too long, and no free spins that come to nothing. */
+    const stockUp = tries => {
+      for (let i = 0; i < tries && s.pool.length < 4000; i++) {
+        const seed = Math.floor(Math.random() * 4294967296) | 0, steps = play(s.m, seed, s.bet, s.bet * s.spins), pay = paid(steps)
+        if (lasts(steps) < 7.5 && (pay || !steps[0].big)) s.pool.push({ seed, pay })
+      }
+    }
+    /** Takes spins at random: winning ones until they pay exactly what was rolled, then others, each at any place in the round. */
     const findGo = () => {
-      const { n } = offer(), any = () => s.pool[Math.floor(Math.random() * s.pool.length)]
+      const { n } = offer()
+      let go = [], rest = s.coins
       for (let i = 0; i < 20000; i++) {
-        const go = Array.from({ length: s.m.whole ? 1 : n }, any)
-        if (go.reduce((a, q) => a + q.pay, 0) !== s.coins || new Set(go).size < go.length) continue
-        const steps = go.flatMap((q, spin) => play(s.m, q.seed, s.bet, n).map(step => ({ spin, first: 0.4, gap: n > 1 ? 0.07 : s.m.gap, rest: n > 1 ? 0.35 : 0.7, ...step })))
-        // Too long to show, or free spins that come to nothing.
-        if (lasts(steps) > 7.5 || (!s.coins && steps.some(q => q.big))) continue
-        s.pool = s.pool.filter(q => !go.includes(q))
-        return steps
+        const q = s.pool[Math.floor(Math.random() * s.pool.length)]
+        if (go.includes(q) || (rest ? !q.pay || q.pay > rest : q.pay)) continue
+        go.splice(Math.floor(Math.random() * (go.length + 1)), 0, q); rest -= q.pay
+        if (go.length < n) { if (rest && !s.pool.some(p => p.pay && p.pay <= rest)) { go = []; rest = s.coins } continue }
+        if (!rest) { s.pool = s.pool.filter(q => !go.includes(q)); return go.flatMap((q, spin) => play(s.m, q.seed, s.bet, s.bet * s.spins).map(step => ({ ...step, spin }))) }
+        go = []; rest = s.coins
       }
     }
 
@@ -1658,19 +1693,20 @@ export default function (plot) {
       const m = MACHINES[id], roll = dice(id.length * 71 + 5)
       loadArt(m); layers = null; pointer = null
       const stops = m.reels.map(reel => Math.floor(roll() * reel.length))
-      Object.assign(s, { m, at, wide: { ...WIDE, ...m.wide }, tall: { ...TALL, ...m.tall }, bet, five: false, pool: [], mode: 'idle', last: plot.time, steps: [], coins: 0, meter: 0, spent: 0, won: 0, result: null, demo: false, info: false, hurry: false, grab: null, pulled: -9 })
+      Object.assign(s, { m, at, wide: { ...WIDE, ...m.wide }, tall: { ...TALL, ...m.tall }, bet, spins: 5, pool: [], mode: 'idle', last: plot.time, steps: [], coins: 0, meter: 0, spent: 0, won: 0, result: null, demo: false, info: false, hurry: false, grab: null, pulled: -9 })
       s.view = m.reels.map((reel, k) => [0, 1, 2].map(r => reel[(stops[k] + r) % reel.length]))
       s.cols = stops.map(pos => ({ pos, mode: 'still' }))
-      s.line = s.free ? offer().says : 'Choose your bet, then spin. Or press − for free play'
+      s.line = s.free ? offer().says : `${offer().many} for ${offer().cost} coins. Or press − for free play`
     }
-    /** What a go is now: n spins, for cost coins in all, on this table. show: seconds until the game tells the win, at most 6. */
-    const offer = () => { const n = s.five && !s.free && TABLES[s.bet * 5] ? 5 : 1, cost = s.bet * n; return { n, cost, t: TABLES[cost], show: n > 1 ? 6 : s.m.show, says: s.free ? 'Free play: no coins, nothing to win. + plays for coins' : n > 1 ? `5 spins for ${cost} coins in all. One prize is rolled for all 5.` : `1 spin for ${cost} coins` } }
-    const change = (bet, five = s.five) => {
-      if (s.mode !== 'idle' || !TABLES[bet]) return
-      Object.assign(s, { bet, five, pool: [], steps: [], result: null, meter: 0, demo: false }); s.line = offer().says
+    /** What a go is now: n spins, for cost coins in all, on this table. show: seconds until the game tells the win. */
+    const offer = () => { const n = s.spins, cost = s.bet * n, many = `${n} spins`; return { n, cost, many, t: TABLES[cost], show: 6, says: s.free ? 'Free play: no coins, nothing to win. + plays for coins' : `${many} for ${cost} coins in all. One prize is rolled for all ${n}.` } }
+    const change = (bet, spins = s.spins) => {
+      if (s.mode !== 'idle' || !BETS.includes(bet)) return
+      if (!TABLES[bet * spins]) spins = 5
+      Object.assign(s, { bet, spins, pool: [], steps: [], result: null, meter: 0, demo: false }); s.line = offer().says
       ding('tick', 0.4)
     }
-    /** Below the lowest bet is free play: the same odds, nothing paid or won, and so no question from the game before each spin. */
+    /** Below the lowest bet is free play: the same odds, nothing paid or won, and no question. */
     const nextBet = by => {
       if (s.mode !== 'idle') return
       if (s.free ? by > 0 : by < 0 && s.bet === BETS[0]) { s.free = !s.free; change(s.bet) } else if (!s.free) change(BETS[BETS.indexOf(s.bet) + by])
@@ -1680,12 +1716,12 @@ export default function (plot) {
     const WHY = { no: 'No bet placed.', short: 'Not enough coins.', till: 'The house is refilling. Nothing was paid.', enough: 'You have won all you may this hour.', soon: 'One moment, then spin again.', where: 'Stand on the plot to play.' }
     const spin = () => {
       if (!s.m || s.info) return
-      if (s.mode === 'play') { s.hurry = true; return }
+      s.pressed = s.clock
+      if (s.mode === 'play') { s.held = true; if (s.stage === 'wait') startStep(s.i + 1); else s.hurry = true; return }
       if (s.mode !== 'idle' || shut()) return
       const { t, says, show } = offer(), asked = s.asked = {}
-      s.pressed = s.clock
       if (typeof plot.draw !== 'function') { s.line = 'Reload the page to play.'; return }
-      // Once the game has said that this is the owner, he gets spins to look at: nothing is paid or won.
+      // The owner gets spins to look at: nothing is paid or won.
       const demo = () => { let u = Math.random() * 100; begin((t.odds.find(o => (u -= o[1]) < 0) ?? t.odds.at(-1))[0], true) }
       if (s.free || s.owner) return demo()
       s.mode = 'ask'; s.result = null; s.line = says
@@ -1696,9 +1732,13 @@ export default function (plot) {
         s.mode = 'idle'; s.line = WHY[r.why] ?? 'No spin this time.'
       }, { show })
     }
+    /** The game tells the prize of a round after 6 seconds, whatever is still to come. */
+    const told = () => s.mode === 'play' && offer().n > 1 && plot.time > s.due + 0.4
+    const allIn = () => told() && s.meter >= s.coins
+    const nextRound = () => { finish(); spin() }
     const noCoins = () => (s.free ? 'FREE PLAY' : 'DEMO')
     const begin = (coins, demo) => {
-      Object.assign(s, { mode: 'find', steps: [], coins, demo, meter: 0, line: demo ? noCoins() : 'Good luck', pulled: s.clock, hurry: false, due: plot.time + offer().show - 0.4 })
+      Object.assign(s, { mode: 'find', steps: [], result: null, held: false, coins, demo, meter: 0, line: demo ? noCoins() : 'Good luck', pulled: s.clock, due: plot.time + offer().show - 0.4 })
       if (!demo) s.spent += offer().cost
       s.cols = s.cols.map(c => ({ ...c, mode: 'run', from: s.clock, stop: Infinity }))
       ding('lever', 0.6); ding(s.m.sounds[0], 0.45)
@@ -1706,9 +1746,10 @@ export default function (plot) {
     const startStep = i => {
       const step = s.steps[i]
       let n = 0
-      // What is left goes faster when it would end after the game has told the win.
-      Object.assign(s, { i, mode: 'play', stage: 'reels', since: s.clock, rate: Math.max(1, lasts(s.steps.slice(i)) / Math.max(0.2, s.due - plot.time)) })
-      s.line = [offer().n > 1 && `Spin ${step.spin + 1} of 5`, step.says].filter(Boolean).join('. ') || s.line
+      if (step.spin !== s.steps[i - 1]?.spin) s.hurry = false
+      // A spin alone has to end before the game tells the win.
+      Object.assign(s, { i, mode: 'play', stage: 'reels', since: s.clock, rate: offer().n > 1 ? 1.4 : Math.max(1, lasts(s.steps.slice(i)) / Math.max(0.2, s.due - plot.time)) })
+      s.line = [offer().n > 1 && `Spin ${step.spin + 1} of ${offer().n}`, step.says].filter(Boolean).join('. ') || s.line
       s.cols = s.cols.map((c, k) => {
         if (step.stops[k] < 0) return { pos: 0, mode: 'still' }
         return { pos: c.pos, reel: step.reels[k], mode: 'run', from: i ? s.clock : c.from, stop: s.clock + step.first + step.gap * n++, target: step.stops[k] }
@@ -1716,10 +1757,14 @@ export default function (plot) {
       if (i) ding(s.m.sounds[0], 0.35)
     }
     const finish = () => {
+      if (!s.result) award()
+      s.mode = 'idle'
+      s.line = `${s.demo ? `${noCoins()}  ` : ''}${s.result.name}${s.coins ? `: ${s.coins} coins${s.result.big || s.free ? '' : ', what you paid'}` : ''}`
+    }
+    const award = () => {
       const { t, cost } = offer(), name = t.odds.find(o => o[0] === s.coins)[2]
       if (!s.demo) s.won += s.coins
-      Object.assign(s, { mode: 'idle', hurry: false, meter: s.coins, result: { coins: s.coins, name, at: s.clock, big: s.coins > cost } })
-      s.line = `${s.demo ? `${noCoins()}  ` : ''}${name}${s.coins ? `: ${s.coins} coins${s.coins > cost || s.free ? '' : ', what you paid'}` : ''}`
+      Object.assign(s, { meter: s.coins, result: { coins: s.coins, name, at: s.clock, big: s.coins > cost } })
       if (s.coins === 100 || s.coins >= cost * 10) { ding(s.m.sounds[4], 0.7); ding('level-up', 0.6) } else if (s.coins > cost) ding('coins', 0.6)
     }
     const tick = () => {
@@ -1756,8 +1801,10 @@ export default function (plot) {
       } else if (s.stage === 'grow' && been > GROW) {
         s.view = step.full; to('wins')
       } else if (s.stage === 'wins' && been > (step.wins.length ? step.rest : 0.05)) {
-        if (s.i + 1 < s.steps.length) startStep(s.i + 1); else finish()
+        const next = s.steps[s.i + 1]
+        if (!next) finish(); else if (next.spin === step.spin || s.hurry || s.held) startStep(s.i + 1); else s.stage = 'wait'
       }
+      if (s.stage === 'wait' && allIn() && !s.result) award()
     }
     const scored = step => { s.meter += step.pay; if (step.wins.length) ding(s.m.sounds[step.pay ? 2 : 3], 0.4) }
 
@@ -1896,7 +1943,7 @@ export default function (plot) {
     }
     /** What every number of locked coins pays. */
     const drawLadder = (c, L, m) => {
-      const [x, y, w, h] = L.side, prizes = ladder(offer().cost), many = prizes.length, step = s.steps[s.i]
+      const [x, y, w, h] = L.side, prizes = ladder(s.bet * s.spins), many = prizes.length, step = s.steps[s.i]
       const locked = step ? s.cols.flatMap((col, k) => [0, 1, 2].filter(r => (col.mode === 'still' ? s.view[k][r] === m.lock : step.held.includes(k * 3 + r)))).length : 0
       prizes.forEach((coins, i) => {
         const past = Math.min(locked, many + 2) - 3 - i, name = ['GRAND', 'MAJOR', 'MINI'][many - 1 - i] ?? 'COINS'
@@ -1909,7 +1956,7 @@ export default function (plot) {
     /** The lines that paid: all together first, then one after the other. */
     const drawWins = (c, L) => {
       // At rest the last grid is on the reels, so only a win on that one can be shown.
-      const live = s.mode === 'play' && s.stage === 'wins', step = live ? s.steps[s.i] : s.mode === 'idle' && s.result?.coins ? s.steps.at(-1) : null
+      const live = s.mode === 'play' && (s.stage === 'wins' || s.stage === 'wait'), step = live ? s.steps[s.i] : s.mode === 'idle' && s.result?.coins ? s.steps.at(-1) : null
       if (!step?.wins.length) return
       const { across, lines, look } = s.m, [x, y, w, h] = L.reels, cw = w / across, ch = h / 3, since = live ? 0 : s.clock - s.result.at
       const shown = since < 1.4 ? step.wins : [step.wins[Math.floor((since - 1.4) / 1.1) % step.wins.length]]
@@ -1928,7 +1975,7 @@ export default function (plot) {
       c.restore()
       if (live && step.big) {
         plate(c, [x + w / 2 - 190, y + 14, 380, h - 28], 24, look.deck[1], 5); symbol(c, s.m, step.big, x + w / 2, y + h * 0.44, h * 0.72 * Math.min(1, (s.clock - s.since) / 0.3))
-        text(c, offer().n > 1 ? 'FILLS ITS REELS' : '3 FREE SPINS', x + w / 2, y + h - 50, 40, look.second)
+        text(c, '3 FREE SPINS', x + w / 2, y + h - 50, 40, look.second)
       } else if (shown.length === 1 && shown[0].pay) {
         const q = shown[0], [px, py] = middle(L, q.cells.at(-1)[0], q.cells.at(-1)[1])
         plate(c, [px - 34, py + ch * 0.2, 68, 36], 18, INK, 0); text(c, `+${q.pay}`, px, py + ch * 0.2 + 19, 26, '#ffe08a')
@@ -1959,10 +2006,10 @@ export default function (plot) {
     }
     const over = ([x, y, w, h]) => pointer && pointer[0] >= x && pointer[0] <= x + w && pointer[1] >= y && pointer[1] <= y + h
     const drawDeck = (c, L, m) => {
-      const { look } = m, { n, says } = offer(), net = s.won - s.spent, busy = s.mode !== 'idle'
+      const { look } = m, { n, cost, many, says } = offer(), round = s.mode === 'play' && n > 1, left = round && n - 1 - s.steps[s.i].spin, net = s.won - s.spent, busy = s.mode !== 'idle'
       const box = ([x, y, w, h], head, value, colour) => { text(c, head, x + w / 2, y + 22, 17, '#c99bb4', { most: w - 12 }); text(c, value, x + w / 2, y + h * 0.65, 40, colour, { most: w - 20 }) }
       const count = s.result?.big ? Math.round(s.meter * Math.min(1, (s.clock - s.result.at) / 0.9)) : s.meter
-      box(L.bet, n > 1 ? 'BET, 5 TIMES' : 'BET', s.free ? 'FREE' : String(s.bet), '#ffd76a'); box(L.win, s.demo ? s.free ? 'FREE WIN' : 'DEMO WIN' : 'WIN', String(count), count ? '#7dffb0' : '#5d7a68')
+      box(L.bet, n > 1 ? `BET, ${n} TIMES` : 'BET', s.free ? 'FREE' : String(s.bet), '#ffd76a'); box(L.win, s.demo ? s.free ? 'FREE WIN' : 'DEMO WIN' : 'WIN', String(count), count ? '#7dffb0' : '#5d7a68')
       box(L.visit, 'THIS VISIT', net > 0 ? `+${net}` : net < 0 ? `\u2212${-net}` : '0', net > 0 ? '#7dffb0' : net < 0 ? '#ff9aa8' : '#d8c6d0')
       const key = (b, label, fn, on, off) => {
         const [x, y, w, h] = b
@@ -1972,12 +2019,15 @@ export default function (plot) {
         text(c, label, x + w / 2, y + h / 2, label.length > 1 ? 23 : 52, on ? INK : CREAM, { most: w - 12 }); c.globalAlpha = 1; taps.push({ box: b, fn })
       }
       key(L.less, '\u2212', () => nextBet(-1), false, busy || s.free); key(L.more, '+', () => nextBet(1), false, busy || !s.free && s.bet === BETS.at(-1))
-      key(L.five, '5 SPINS', () => { if (!s.free && TABLES[s.bet * 5]) change(s.bet, !s.five) }, n > 1, busy || s.free || !TABLES[s.bet * 5])
+      const ways = ROUNDS.filter(k => TABLES[s.bet * k])
+      if (round) { plate(c, L.five, 12, '#050104'); box(L.five, 'SPINS LEFT', String(left), '#ffffff') } else key(L.five, many.toUpperCase(), () => change(s.bet, ways[(ways.indexOf(n) + 1) % ways.length]), true, busy)
       const [ox, oy, high, wide] = L.cost
-      text(c, s.owner && !s.free ? 'DEMO, no coins: an owner cannot win from his own till' : says, ox, oy, high, '#ffd76a', { most: wide })
+      if (allIn()) key([L.less[0], L.less[1], L.five[0] - L.less[0] - 8, L.less[3]], 'NEXT ROUND', nextRound, true)
+      if (told() && s.coins) for (const [part, ink] of [[1, '#050104'], [s.meter / s.coins, '#1fae62']]) { c.fillStyle = ink; c.fillRect(ox - wide / 2, oy - high / 2, wide * part, high) }
+      text(c, told() && s.coins ? `${s.meter} OF ${s.coins}` : s.owner && !s.free ? 'DEMO, no coins: an owner cannot win from his own till' : says, ox, oy, high, '#ffd76a', { most: wide })
       key(L.info, 'INFO', () => { if (!busy) s.info = true }); key(L.quick, 'QUICK', () => { s.quick = !s.quick }, s.quick)
       // The big button: lit while it waits for you, down while it is pressed.
-      const [x, y, rx, ry] = L.spin, down = s.clock - s.pressed < 0.14 || busy ? 7 : 0, glow = busy || shut() ? 0 : 0.5 + 0.5 * Math.sin(s.clock * 4)
+      const [x, y, rx, ry] = L.spin, rests = (busy && !round) || (!busy && shut()), down = s.clock - s.pressed < 0.14 || rests ? 7 : 0, glow = rests ? 0 : 0.5 + 0.5 * Math.sin(s.clock * 4)
       const oval = (ox, oy, a, b) => { c.beginPath(); c.ellipse(ox, oy, a, b, 0, 0, TURN) }
       oval(x, y + 12, rx + 10, ry + 8); c.fillStyle = gold(c, y - ry, y + ry + 20); c.fill()
       oval(x, y + 11, rx, ry); c.fillStyle = look.deck[2]; c.fill()
@@ -1985,12 +2035,13 @@ export default function (plot) {
       const g = c.createRadialGradient(x - rx * 0.3, y - ry * 0.5 + down, 6, x, y + down, rx)
       look.button.forEach((colour, i) => g.addColorStop(i / 2, colour))
       oval(x, y + down, rx, ry); c.fillStyle = g; c.fill()
-      if (busy || shut()) { c.fillStyle = 'rgba(12,2,8,0.45)'; c.fill() }
+      if (rests) { c.fillStyle = 'rgba(12,2,8,0.45)'; c.fill() }
       oval(x, y + down - ry * 0.45, rx * 0.66, ry * 0.3); c.fillStyle = 'rgba(255,255,255,0.2)'; c.fill()
-      text(c, s.mode === 'play' ? 'FASTER' : busy ? '...' : 'SPIN', x, y + down + 2, ry * (s.mode === 'play' ? 0.5 : 0.72), '#ffffff')
+      text(c, s.mode === 'play' && !round ? 'FASTER' : rests && busy ? '...' : 'SPIN', x, y + down - ry * 0.12, ry * 0.68, '#ffffff', { most: rx * 1.5 })
+      if (!s.free) text(c, round ? `${left} LEFT` : `${cost} COINS`, x, y + down + ry * 0.52, ry * 0.32, '#ffffff')
       taps.push({ box: [x - rx, y - ry, rx * 2, ry * 2 + 14], fn: spin })
       const [lx, ly] = L.line
-      text(c, s.line, lx, ly, L.tall ? 30 : 21, s.result?.big ? '#ffe08a' : CREAM, { most: L.reels[2] })
+      text(c, !told() ? s.line : s.meter < s.coins ? `ROUND PRIZE ${s.coins}. SPIN TO COLLECT IT` : `${s.coins ? `ROUND PRIZE ${s.coins} IS IN` : 'NO PRIZE THIS ROUND'}. THE SPINS LEFT WIN NOTHING`, lx, ly, L.tall ? 30 : 21, s.result?.big ? '#ffe08a' : CREAM, { most: L.reels[2] })
     }
     const drawShut = (c, L) => {
       const [x, y, w, h] = L.reels, mid = x + w / 2, r = Math.min(w, h * 1.6) * 0.42
@@ -2019,10 +2070,10 @@ export default function (plot) {
     }
     /** What every symbol pays, the lines, and the true odds. */
     const drawInfo = (c, L, m) => {
-      const { tall } = L, { n: spins, cost, t } = offer(), back = t.odds.reduce((a, [n, p]) => a + n * p, 0) / cost
+      const { tall } = L, { n: spins, cost, many, t } = offer(), back = t.odds.reduce((a, [n, p]) => a + n * p, 0) / cost
       c.fillStyle = 'rgba(8,1,6,0.94)'; c.fillRect(0, 0, L.W, L.H)
       text(c, m.name, L.W / 2, 46, 44, m.look.neon, { font: fonts[m.look.sign] })
-      const list = m.lock ? ladder(cost).map((n, i) => [m.lock, `${i + 3} locked`, n]) : m.symbols.filter(q => m.pays[q[0]]).map(q => [...q, ...m.pays[q[0]].map(n => worth(s.bet, n))]), x0 = tall ? 40 : 50, y0 = tall ? 130 : 128, step = m.lock ? 52 : tall ? 74 : 60
+      const list = m.lock ? ladder(s.bet * s.spins).map((n, i) => [m.lock, `${i + 3} locked`, n]) : m.symbols.filter(q => m.pays[q[0]]).map(q => [...q, ...m.pays[q[0]].map(n => worth(s.bet, n))]), x0 = tall ? 40 : 50, y0 = tall ? 130 : 128, step = m.lock ? 52 : tall ? 74 : 60
       text(c, `COINS FOR ${m.lock ? '3 OR MORE' : m.across > 3 ? '3, 4 AND 5' : '3 ALIKE'}, AT ${s.bet} A SPIN`, x0, y0 - 38, 20, SAND, { align: 'left' })
       list.forEach(([letter, name, ...pays], i) => {
         const y = y0 + 12 + i * step
@@ -2038,12 +2089,12 @@ export default function (plot) {
         c.fillStyle = LINE_INK[i]; rows.forEach((r, k) => c.fillRect(bx + k * 18, by + r * 17, 16, 15))
       })
       const ox = tall ? 440 : 880, right = tall ? 680 : 1230
-      text(c, `CHANCES, ${spins > 1 ? '5 SPINS' : '1 SPIN'} FOR ${cost} COINS`, ox, y0 - 38, 20, SAND, { align: 'left', most: right - ox })
+      text(c, `CHANCES, ${many.toUpperCase()} FOR ${cost} COINS`, ox, y0 - 38, 20, SAND, { align: 'left', most: right - ox })
       t.odds.forEach(([n, p, name], i) => {
         const y = y0 + i * (tall ? 46 : 40)
         text(c, n ? `${name}, ${n}` : name, ox, y, 21, CREAM, { align: 'left' }); text(c, `${p}%`, right, y, 21, '#ffd76a', { align: 'right' })
       })
-      const notes = [...m.rules, `Over a very long time this machine pays back ${back.toFixed(0)}% of what is bet. The house keeps the rest.`, `The game first rolls one prize${spins > 1 ? ' for all 5 spins together' : ''}. The reels then show exactly that.`]
+      const notes = [...m.rules, `Over a very long time this machine pays back ${back.toFixed(0)}% of what is bet. The house keeps the rest.`, `The game first rolls one prize${spins > 1 ? ` for all ${spins} spins together` : ''}. The reels then show exactly that.`]
       const ry = tall ? 890 : 566
       notes.forEach((line, i) => text(c, line, x0, ry + i * (tall ? 42 : 31), 20, '#e8cfdc', { align: 'left', most: L.W - (tall ? 80 : 340) }))
       const b = tall ? [230, 1130, 260, 84] : [1020, 610, 210, 74]
@@ -2072,17 +2123,18 @@ export default function (plot) {
       if (!s.m || !s.fit) return
       const { L, k, W, H } = s.fit
       if (e.at) pointer = [(e.at[0] - (W - L.W * k) / 2) / k, (e.at[1] - (H - L.H * k) / 2) / k]
+      if (!e.down && e.key !== 'move') s.held = false
       if (e.down && (e.key === 'use' || e.key === 'jump')) { if (s.info) s.info = false; else spin(); return }
-      if (e.down && (e.key === 'left' || e.key === 'right')) return nextBet(e.key === 'left' ? -1 : 1)
+      if (e.down && (e.key === 'left' || e.key === 'right')) return allIn() ? nextRound() : nextBet(e.key === 'left' ? -1 : 1)
       if (e.key !== 'fire') return
       // The arm is pulled down, or only tapped.
-      if (!e.down) { const pull = s.pull, held = s.grab; s.grab = null; if (!held) return; s.pulled = s.clock - 0.16; if (pull > 0.45 || pull < 0.05) spin(); return }
+      if (!e.down) { const pull = s.pull, held = s.grab; s.grab = null; if (!held) return; s.pulled = s.clock - 0.16; if (pull > 0.45 || pull < 0.05) spin(); s.held = false; return }
       const hit = e.at && [...taps].reverse().find(q => over(q.box))
-      if (hit?.lever && s.mode === 'idle') { s.grab = pointer; ding('tick', 0.5) } else hit?.fn()
+      if (hit?.lever && (s.mode === 'idle' || s.stage === 'wait')) { s.grab = pointer; ding('tick', 0.5) } else hit?.fn()
     }
     /** They stood up. A spin that still turned is paid already: say what it was. */
     const leave = () => {
-      if ((s.mode === 'play' || s.mode === 'find') && !s.demo) plot.say(`Your last ${offer().n > 1 ? '5 spins' : 'spin'} ${s.coins ? `paid ${s.coins} coins` : 'did not win'}.`, 4)
+      if ((s.mode === 'play' || s.mode === 'find') && !s.demo) plot.say(`Your last ${offer().many} ${s.coins ? `paid ${s.coins} coins` : 'did not win'}.`, 4)
       s.mode = 'idle'; s.m = null; s.grab = null
     }
     return { sit, draw, press, leave, MACHINES, TABLES, ladder, play, paid, state: s }
@@ -2112,15 +2164,14 @@ export default function (plot) {
   for (const s of [-1, 1]) box(s < 0 ? -7.5 : 6.75, 0, -6.65, s < 0 ? -6.75 : 7.5, 1.4, 0.05, { solid: true, opacity: 0 })
   ;['flamingo', 'vault', 'desert', 'citrus', 'bandit', 'citrus', 'bandit', 'flamingo', 'vault', 'desert'].forEach((id, i) => stool(id, i < 5 ? -1 : 1, 0, -0.4 - i % 5 * 1.45))
   // The high limit room: the same machines, from 20 coins.
-  words('HIGH LIMIT', [0, LEVEL.vip + 2.35, 1.4], { size: 0.2, color: PINK, glow: 2.4 })
   model('files/slots-vip.glb', [0, LEVEL.vip, 0])
   box(-6.75, LEVEL.vip, -6.75, -6, LEVEL.vip + 1.4, -0.75, { solid: true, opacity: 0 })
   ;['desert', 'vault', 'bandit', 'flamingo'].forEach((id, i) => stool(id, -1, LEVEL.vip, -1.2 - i * 1.7, 20))
   // The big screen in the club, from the sofa.
   words('WET BANDIT', [-1.4, LEVEL.club + 1.95, -11.25], { size: 0.46, color: '#ff2a3c', glow: 3 })
-  pad(-1.4, LEVEL.club, -6.6, 3.8, 1.6, 2.6).use('play Wet Bandit', () => sitSlot('bandit', 2, [-1.4, LEVEL.club, -5.9], [-1.4, LEVEL.club + 1.9, -11.05], 40), { reach: 2.1 })
+  pad(-1.4, LEVEL.club, -6.6, 3.8, 1.6, 2.6).use('play Wet Bandit', () => sitSlot('bandit', 5, [-1.4, LEVEL.club, -5.9], [-1.4, LEVEL.club + 1.9, -11.05], 40), { reach: 2.1 })
   // ---------------------------------------------------------------- Darts
-  // The board on the screen has the rings of a real one. Places on it are in its own millimetres from the middle: x to the right, y up.
+  // The board has the rings of a real one. Places on it are in millimetres from its middle, x to the right, y up.
   const BOARD = { y: LEVEL.club + 1.75, z: 1, order: [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5] }
   model('files/dartboard.glb', [8.685, BOARD.y, BOARD.z], { turn: -90 })
   /** What a dart at x, y scores. The inner bull is a double for a checkout. */
@@ -2134,7 +2185,7 @@ export default function (plot) {
     if (r >= 99 && r <= 107) return { pts: n * 3, name: `T${n}`, n }
     return { pts: n, name: `${n}`, n }
   }
-  // East club wall (inner face x=8.7): the posts to play darts and pool at.
+  // The east wall of the club: the posts for darts and pool.
   const WALL_X = 8.52
   const best = key => Number(plot.kept(key)) || 0
   const GAMES = [
@@ -2143,7 +2194,7 @@ export default function (plot) {
     { name: 'first to bullseye', key: 'darts.bull', how: ['HIT THE RED MIDDLE'] },
     { name: 'around the world', key: 'darts.world', how: ['HIT 1 TO 20', 'THEN THE BULL'] },
   ]
-  // left: points to go. target: the next number round the world. hold: since when the player has been aiming. next: when the turn is cleared.
+  // left: points to go. target: the next number round the world. hold: since when the player aims. next: when the turn is cleared.
   const dg = { mode: 'off', game: GAMES[0], left: 0, start: 0, target: 1, n: 0, hits: [], bust: false, end: '', hold: 0, fly: null, next: 0, until: 0 }
   const dartPtr = { x: 0, y: 0 }
   const dartSound = (name, volume) => sound(name, [8.6, BOARD.y, BOARD.z], volume)
@@ -2157,10 +2208,10 @@ export default function (plot) {
   const dartShow = () => dartStand.set({ visible: OPEN.darts })
   const dartStand = post(WALL_X, LEVEL.club, -0.2, WHITE)
   dartStand.use('play darts', () => plot.choose('Play darts', GAMES.map(g => g.name), i => { if (i >= 0) beginSolo(GAMES[i]) }), { reach: 1.6 })
-  /** Where a dart let go now would land. The hand sways: most in a quick jab, least from half a second to two seconds of holding, and then
-   *  the arm tires. It is the same for a mouse, a finger and E, and the dart lands where the cross is: there is no luck in it. */
+  /** Where a dart let go now lands: where the cross is, without luck, the same for mouse, finger and E. The hand sways most in a quick jab,
+   *  least from half a second to two seconds, and then the arm tires. */
   const dartAt = () => {
-    const t = plot.time, held = dg.hold ? t - dg.hold : 0, sway = 3.5 + 11 * Math.max(0, 1 - held / 0.5) + 5 * Math.max(0, Math.min(2, held - 2))
+    const t = plot.time, held = dg.hold ? t - dg.hold : 0, sway = 5.4 + 11 * Math.max(0, 1 - held / 0.5) + 5 * clamp(held - 2, 0, 2)
     return [dartPtr.x + sway * Math.sin(t * 2.3), dartPtr.y + sway * Math.cos(t * 3.1)]
   }
   const landed = (x, y) => {
@@ -2173,10 +2224,7 @@ export default function (plot) {
       won = now === 0 && !!h.dbl
       dg.bust = !won && now < 2
       dg.left = dg.bust ? dg.start : now
-    } else if (dg.game.key === 'darts.world') {
-      if (h.n === want) dg.target++
-      won = dg.target > 21
-    }
+    } else if (dg.game.key === 'darts.world') won = (dg.target += h.n === want) > 21
     if (won) {
       const record = best(dg.game.key), better = !record || dg.n < record
       if (better) plot.keep(dg.game.key, dg.n)
@@ -2202,8 +2250,8 @@ export default function (plot) {
     }
   }
   // ---------------------------------------------------------------- Pool
-  // The table's own terms: x across, z along, metres from its middle. Ball 0 is the cue ball. 1-7 solids, 8 black, 9-15 stripes.
-  // The cloth is that of a 9-foot table. The balls are bigger than real ones, and the pockets with them, so that their numbers can be read on a phone.
+  // x across and z along the table, in metres from its middle. Ball 0 is the cue ball, 1-7 solids, 8 black, 9-15 stripes.
+  // The cloth of a 9-foot table. Balls and pockets are bigger than real ones: their numbers can be read on a phone.
   const T = { x: 5.4, z: -2.55, y: LEVEL.club + 0.82, hw: 0.65, hl: 1.3, r: 0.05 }
   model('files/pool-table.glb', [T.x, LEVEL.club, T.z])
   const racked = plot.model('files/rack.glb', { at: spot([T.x, T.y, T.z]), turn: [0, quarter, 0] })
@@ -2215,9 +2263,10 @@ export default function (plot) {
   const COLOURS = [WHITE, '#ffc91f', '#2d6bff', '#e53935', '#7b3cff', '#ff7a1a', '#1fa84a', '#8b1a2a', '#15151a', '#ffc91f', '#2d6bff', '#e53935', '#7b3cff', '#ff7a1a', '#1fa84a', '#8b1a2a']
   const POCKETS = [-1, 1].flatMap(k => [[k * T.hw, -T.hl], [k * (T.hw + 0.03), 0], [k * T.hw, T.hl]])
   const poolLabel = label([T.x, LEVEL.club + 3.22, T.z + T.hl + 0.58], { size: 0.13 })
-  // from: how far the press began from the cue ball, -1 for no press. far: how far it is now. charge: since when E is held. turn: the arrow that is held.
+  // from: how far from the cue ball the press began, or -1. far: how far it is now. charge: since when E is held. turn: the arrow held.
   const pg = { mode: 'off', balls: [], was: [], group: 0, shots: 0, first: 0, note: '', angle: 0, from: -1, far: 0, charge: 0, turn: 0, rolling: false, left: 0, until: 0 }
   const groupOf = i => (i >= 1 && i <= 7 ? 1 : i >= 9 ? 2 : 0)
+  const ballAt = b => [T.x + b.x, T.y, T.z + b.z]
   const gName = g => (g === 1 ? 'SOLIDS' : g === 2 ? 'STRIPES' : 'OPEN TABLE')
   /** Whether this group was cleared, so that the 8 is next. */
   const cleared = (g, gone) => !!g && gone.every((is, i) => is || groupOf(i) !== g)
@@ -2229,8 +2278,8 @@ export default function (plot) {
   const stopPool = () => { pg.mode = 'off'; pg.rolling = false }
   const poolShow = () => poolLabel(best('pool.best') ? `8-ball best: ${best('pool.best')} shots` : '8-ball: your first pot is your group, then the 8')
 
-  // How the balls run. Cloth slows a ball a little at any speed and more at a high one, a cushion gives back three quarters, and a full
-  // break leaves at 8 metres a second. STEP is always the same, so that a shot is the same at 60, 144 and 240 pictures a second.
+  // Cloth slows a ball a little, and more at speed. A cushion gives back three quarters. A full break leaves at 8 metres a second.
+  // STEP never changes, so a shot is the same at 60, 144 and 240 pictures a second.
   const STEP = 1 / 480, SOFTEST = 0.08
   const roll = () => {
     let moving = false
@@ -2243,7 +2292,7 @@ export default function (plot) {
       const ax = Math.abs(b.x), az = Math.abs(b.z)
       if (ax > T.hw - 0.01 || az > T.hl - 0.01 || Math.hypot(T.hw - ax, T.hl - az) < 0.105) {
         b.in = true; b.vx = b.vz = 0
-        sound('drop', [T.x + b.x, T.y, T.z + b.z], i ? 0.5 : 0.3)
+        sound('drop', ballAt(b), i ? 0.5 : 0.3)
         continue
       }
       // No cushion at the mouth of a pocket.
@@ -2258,16 +2307,15 @@ export default function (plot) {
       if (closing <= 0) continue
       const bump = closing * 0.97
       a.vx -= nx * bump; a.vz -= nz * bump; b.vx += nx * bump; b.vz += nz * bump
-      if (!i && !pg.first) { pg.first = j; sound('hit', [T.x + b.x, T.y, T.z + b.z], Math.min(0.7, 0.15 + closing * 0.1)) }
+      if (!i && !pg.first) { pg.first = j; sound('hit', ballAt(b), Math.min(0.7, 0.15 + closing * 0.1)) }
     }
     return moving
   }
-  /** power 0 to 1. The square of it leaves room for soft shots. */
   const strike = power => {
     const c = pg.balls[0], v = 0.3 + 7.7 * power * power
     c.vx = Math.sin(pg.angle) * v; c.vz = Math.cos(pg.angle) * v
     Object.assign(pg, { rolling: true, was: pg.balls.map(b => b.in), first: 0, left: 0, note: '', from: -1, charge: 0 })
-    sound('tick', [T.x + c.x, T.y, T.z + c.z], 0.3 + power * 0.4)
+    sound('tick', ballAt(c), 0.3 + power * 0.4)
   }
   /** Back on its spot, or beside it when another ball is there. */
   const respot = i => {
@@ -2293,7 +2341,7 @@ export default function (plot) {
     if (eightIn && !onBreak) return endRack(last && !foul, last && !foul ? `YOU WIN IN ${pg.shots} SHOTS.` : last ? 'FOUL ON THE 8: YOU LOSE.' : 'THE 8 WENT DOWN TOO SOON.')
     if (eightIn) { respot(8); pg.note = 'THE 8 IS BACK ON ITS SPOT' }
     if (foul) { pg.note = cueIn ? 'FOUL: THE WHITE BALL WENT IN' : pg.first ? 'FOUL: HIT YOUR OWN BALLS FIRST' : 'FOUL: YOU HIT NOTHING'; return }
-    const solid = [1, 2, 3, 4, 5, 6, 7].some(fresh), stripe = [9, 10, 11, 12, 13, 14, 15].some(fresh)
+    const [solid, stripe] = [1, 2].map(k => pg.balls.some((b, i) => groupOf(i) === k && fresh(i)))
     if (!g && solid !== stripe) { pg.group = solid ? 1 : 2; pg.note = solid ? 'YOU ARE SOLIDS: 1 TO 7, THEN THE 8' : 'YOU ARE STRIPES: 9 TO 15, THEN THE 8' }
   }
   const playPool = dt => {
@@ -2301,12 +2349,12 @@ export default function (plot) {
     pg.left = Math.min(pg.left + dt, 0.1)
     while (pg.left >= STEP) { pg.left -= STEP; if (!roll()) return settle() }
   }
-  /** How hard the shot would be if it were let go now, 0 to 1. The press pulls the cue back; holding E swings the power up and down. */
+  /** How hard a shot let go now would be, 0 to 1. The press pulls the cue back; holding E swings the power up and down. */
   const poolPull = () => {
     if (pg.charge) { const u = (plot.time - pg.charge) * 0.7 % 2; return u < 1 ? u : 2 - u }
-    return pg.from < 0 ? 0 : Math.max(0, Math.min(1, (pg.far - pg.from) / 0.45))
+    return pg.from < 0 ? 0 : clamp((pg.far - pg.from) / 0.45)
   }
-  /** The mouse or the finger holds the end of the cue: it points from there through the cue ball. A tap or a short drag shoots nothing. */
+  /** The mouse or finger holds the end of the cue, which points through the cue ball. A tap or a short drag shoots nothing. */
   const poolInput = (e, W, H) => {
     if (e.key === 'left' || e.key === 'right') { pg.turn = !e.down ? 0 : e.key === 'left' ? 1 : -1; return }
     const press = e.key === 'fire', cue = pg.balls[0]
@@ -2324,25 +2372,23 @@ export default function (plot) {
     pg.from = -1; pg.charge = 0
     if (power > SOFTEST) strike(power)
   }
-  const poolStand = post(WALL_X, LEVEL.club, -2.05, WHITE)
-  poolStand.set({ visible: OPEN.pool })
   if (OPEN.pool) {
-    poolStand.use('play 8-ball', () => { rack(); openScreen('pool', 'POOL') }, { reach: 1.6 })
+    post(WALL_X, LEVEL.club, -2.05, WHITE).use('play 8-ball', () => { rack(); openScreen('pool', 'POOL') }, { reach: 1.6 })
     words('8-BALL  free play', [8.35, LEVEL.club + 1.05, -1.2], { size: 0.09, turn: -90 })
   }
-  // ---------------------------------------------------------------- Roulette and 21, each on a full screen of its own. Free play.
-  // They use practice chips, which last for this visit: they are not coins, cannot be bought and win nothing, and both screens say so.
+  // ---------------------------------------------------------------- Roulette and 21, each on a full screen of its own. Free play,
+  // with practice chips that last for this visit: they are not coins and win nothing, and both screens say so.
   const REDS = new Set([1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36])
   const WHEEL = [0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26]
-  const R = { x: -5.2, z: -4.2, y: LEVEL.tables + 0.82, hw: 0.58, hl: 1.25 }
+  const R = { x: -5.2, z: -4.2, y: LEVEL.tables + 0.82 }
   const rouTable = model('files/roulette-table.glb', [R.x, LEVEL.tables, R.z])
   const rouWheel = model('files/roulette-wheel.glb', [R.x, R.y, R.z + 0.78])
   const rouBall = made.ball({ size: [0.045, 0.045, 0.045], color: WHITE, glow: 2.2, visible: false })
-  const rouStand = post(-7.55, LEVEL.tables, -2.8, GOLD)
+  const rouStand = model('files/stand-gold.glb', [-7.55, LEVEL.tables, -2.8])
   const rouLabel = label([R.x, LEVEL.tables + 2.12, R.z], { size: 0.12, turn: 90 })
   const FELT = '#0b4a30', FELT2 = '#0f5c3c', INK = '#0a0a10', RED = '#c8202f', BLACK = '#17171f', GREEN = '#128a4a'
-  const START_CHIPS = 1000, CHIPS = [[5, '#c8202f'], [25, '#128a4a'], [100, '#24242e'], [500, '#6b35b8']]
-  const purse = { chips: START_CHIPS, pick: 25 }
+  const CHIPS = [[5, '#c8202f'], [25, '#128a4a'], [100, '#24242e'], [500, '#6b35b8']]
+  const purse = { chips: 1000, pick: 25 }
   let lettering = 'Arial, sans-serif'
   if (typeof plot.font === 'function') plot.font('Righteous', family => { if (family) lettering = `${family}, Arial, sans-serif` })
   // What can be pressed on the screen now: drawing it lists it. main: what E does.
@@ -2354,6 +2400,10 @@ export default function (plot) {
     c.arcTo(b.x + b.w, b.y, b.x + b.w, b.y + b.h, q); c.arcTo(b.x + b.w, b.y + b.h, b.x, b.y + b.h, q)
     c.arcTo(b.x, b.y + b.h, b.x, b.y, q); c.arcTo(b.x, b.y, b.x + b.w, b.y, q); c.closePath()
   }
+  const panel = (c, b, r, color) => { round(c, b, r); c.fillStyle = color; c.fill() }
+  const hoop = (c, x, y, r, color, w) => { c.strokeStyle = color; c.lineWidth = w; c.beginPath(); c.arc(x, y, r, 0, TAU); c.stroke() }
+  const clamp = (v, low = 0, high = 1) => Math.max(low, Math.min(high, v))
+  const inkOf = n => (!n ? GREEN : REDS.has(n) ? RED : BLACK), hueOf = n => (!n ? 'green' : REDS.has(n) ? 'red' : 'black')
   const write = (c, text, x, y, size, color = WHITE, align = 'center', most = 0) => {
     c.font = `${Math.round(size)}px ${lettering}`
     c.fillStyle = color; c.textAlign = align; c.textBaseline = 'middle'
@@ -2361,26 +2411,24 @@ export default function (plot) {
   }
   const plate = (c, b, text, fill, fn, { on = true, main = false, size = 0.42 } = {}) => {
     c.globalAlpha = on ? 1 : 0.35
-    round(c, b, 12); c.fillStyle = on && over(b) ? '#ffffff' : GOLD; c.fill()
-    round(c, { x: b.x + 3, y: b.y + 3, w: b.w - 6, h: b.h - 6 }, 10); c.fillStyle = fill; c.fill()
+    panel(c, b, 12, on && over(b) ? WHITE : GOLD)
+    panel(c, { x: b.x + 3, y: b.y + 3, w: b.w - 6, h: b.h - 6 }, 10, fill)
     write(c, text, b.x + b.w / 2, b.y + b.h / 2 + 1, b.h * size, WHITE, 'center', b.w - 16)
     c.globalAlpha = 1
     if (on) taps.push({ b, fn, main })
   }
   const chipColour = v => CHIPS.reduce((best, [n, col]) => (v >= n ? col : best), CHIPS[0][1])
   const drawChip = (c, x, y, r, v, colour = chipColour(v)) => {
-    c.fillStyle = 'rgba(0,0,0,0.4)'; c.beginPath(); c.arc(x + r * 0.08, y + r * 0.14, r, 0, TAU); c.fill()
-    c.fillStyle = colour; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill()
-    c.strokeStyle = '#f6f1e2'; c.lineWidth = r * 0.2
-    for (let i = 0; i < 6; i++) { c.beginPath(); c.arc(x, y, r * 0.88, i * TAU / 6, i * TAU / 6 + 0.42); c.stroke() }
-    c.strokeStyle = 'rgba(255,255,255,0.55)'; c.lineWidth = Math.max(1, r * 0.05)
-    c.beginPath(); c.arc(x, y, r * 0.66, 0, TAU); c.stroke()
+    disc(c, x + r * 0.08, y + r * 0.14, r, 'rgba(0,0,0,0.4)')
+    disc(c, x, y, r, colour)
+    c.setLineDash([r * 0.37, r * 0.55]); hoop(c, x, y, r * 0.88, '#f6f1e2', r * 0.2); c.setLineDash([])
+    hoop(c, x, y, r * 0.66, 'rgba(255,255,255,0.55)', Math.max(1, r * 0.05))
     write(c, String(v), x, y + r * 0.05, r * (v > 999 ? 0.5 : v > 99 ? 0.62 : 0.76))
   }
   /** The row of chips to bet with. */
   const chipRow = (c, x, y, r, gap) => CHIPS.forEach(([v, col], i) => {
     const cx = x + i * gap, b = { x: cx - r * 1.1, y: y - r * 1.1, w: r * 2.2, h: r * 2.2 }
-    if (purse.pick === v) { c.fillStyle = GOLD; c.beginPath(); c.arc(cx, y, r * 1.16, 0, TAU); c.fill() }
+    if (purse.pick === v) disc(c, cx, y, r * 1.16, GOLD)
     drawChip(c, cx, y, over(b) ? r * 1.04 : r, v, col)
     taps.push({ b, fn: () => { purse.pick = v; sound('tick', [R.x, R.y, R.z], 0.3); if (GAME === 'cards') cardBet(v) } })
   })
@@ -2388,69 +2436,49 @@ export default function (plot) {
     c.fillStyle = INK; c.fillRect(0, 0, W, H)
     const g = c.createRadialGradient(W / 2, H * 0.42, 20, W / 2, H * 0.42, Math.max(W, H) * 0.7)
     g.addColorStop(0, FELT2); g.addColorStop(1, '#06281b')
-    round(c, { x: 8, y: 8, w: W - 16, h: H - 16 }, 22); c.fillStyle = g; c.fill()
+    panel(c, { x: 8, y: 8, w: W - 16, h: H - 16 }, 22, g)
     c.strokeStyle = GOLD; c.lineWidth = 4; c.stroke()
     write(c, title, 30, 40, tall ? 32 : 36, GOLD, 'left')
     write(c, 'FREE PLAY: practice chips, not coins', tall ? 30 : W / 2, tall ? 72 : 40, tall ? 17 : 18, '#bfe6d0', tall ? 'left' : 'center')
     write(c, `PRACTICE CHIPS  ${purse.chips}`, W - 30, 40, tall ? 22 : 24, WHITE, 'right')
   }
   /** Nobody runs dry at a table that is free. */
-  const topUp = () => { if (purse.chips >= CHIPS[0][0]) return false; purse.chips = START_CHIPS; return true }
+  const topUp = () => { if (purse.chips >= CHIPS[0][0]) return false; purse.chips = 1000; return true }
 
   // Every place to bet: what it pays to one, and the numbers it wins on.
-  const SPOTS = Array.from({ length: 37 }, (_, n) => ({ id: `n${n}`, name: String(n), pay: 35, fill: !n ? GREEN : REDS.has(n) ? RED : BLACK, win: h => h === n })).concat([
+  const SPOTS = Array.from({ length: 37 }, (_, n) => ({ id: `n${n}`, name: String(n), pay: 35, fill: inkOf(n), win: h => h === n })).concat([
     ...[1, 2, 3].map(k => ({ id: `c${k}`, name: '2 TO 1', long: `Column ${k}`, pay: 2, fill: FELT, win: n => n > 0 && (n - 1) % 3 === k - 1 })),
     ...[1, 2, 3].map(k => ({ id: `d${k}`, name: ['1ST 12', '2ND 12', '3RD 12'][k - 1], pay: 2, fill: FELT, win: n => n > 0 && Math.ceil(n / 12) === k })),
-    { id: 'low', name: '1-18', pay: 1, fill: FELT, win: n => n >= 1 && n <= 18 },
-    { id: 'even', name: 'EVEN', pay: 1, fill: FELT, win: n => n > 0 && n % 2 === 0 },
-    { id: 'red', name: 'RED', pay: 1, fill: RED, win: n => REDS.has(n) },
-    { id: 'black', name: 'BLACK', pay: 1, fill: BLACK, win: n => n > 0 && !REDS.has(n) },
-    { id: 'odd', name: 'ODD', pay: 1, fill: FELT, win: n => n > 0 && n % 2 === 1 },
-    { id: 'high', name: '19-36', pay: 1, fill: FELT, win: n => n >= 19 && n <= 36 },
+    ...[['low', '1-18', n => n > 0 && n < 19], ['even', 'EVEN', n => n > 0 && n % 2 === 0], ['red', 'RED', n => REDS.has(n), RED], ['black', 'BLACK', n => n > 0 && !REDS.has(n), BLACK],
+      ['odd', 'ODD', n => n % 2 === 1], ['high', '19-36', n => n > 18]].map(([id, name, win, fill = FELT]) => ({ id, name, pay: 1, fill, win })),
   ])
-  const SPOT = Object.fromEntries(SPOTS.map(s => [s.id, s])), EVENS = ['low', 'even', 'red', 'black', 'odd', 'high']
+  const SPOT = Object.fromEntries(SPOTS.map(s => [s.id, s]))
   const SPIN_SECS = 5.4
   const rg = { mode: 'bet', bets: {}, log: [], before: {}, n: -1, from: 0, until: 0, staked: 0, back: 0, last: [], streak: 0, line: '' }
   let rouPlan = null
   const rouLay = (W, H) => {
     if (rouPlan && rouPlan.W === W && rouPlan.H === H) return rouPlan
-    const tall = H > W, box = {}
-    if (tall) {
-      const x = 24, y = H * 0.4, w = W - 48, rh = H * 0.031, eW = w * 0.17, nW = (w - eW * 2) / 3, nx = x + eW * 2
-      box.n0 = { x: nx, y, w: nW * 3, h: rh }
-      for (let n = 1; n <= 36; n++) box[`n${n}`] = { x: nx + ((n - 1) % 3) * nW, y: y + rh * (1 + Math.floor((n - 1) / 3)), w: nW, h: rh }
-      for (let k = 0; k < 3; k++) {
-        box[`c${k + 1}`] = { x: nx + k * nW, y: y + rh * 13, w: nW, h: rh }
-        box[`d${k + 1}`] = { x: x + eW, y: y + rh * (1 + k * 4), w: eW, h: rh * 4 }
-      }
-      EVENS.forEach((id, i) => { box[id] = { x, y: y + rh * (1 + i * 2), w: eW, h: rh * 2 } })
-      const by = H - 96, bw = (w - 36) / 4
-      rouPlan = { W, H, tall, box, wheel: { x: W / 2, y: H * 0.215, r: Math.min(W * 0.27, H * 0.13) }, last: { x: W / 2, y: H * 0.383, r: 15 }, line: { x: W / 2, y: y + rh * 14 + 22 },
-        chips: { x: W * 0.2, y: by - 42, r: 28, gap: W * 0.2 }, keys: [0, 1, 2, 3].map(i => ({ x: x + i * (bw + 12), y: by, w: bw, h: 64 })) }
-    } else {
-      const x = W * 0.385, w = W - 32 - x, y = 78, cw = w / 14, rh = H * 0.115
-      box.n0 = { x, y, w: cw, h: rh * 3 }
-      for (let n = 1; n <= 36; n++) box[`n${n}`] = { x: x + cw * (1 + Math.floor((n - 1) / 3)), y: y + rh * (2 - (n - 1) % 3), w: cw, h: rh }
-      for (let k = 0; k < 3; k++) {
-        box[`c${k + 1}`] = { x: x + cw * 13, y: y + rh * (2 - k), w: cw, h: rh }
-        box[`d${k + 1}`] = { x: x + cw * (1 + k * 4), y: y + rh * 3, w: cw * 4, h: rh * 0.72 }
-      }
-      EVENS.forEach((id, i) => { box[id] = { x: x + cw * (1 + i * 2), y: y + rh * 3.72, w: cw * 2, h: rh * 0.72 } })
-      const by = H - 92, bw = (w - 36) / 4
-      rouPlan = { W, H, tall, box, wheel: { x: W * 0.195, y: H * 0.45, r: Math.min(W * 0.155, H * 0.3) }, last: { x: W * 0.195, y: H * 0.86, r: 17 }, line: { x: x + w / 2, y: y + rh * 4.44 + 34 },
-        chips: { x: x + w * 0.5 - 150, y: H - 142, r: 35, gap: 100 }, keys: [0, 1, 2, 3].map(i => ({ x: x + i * (bw + 12), y: by, w: bw, h: 62 })) }
-    }
+    const tall = H > W, box = {}, x = tall ? 24 : W * 0.385, y = tall ? H * 0.4 : 78, w = W - x - (tall ? 24 : 32), by = H - (tall ? 96 : 92), bw = (w - 36) / 4
+    // The numbers run on from 0 in steps, down a tall screen and along a wide one, in three lanes; the dozens and the even chances lie beside them.
+    const step = tall ? H * 0.031 : w / 14, lane = tall ? w * 0.22 : H * 0.115, side = tall ? w * 0.17 : lane * 0.72, laneAt = k => (tall ? side * 2 + k * lane : (2 - k) * lane)
+    const put = (id, from, long, at, thick) => { box[id] = tall ? { x: x + at, y: y + from * step, w: thick, h: long * step } : { x: x + from * step, y: y + at, w: long * step, h: thick } }
+    put('n0', 0, 1, tall ? side * 2 : 0, lane * 3)
+    for (let n = 1; n <= 36; n++) put(`n${n}`, Math.ceil(n / 3), 1, laneAt((n - 1) % 3), lane)
+    for (let k = 0; k < 3; k++) { put(`c${k + 1}`, 13, 1, laneAt(k), lane); put(`d${k + 1}`, 1 + k * 4, 4, tall ? side : lane * 3, side) }
+    SPOTS.slice(-6).forEach((s, i) => put(s.id, 1 + i * 2, 2, tall ? 0 : lane * 3 + side, side))
+    rouPlan = { W, H, tall, box, keys: [0, 1, 2, 3].map(i => ({ x: x + i * (bw + 12), y: by, w: bw, h: 62 })), ...(tall
+      ? { wheel: { x: W / 2, y: H * 0.215, r: Math.min(W * 0.27, H * 0.13) }, last: { x: W / 2, y: H * 0.383, r: 15 }, line: { x: W / 2, y: y + step * 14 + 22 }, chips: [W * 0.2, by - 42, 28, W * 0.2] }
+      : { wheel: { x: W * 0.195, y: H * 0.45, r: Math.min(W * 0.155, H * 0.3) }, last: { x: W * 0.195, y: H * 0.86, r: 17 }, line: { x: x + w / 2, y: y + lane * 4.44 + 34 }, chips: [x + w / 2 - 150, H - 142, 35, 100] }) }
     return rouPlan
   }
   const staked = () => Object.values(rg.bets).reduce((a, b) => a + b, 0)
   const rouAt = [R.x, R.y, R.z]
   const freshBets = () => { if (rg.mode === 'shown') { rg.mode = 'bet'; rg.line = '' } }
   const placeBet = (id, v = purse.pick) => {
-    if (rg.mode === 'spin') return
     freshBets()
     if (!staked() && topUp()) rg.line = 'Fresh chips, on the house.'
     const n = Math.min(v, purse.chips)
-    if (n <= 0) { rg.line = 'All your chips are down. Spin!'; return }
+    if (!n) return void (rg.line = 'All your chips are down. Spin!')
     purse.chips -= n
     rg.bets[id] = (rg.bets[id] || 0) + n
     rg.log.push([id, n])
@@ -2458,11 +2486,9 @@ export default function (plot) {
     sound('chips', rouAt, 0.4)
   }
   const undoBet = () => {
-    const b = rg.log.pop()
-    if (!b) return
-    purse.chips += b[1]
-    rg.bets[b[0]] -= b[1]
-    if (!rg.bets[b[0]]) delete rg.bets[b[0]]
+    const [id, n] = rg.log.pop()
+    purse.chips += n
+    if (!(rg.bets[id] -= n)) delete rg.bets[id]
     rg.line = ''
     sound('tick', rouAt, 0.3)
   }
@@ -2470,13 +2496,12 @@ export default function (plot) {
   const repeatBets = () => {
     freshBets()
     const all = Object.entries(rg.before), need = all.reduce((a, [, v]) => a + v, 0)
-    if (need > purse.chips) { rg.line = 'Not enough chips for the same again.'; return }
+    if (need > purse.chips) return void (rg.line = 'Not enough chips for the same again.')
     for (const [id, v] of all) placeBet(id, v)
     rg.line = 'Same again.'
   }
   const spinRoulette = () => {
-    if (rg.mode === 'spin') return
-    if (!staked()) { rg.line = 'Put a chip on the table first.'; return }
+    if (!staked()) return void (rg.line = 'Put a chip on the table first.')
     Object.assign(rg, { mode: 'spin', n: Math.floor(Math.random() * 37), from: plot.time, staked: staked(), back: 0, line: 'No more bets.' })
     sound('reel', rouAt, 0.5)
   }
@@ -2485,14 +2510,14 @@ export default function (plot) {
     purse.chips += back
     rg.last = [n, ...rg.last].slice(0, 10)
     Object.assign(rg, { mode: 'shown', until: plot.time + 6, back, before: rg.bets, bets: {}, log: [], streak: net > 0 ? rg.streak + 1 : 0 })
-    const name = `${n} ${!n ? 'GREEN' : REDS.has(n) ? 'RED' : 'BLACK'}`
+    const name = `${n} ${hueOf(n).toUpperCase()}`
     rg.line = net > 0 ? `${name}. You win ${net}${rg.streak > 1 ? `, ${rg.streak} in a row` : ''}.` : back ? `${name}. ${back} back.` : `${name}. Not this time.`
     if (rg.streak > best('roulette.best')) plot.keep('roulette.best', rg.streak)
     sound(net > 0 ? 'level-up' : 'tick', rouAt, 0.45)
     turnWheel(n, 1)
     rouShow()
   }
-  /** The wheel on the table and its ball, on their way to a number: u is 0 when they set off and 1 when they lie still. */
+  /** The wheel on the table and its ball on their way to a number, u from 0 to 1. */
   const turnWheel = (n, u) => {
     const left = (1 - u) ** 2, wheel = -TAU * 2 * left, a = WHEEL.indexOf(n) * TAU / 37 + wheel + TAU * 7 * left, far = 0.34 - 0.12 * Math.max(0, (u - 0.7) / 0.3)
     rouWheel.set({ turn: [0, quarter + wheel * 360 / TAU, 0] })
@@ -2510,37 +2535,35 @@ export default function (plot) {
     sound('reel-stop', rouAt, 0.6)
   }
   const rouShow = () => {
-    if (!OPEN.roulette) return rouLabel('Roulette: opening soon')
     rouLabel(best('roulette.best') ? `Roulette best: ${best('roulette.best')} wins in a row` : 'ROULETTE  free play')
   }
   const drawWheel = (c, w) => {
     const step = TAU / 37, turn = plot.time * 0.5 % TAU, { x, y, r } = w
-    c.fillStyle = '#3a1d12'; c.beginPath(); c.arc(x, y, r * 1.12, 0, TAU); c.fill()
-    c.strokeStyle = GOLD; c.lineWidth = r * 0.035; c.stroke()
+    disc(c, x, y, r * 1.12, '#3a1d12')
+    hoop(c, x, y, r * 1.12, GOLD, r * 0.035)
     WHEEL.forEach((n, i) => {
       const a = turn + i * step - Math.PI / 2, hot = rg.mode === 'shown' && n === rg.n
-      c.fillStyle = hot ? GOLD : !n ? GREEN : REDS.has(n) ? RED : BLACK
+      c.fillStyle = hot ? GOLD : inkOf(n)
       c.beginPath(); c.moveTo(x, y); c.arc(x, y, r, a - step / 2, a + step / 2); c.closePath(); c.fill()
       c.save(); c.translate(x + Math.cos(a) * r * 0.88, y + Math.sin(a) * r * 0.88); c.rotate(a + Math.PI / 2)
       write(c, String(n), 0, 0, r * 0.105, hot ? INK : WHITE)
       c.restore()
     })
-    c.strokeStyle = 'rgba(255,214,130,0.8)'; c.lineWidth = 2
-    c.beginPath(); c.arc(x, y, r * 0.78, 0, TAU); c.stroke()
-    c.fillStyle = '#5a3018'; c.beginPath(); c.arc(x, y, r * 0.56, 0, TAU); c.fill()
-    c.strokeStyle = GOLD; c.lineWidth = r * 0.02; c.stroke()
+    hoop(c, x, y, r * 0.78, 'rgba(255,214,130,0.8)', 2)
+    disc(c, x, y, r * 0.56, '#5a3018')
+    hoop(c, x, y, r * 0.56, GOLD, r * 0.02)
     for (let i = 0; i < 4; i++) {
       const a = turn + i * TAU / 4
-      c.lineWidth = r * 0.05; c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(a) * r * 0.34, y + Math.sin(a) * r * 0.34); c.stroke()
+      line(c, x, y, x + Math.cos(a) * r * 0.34, y + Math.sin(a) * r * 0.34, GOLD, r * 0.05)
     }
-    c.fillStyle = GOLD; c.beginPath(); c.arc(x, y, r * 0.12, 0, TAU); c.fill()
+    disc(c, x, y, r * 0.12, GOLD)
     if (rg.mode === 'bet' || rg.n < 0) return
     // The ball runs against the wheel, slows, drops off the rim, hops, and stays in its number.
-    const u = rg.mode === 'spin' ? Math.max(0, Math.min(1, (plot.time - rg.from) / SPIN_SECS)) : 1
-    const drop = Math.max(0, Math.min(1, (u - 0.62) / 0.3)), hop = drop > 0 && drop < 1 ? Math.abs(Math.sin(drop * Math.PI * 2.5)) * 0.07 * (1 - drop) : 0
-    const a = turn + WHEEL.indexOf(rg.n) * step - Math.PI / 2 + TAU * 8 * (1 - u) ** 2.2, br = r * (1.05 - 0.37 * drop * drop + hop)
-    c.fillStyle = 'rgba(0,0,0,0.4)'; c.beginPath(); c.arc(x + Math.cos(a) * br + 2, y + Math.sin(a) * br + 3, r * 0.045, 0, TAU); c.fill()
-    c.fillStyle = '#ffffff'; c.beginPath(); c.arc(x + Math.cos(a) * br, y + Math.sin(a) * br, r * 0.045, 0, TAU); c.fill()
+    const u = rg.mode === 'spin' ? clamp((plot.time - rg.from) / SPIN_SECS) : 1
+    const drop = clamp((u - 0.62) / 0.3), hop = drop > 0 && drop < 1 ? Math.abs(Math.sin(drop * Math.PI * 2.5)) * 0.07 * (1 - drop) : 0
+    const a = turn + WHEEL.indexOf(rg.n) * step - Math.PI / 2 + TAU * 8 * (1 - u) ** 2.2, br = r * (1.05 - 0.37 * drop * drop + hop), bx = x + Math.cos(a) * br, by = y + Math.sin(a) * br
+    disc(c, bx + 2, by + 3, r * 0.045, 'rgba(0,0,0,0.4)')
+    disc(c, bx, by, r * 0.045, WHITE)
   }
   const drawRoulette = (c, W, H) => {
     if (rg.mode === 'spin' && plot.time - rg.from >= SPIN_SECS) settleRoulette()
@@ -2550,11 +2573,11 @@ export default function (plot) {
     drawWheel(c, L.wheel)
     const lit = !spinning && SPOTS.find(s => over(L.box[s.id]))
     for (const s of SPOTS) {
-      const b = L.box[s.id], won = shown && s.win(rg.n), num = s.id[0] === 'n'
-      c.fillStyle = s.fill; c.fillRect(b.x + 1, b.y + 1, b.w - 2, b.h - 2)
+      const b = L.box[s.id], won = shown && s.win(rg.n), num = s.id[0] === 'n', inner = [b.x + 1, b.y + 1, b.w - 2, b.h - 2]
+      c.fillStyle = s.fill; c.fillRect(...inner)
       // Pointing at red, a dozen or a column shows the numbers it covers.
-      if (won || (lit && (lit === s || (num && lit.win(Number(s.name)))))) { c.fillStyle = won ? 'rgba(255,194,74,0.5)' : 'rgba(255,255,255,0.22)'; c.fillRect(b.x + 1, b.y + 1, b.w - 2, b.h - 2) }
-      c.strokeStyle = won ? GOLD : 'rgba(255,236,190,0.6)'; c.lineWidth = won ? 4 : 1.5; c.strokeRect(b.x + 1, b.y + 1, b.w - 2, b.h - 2)
+      if (won || (lit && (lit === s || (num && lit.win(Number(s.name)))))) { c.fillStyle = won ? 'rgba(255,194,74,0.5)' : 'rgba(255,255,255,0.22)'; c.fillRect(...inner) }
+      c.strokeStyle = won ? GOLD : 'rgba(255,236,190,0.6)'; c.lineWidth = won ? 4 : 1.5; c.strokeRect(...inner)
       write(c, s.name, b.x + b.w / 2, b.y + b.h / 2, num ? Math.min(b.h * 0.6, 30) : Math.min(b.h * 0.42, 22), WHITE, 'center', b.w - 8)
       if (!spinning) taps.push({ b, fn: () => placeBet(s.id) })
     }
@@ -2568,30 +2591,28 @@ export default function (plot) {
     if (!many) write(c, 'Your last numbers show here', Q.x, Q.y, 17, '#bfe6d0')
     for (let i = 0; i < many; i++) {
       const n = rg.last[i], x = Q.x + (i - (many - 1) / 2) * Q.r * 2.3
-      c.fillStyle = !n ? GREEN : REDS.has(n) ? RED : BLACK; c.beginPath(); c.arc(x, Q.y, Q.r, 0, TAU); c.fill()
-      c.strokeStyle = i ? 'rgba(255,255,255,0.35)' : GOLD; c.lineWidth = i ? 1.5 : 3; c.stroke()
+      disc(c, x, Q.y, Q.r, inkOf(n))
+      hoop(c, x, Q.y, Q.r, i ? 'rgba(255,255,255,0.35)' : GOLD, i ? 1.5 : 3)
       write(c, String(n), x, Q.y + 1, Q.r * 0.95)
     }
     const win = shown && rg.back > rg.staked
     write(c, rg.line || (lit ? `${lit.long || lit.name} pays ${lit.pay} to 1` : `Pick a chip, then tap the table.${staked() ? `  ${staked()} down.` : ''}`), L.line.x, L.line.y, win ? 28 : 22, win ? GOLD : WHITE, 'center', L.tall ? W - 60 : W * 0.56)
-    chipRow(c, L.chips.x, L.chips.y, L.chips.r, L.chips.gap)
-    const [k0, k1, k2, k3] = L.keys, down = staked() > 0
-    plate(c, k0, 'UNDO', '#1a2a24', undoBet, { on: !spinning && down, size: 0.34 })
-    plate(c, k1, 'CLEAR', '#1a2a24', clearBets, { on: !spinning && down, size: 0.34 })
-    plate(c, k2, 'SAME AGAIN', '#1a2a24', repeatBets, { on: !spinning && !down && Object.keys(rg.before).length > 0, size: 0.34 })
-    plate(c, k3, spinning ? '...' : 'SPIN', '#a3172a', spinRoulette, { on: !spinning, main: true, size: 0.46 })
+    chipRow(c, ...L.chips)
+    const down = staked() > 0
+    ;[['UNDO', undoBet, down], ['CLEAR', clearBets, down], ['SAME AGAIN', repeatBets, !down && Object.keys(rg.before).length > 0]].forEach(([text, fn, on], i) => plate(c, L.keys[i], text, '#1a2a24', fn, { on: !spinning && on, size: 0.34 }))
+    plate(c, L.keys[3], spinning ? '...' : 'SPIN', '#a3172a', spinRoulette, { on: !spinning, main: true, size: 0.46 })
   }
   const openTable = game => {
     topUp()
     openScreen(game, game === 'cards' ? '21' : 'ROULETTE')
   }
-  /** The screen was closed. What is still down comes back, and a spin or a hand that was running is finished. */
+  /** The screen was closed: bets come back, a spin or a hand that was running is finished. */
   const leaveTable = game => {
     if (game === 'roulette') { if (rg.mode === 'spin') settleRoulette(); clearBets(); freshBets() }
-    if (game === 'cards') { if (cards.mode === 'bet') purse.chips += cards.bet; else if (cards.mode !== 'shown') endHand(true); Object.assign(cards, { mode: 'bet', bet: 0, you: [], house: [], line: '' }) }
+    if (game === 'cards') { if (cards.mode === 'bet') purse.chips += cards.bet; else if (cards.mode !== 'shown') endHand(true); newHand() }
   }
-  for (const thing of [rouTable, rouStand]) if (OPEN.roulette) thing.use('play roulette', () => openTable('roulette'), { reach: thing === rouTable ? 2 : 1.6 })
-  if (!OPEN.roulette) soon(rouStand)
+  if (OPEN.roulette) for (const thing of [rouTable, rouStand]) thing.use('play roulette', () => openTable('roulette'), { reach: 1.8 })
+  else soon(rouStand)
 
   // 21 against the house: it stands on 17, and two cards that make 21 pay 3 to 2.
   const CARD_AT = [3.5, LEVEL.tables + 1, -7.2], RANK = ['', 'A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'], SUIT = ['\u2660\uFE0E', '\u2665\uFE0E', '\u2666\uFE0E', '\u2663\uFE0E']
@@ -2611,8 +2632,10 @@ export default function (plot) {
     to.push({ ...cards.deck.pop(), t: plot.time + wait })
     if (wait) plot.after(wait, () => sound('step', CARD_AT, 0.35)); else sound('step', CARD_AT, 0.35)
   }
+  const cardsTo = (mode, wait) => Object.assign(cards, { mode, next: plot.time + wait })
+  const newHand = () => Object.assign(cards, { mode: 'bet', bet: 0, you: [], house: [], line: '' })
   const cardBet = v => {
-    if (cards.mode === 'shown') Object.assign(cards, { mode: 'bet', bet: 0, you: [], house: [], line: '' })
+    if (cards.mode === 'shown') newHand()
     if (cards.mode !== 'bet') return
     if (!cards.bet) topUp()
     const n = Math.min(v, purse.chips)
@@ -2621,43 +2644,42 @@ export default function (plot) {
     sound('chips', CARD_AT, 0.4)
   }
   const dealCards = () => {
-    if (cards.mode === 'shown') { cardBet(cards.before) }
+    if (cards.mode === 'shown') cardBet(cards.before)
     if (cards.mode !== 'bet') return
     if (!cards.bet) cardBet(purse.pick)
     cards.before = cards.bet
-    Object.assign(cards, { mode: 'deal', deck: [], you: [], house: [], line: '', next: plot.time + 1.25 })
+    cards.deck = []
+    cardsTo('deal', 1.25)
     takeCard(cards.you); takeCard(cards.house, 0.28); takeCard(cards.you, 0.56); takeCard(cards.house, 0.84)
   }
   const hitCards = () => {
-    if (cards.mode !== 'you') return
     takeCard(cards.you)
-    if (sum(cards.you).n >= 21) Object.assign(cards, { mode: 'house', next: plot.time + 0.7 })
+    if (sum(cards.you).n >= 21) cardsTo('house', 0.7)
   }
-  const standCards = () => { if (cards.mode === 'you') Object.assign(cards, { mode: 'house', next: plot.time + 0.5 }) }
+  const standCards = () => cardsTo('house', 0.5)
   const canDouble = () => cards.mode === 'you' && cards.you.length === 2 && purse.chips >= cards.bet
   const doubleCards = () => {
-    if (!canDouble()) return
     purse.chips -= cards.bet
     cards.bet *= 2
     takeCard(cards.you)
-    Object.assign(cards, { mode: 'house', next: plot.time + 0.8 })
+    cardsTo('house', 0.8)
   }
   const endHand = (quiet = false) => {
     if (quiet) while (sum(cards.you).n <= 21 && !natural(cards.you) && sum(cards.house).n < 17) cards.house.push({ ...cards.deck.pop(), t: 0 })
-    const you = sum(cards.you).n, house = sum(cards.house).n, a = natural(cards.you), b = natural(cards.house)
+    const bet = cards.bet, you = sum(cards.you).n, house = sum(cards.house).n, a = natural(cards.you), b = natural(cards.house)
     const won = you <= 21 && !b && (a || house > 21 || you > house), even = !won && you <= 21 && (a === b) && you === house
-    const back = won ? cards.bet + (a ? Math.floor(cards.bet * 1.5) : cards.bet) : even ? cards.bet : 0
+    const back = won ? bet + (a ? Math.floor(bet * 1.5) : bet) : even ? bet : 0
     purse.chips += back
     cards.wins = won ? cards.wins + 1 : even ? cards.wins : 0
     cards.result = won ? 'win' : even ? 'even' : 'lose'
-    cards.line = you > 21 ? `${you}. Over 21, the house takes it.` : won ? (a ? `BLACKJACK! You win ${back - cards.bet}.` : house > 21 ? `House goes over. You win ${back - cards.bet}.` : `${you} beats ${house}. You win ${back - cards.bet}.`) : even ? 'Level. Your chips come back.' : b ? 'House has blackjack.' : `House has ${house}. Not this time.`
+    cards.line = you > 21 ? `${you}. Over 21, the house takes it.` : won ? `${a ? 'BLACKJACK!' : house > 21 ? 'House goes over.' : `${you} beats ${house}.`} You win ${back - bet}.` : even ? 'Level. Your chips come back.' : b ? 'House has blackjack.' : `House has ${house}. Not this time.`
     cards.mode = 'shown'
     if (!quiet) sound(won ? 'level-up' : 'tick', CARD_AT, 0.45)
   }
   const stepCards = () => {
     if (plot.time < cards.next) return
     if (cards.mode === 'deal') {
-      if (natural(cards.you) || natural(cards.house)) Object.assign(cards, { mode: 'house', next: plot.time + 0.5 })
+      if (natural(cards.you) || natural(cards.house)) cardsTo('house', 0.5)
       else cards.mode = 'you'
     } else if (cards.mode === 'house') {
       if (sum(cards.you).n > 21 || natural(cards.you) || sum(cards.house).n >= 17) return endHand()
@@ -2669,10 +2691,10 @@ export default function (plot) {
     const u = ease((plot.time - k.t) / 0.28)
     if (plot.time < k.t) return
     const px = from[0] + (x - from[0]) * u, py = from[1] + (y - from[1]) * u, b = { x: px, y: py, w, h }
-    round(c, { x: px + 3, y: py + 5, w, h }, w * 0.09); c.fillStyle = 'rgba(0,0,0,0.35)'; c.fill()
-    round(c, b, w * 0.09); c.fillStyle = hidden ? '#7a1424' : '#fbf8f0'; c.fill()
+    panel(c, { x: px + 3, y: py + 5, w, h }, w * 0.09, 'rgba(0,0,0,0.35)')
+    panel(c, b, w * 0.09, hidden ? '#7a1424' : '#fbf8f0')
     if (hidden) {
-      round(c, { x: px + w * 0.08, y: py + w * 0.08, w: w * 0.84, h: h - w * 0.16 }, w * 0.06); c.strokeStyle = GOLD; c.lineWidth = 3; c.stroke()
+      c.strokeStyle = GOLD; c.lineWidth = 3; c.strokeRect(px + w * 0.08, py + w * 0.08, w * 0.84, h - w * 0.16)
       return write(c, 'HOP', px + w / 2, py + h / 2, w * 0.3, GOLD)
     }
     const col = k.s === 1 || k.s === 2 ? '#c8202f' : '#15151c'
@@ -2682,74 +2704,72 @@ export default function (plot) {
   }
   const drawCards = (c, W, H) => {
     stepCards()
-    const tall = H > W, k = tall ? W / 720 : Math.min(W / 1280, H / 720), cw = (tall ? 132 : 112) * k, ch = cw * 1.42, mid = W / 2
+    const { mode, result } = cards, tall = H > W, k = tall ? W / 720 : Math.min(W / 1280, H / 720), cw = (tall ? 132 : 112) * k, ch = cw * 1.42, mid = W / 2
     tableTop(c, W, H, '21', tall)
-    const hy = tall ? H * 0.13 : H * 0.125, yy = tall ? H * 0.46 : H * 0.5, open = cards.mode === 'house' || cards.mode === 'shown', from = [W - cw - 40, 80]
+    const hy = tall ? H * 0.13 : H * 0.125, yy = tall ? H * 0.46 : H * 0.5, open = mode === 'house' || mode === 'shown', from = [W - cw - 40, 80]
     const row = (hand, y, hide) => {
       const gap = Math.min(cw * 1.08, (W - 80 - cw) / Math.max(1, hand.length - 1)), x0 = mid - (cw + gap * (hand.length - 1)) / 2
       hand.forEach((q, i) => drawCard(c, q, x0 + i * gap, y, cw, ch, hide && i === 1, from))
     }
-    const landed = hand => hand.filter(q => plot.time >= q.t + 0.2)
-    const count = hand => { const v = landed(hand); if (!v.length) return ''; const s = sum(v); return `${s.soft && s.n < 21 ? 'soft ' : ''}${s.n}` }
+    const count = hand => { const s = sum(hand.filter(q => plot.time >= q.t + 0.2)); return s.n ? `${s.soft && s.n < 21 ? 'soft ' : ''}${s.n}` : '' }
     if (!cards.you.length) {
       write(c, 'Closest to 21 beats the house.', mid, hy + ch * 0.42, 34 * k, GOLD)
       write(c, 'Blackjack pays 3 to 2. The house stands on 17.', mid, hy + ch * 0.78, 21 * k, '#bfe6d0')
     } else {
       row(cards.house, hy, !open)
       row(cards.you, yy, false)
-      write(c, `HOUSE  ${open ? count(cards.house) : count(cards.house.slice(0, 1))}`, mid, hy + ch + 24 * k, 23 * k, '#bfe6d0')
+      write(c, `HOUSE  ${count(open ? cards.house : cards.house.slice(0, 1))}`, mid, hy + ch + 24 * k, 23 * k, '#bfe6d0')
       write(c, `YOU  ${count(cards.you)}`, mid, yy + ch + 24 * k, 26 * k, WHITE)
     }
     const ly = tall ? H * 0.395 : H * 0.447
-    if (cards.mode === 'shown') write(c, cards.line + (cards.wins > 1 && cards.result === 'win' ? `  ${cards.wins} in a row.` : ''), mid, ly, 31 * k, cards.result === 'win' ? GOLD : cards.result === 'even' ? WHITE : '#ff9a94', 'center', W - 60)
-    else if (cards.mode === 'you') write(c, 'Your move', mid, ly, 24 * k, WHITE)
+    if (mode === 'shown') write(c, cards.line + (cards.wins > 1 && result === 'win' ? `  ${cards.wins} in a row.` : ''), mid, ly, 31 * k, result === 'win' ? GOLD : result === 'even' ? WHITE : '#ff9a94', 'center', W - 60)
+    else if (mode === 'you') write(c, 'Your move', mid, ly, 24 * k, WHITE)
     if (cards.bet) {
       const bx = tall ? W * 0.12 : W * 0.13, by = yy + ch * 0.45
       drawChip(c, bx, by, 38 * k, cards.bet)
       write(c, 'YOUR BET', bx, by + 60 * k, 17 * k, '#bfe6d0')
     }
     const bh = 64 * k, by = H - bh - 26, keys = n => { const gap = 14, w = Math.min(230 * k, (W - 60 - gap * (n - 1)) / n), x = mid - (w * n + gap * (n - 1)) / 2; return i => ({ x: x + i * (w + gap), y: by, w, h: bh }) }
-    if (cards.mode === 'bet' || cards.mode === 'shown') {
-      const r = (tall ? 40 : 32) * k, cy = by - r - 22 * k
-      if (cards.mode === 'bet') chipRow(c, mid - r * 4.2, cy, r, r * 2.8)
-      const at = keys(2)
-      if (cards.mode === 'bet') {
+    if (mode === 'bet' || mode === 'shown') {
+      const r = (tall ? 40 : 32) * k, at = keys(2)
+      if (mode === 'bet') {
+        chipRow(c, mid - r * 4.2, by - r - 22 * k, r, r * 2.8)
         plate(c, at(0), 'TAKE BACK', '#1a2a24', () => { purse.chips += cards.bet; cards.bet = 0 }, { on: cards.bet > 0, size: 0.32 })
         plate(c, at(1), 'DEAL', '#a3172a', dealCards, { main: true })
       } else {
-        plate(c, at(0), 'CHANGE BET', '#1a2a24', () => Object.assign(cards, { mode: 'bet', bet: 0, you: [], house: [], line: '' }), { size: 0.32 })
+        plate(c, at(0), 'CHANGE BET', '#1a2a24', newHand, { size: 0.32 })
         plate(c, at(1), 'DEAL AGAIN', '#a3172a', dealCards, { main: true, size: 0.34 })
       }
     } else {
-      const at = keys(3), on = cards.mode === 'you'
+      const at = keys(3), on = mode === 'you'
       plate(c, at(0), 'HIT', '#128a4a', hitCards, { on, main: true })
       plate(c, at(1), 'STAND', '#a3172a', standCards, { on })
       plate(c, at(2), 'DOUBLE', '#6b35b8', doubleCards, { on: canDouble() })
     }
   }
-  words('TABLES', [0, LEVEL.tables + 2.4, 1.4], { size: 0.22, color: GOLD, glow: 2.4 })
   words('FREE PLAY', [R.x, LEVEL.tables + 2.35, R.z], { size: 0.1, color: PINK, glow: 2, turn: 90 })
   model('files/card-tables.glb', [0, LEVEL.tables, 0])
   for (const z of [-3.8, -7.2]) box(2.45, LEVEL.tables, z - 0.6, 4.55, LEVEL.tables + 0.95, z + 0.6, { solid: true, opacity: 0 })
   pad(3.5, LEVEL.tables, -7.2, 1.8, 1.2, 1.4).use('play 21, free', () => openTable('cards'), { reach: 1.6 })
 
-  // The posts that cost $PARTY. The game host draws what is won, by the odds in plot.json, and hands it over here: the wheel and the cards
-  // below only show that result. Coins go through pay(), so what the till cannot pay now is owed at the green post in the club.
+  // The posts that cost $PARTY. The game host draws what is won, by the odds in plot.json: the wheel and the cards only show that result.
+  // Coins go through pay(), so what the till cannot pay now is owed at the green post in the club.
+  const STAND = { '#ff2d2d': 'files/stand-red.glb', '#222': 'files/stand-black.glb', [GOLD]: 'files/stand-gold.glb' }
   const sellAt = (x, z, turn, color, text, sku, won) => {
-    post(x, LEVEL.tables, z, color).sells(sku, prize => won(String(prize || '')), { reach: 1.3 })
-    words(`${text}  50 $PARTY`, turn ? [x, LEVEL.tables + 1.17, z] : [x, LEVEL.tables + 0.6, z + 0.12], { size: 0.08, color: color === '#222' ? WHITE : color, glow: 2.4, turn })
+    model(STAND[color], [x, LEVEL.tables, z]).sells(sku, prize => won(String(prize || '')), { reach: 1.3 })
+    words(`${text}  50 $PARTY`, [x, LEVEL.tables + 1.2, z], { size: 0.08, color: color === '#222' ? WHITE : color, glow: 2.4, turn })
   }
   const paidColour = (name, color, z, sku, is) => sellAt(-3.9, z, 90, color, name, sku, prize => {
     const won = prize.endsWith('-win'), fits = WHEEL.filter(n => is(n) === won), n = fits[Math.floor(plot.time * 10) % fits.length]
     if (won) pay(100, 'roulette')
-    paidSpin = { n, from: plot.time, line: `The wheel stops on ${n}${n ? REDS.has(n) ? ' red' : ' black' : ''}. ${won ? `${name} wins.` : `Not ${name.toLowerCase()} this time.`}` }
+    paidSpin = { n, from: plot.time, line: `The wheel stops on ${n} ${hueOf(n)}. ${won ? `${name} wins.` : `Not ${name.toLowerCase()} this time.`}` }
     sound('reel', rouAt, 0.6)
   })
   paidColour('RED', '#ff2d2d', -4.45, 'rou-red-50', n => REDS.has(n))
   paidColour('BLACK', '#222', -3.4, 'rou-black-50', n => n > 0 && !REDS.has(n))
   words('A hit pays 100 coins', [-3.9, LEVEL.tables + 1.42, -3.4], { size: 0.1, color: GOLD, glow: 2, turn: 90 })
 
-  // How each result of the 21 draw looks: the player's cards and the house's, 1 for an ace, 11 to 13 for the pictures.
+  // How each result of the 21 draw looks: coins, the player's cards, the house's (1 an ace, 11 to 13 the pictures).
   const HANDS = {
     bj: [100, [1, 13], [10, 9], 'Blackjack.'],
     win: [50, [7, 4, 10], [12, 9], '21 beats 19.'],
@@ -2763,12 +2783,12 @@ export default function (plot) {
     const c = cardScreen.ctx
     if (!c) return
     c.fillStyle = FELT; c.fillRect(0, 0, 512, 256)
-    write(c, hand ? 'YOU' : '21 LUCKY DRAW', hand ? 128 : 256, hand ? 30 : 56, hand ? 30 : 46, GOLD)
-    if (hand) write(c, 'HOUSE', 384, 30, 30, GOLD)
-    else ['Blackjack: 100 coins', 'A winning 21: 50 coins', 'A push: 10 coins'].forEach((text, i) => write(c, text, 256, 118 + i * 44, 30))
-    if (hand) hand.slice(1, 3).forEach((ranks, side) => ranks.forEach((r, i) => {
-      if (i * 2 + side < many) drawCard(c, { r, s: (r + i + side) % 4, t: -9 }, 128 + side * 256 + (i - ranks.length / 2) * 78 + 4, 72, 72, 104, false, [0, 0])
-    }))
+    if (hand) hand.slice(1, 3).forEach((ranks, side) => {
+      const x = 128 + side * 256
+      write(c, side ? 'HOUSE' : 'YOU', x, 30, 30, GOLD)
+      ranks.forEach((r, i) => { if (i * 2 + side < many) drawCard(c, { r, s: (r + i + side) % 4, t: -9 }, x + (i - ranks.length / 2) * 78 + 4, 72, 72, 104, false, [0, 0]) })
+    })
+    else ['21 LUCKY DRAW', 'Blackjack: 100 coins', 'A winning 21: 50 coins', 'A push: 10 coins'].forEach((text, i) => write(c, text, 256, 56 + i * 48, i ? 30 : 46, i ? WHITE : GOLD))
     if (hand && many > 5) write(c, hand[3], 256, 218, 34)
     cardScreen.show()
   }
@@ -2782,19 +2802,13 @@ export default function (plot) {
     plot.after(2.6, () => plot.say(hand[3], 4))
   })
   each(4, () => { if (plot.time > dealtAt + 15) showHand() })
-  words('GYM + SAUNA', [0, LEVEL.spa + 2.35, 1.4], { size: 0.2, color: TEAL, glow: 2.4 })
-  plot.model('props:outdoor-shower', { at: spot([-5.2, LEVEL.spa, -2.4]), turn: [0, 90 + quarter, 0], fit: 1.8, solid: true })
-  plot.model('props:sun-lounger', { at: spot([-5.2, LEVEL.spa, -5.2]), turn: [0, 90 + quarter, 0], fit: 1.8, solid: true })
-  made.cylinder({ at: spot([4.8, LEVEL.spa, -3.2]), size: [1.1, 0.42, 1.1], color: '#b06a8c', rough: 0.9, solid: true })
-  plot.model('props:park-bench', { at: spot([4.8, LEVEL.spa, -5.4]), turn: [0, -90 + quarter, 0], fit: 1.6, solid: true })
-  box(-2.4, LEVEL.spa, -8.4, 2.4, LEVEL.spa + 2.4, -6.6, { color: '#cfe8e6', opacity: 0.35, glow: 1.1, solid: true })
-  words('SAUNA', [0, LEVEL.spa + 1.55, -7.4], { size: 0.16, color: GOLD, glow: 2 })
-  // ---------------------------------------------------------------- Where things are on the screen: drawing and pressing both go by these
+  // See files/spa.glb.
+  // ---------------------------------------------------------------- Where things are on the screen, for drawing and for pressing
   const dartMap = (W, H) => {
     const cx = W / 2, cy = H / 2, s = Math.min(W, H) * 0.47 / 225.5
     return { s, toPx: (x, y) => [cx + x * s, cy - y * s], toBoard: ([px, py]) => [(px - cx) / s, (cy - py) / s] }
   }
-  /** The pool table lies along a wide screen and stands up on a tall one, the cue ball at the thumb's end. hx, hy: half the cloth in pixels. */
+  /** The table lies along a wide screen and stands up on a tall one. hx, hy: half the cloth in pixels. */
   const poolMap = (W, H) => {
     const tall = H > W, edge = 0.12, top = H * (tall ? 0.085 : 0.1), low = H * (tall ? 0.05 : 0.065), long = (T.hl + edge) * 2, wide = (T.hw + edge) * 2
     const s = Math.min((W - (tall ? 90 : 120)) / (tall ? wide : long), (H - top - low) / (tall ? long : wide))
@@ -2805,7 +2819,7 @@ export default function (plot) {
       toXZ: ([px, py]) => (tall ? [(cx - px) / s, (cy - py) / s] : [(cy - py) / s, (px - cx) / s]),
     }
   }
-  /** What the cue ball meets on its way: the spot it is at then (gx, gz), and which ball that is, 0 for the cushion. */
+  /** Where the cue ball is when it meets something (gx, gz), and which ball that is, 0 for the cushion. */
   const aimHit = angle => {
     const c = pg.balls[0], dx = Math.sin(angle), dz = Math.cos(angle), wall = (at, way, half) => (way ? (Math.sign(way) * (half - T.r) - at) / way : 9)
     let far = Math.min(wall(c.x, dx, T.hw), wall(c.z, dz, T.hl)), ball = 0
@@ -2819,7 +2833,7 @@ export default function (plot) {
     return { dx, dz, ball, gx: c.x + dx * far, gz: c.z + dz * far }
   }
   const inBox = (b, x, y) => b && x >= b.x && y >= b.y && x <= b.x + b.w && y <= b.y + b.h
-  // ---------------------------------------------------------------- The screens of darts and pool. No letter is under 11 points on a phone.
+  // ---------------------------------------------------------------- Darts and pool on the screen, no letter under 11 points on a phone
   const small = (W, H) => Math.min(W, H) * 0.032
   const disc = (c, x, y, r, color) => { c.fillStyle = color; c.beginPath(); c.arc(x, y, Math.max(0, r), 0, TAU); c.fill() }
   const line = (c, x0, y0, x1, y1, color, w) => { c.strokeStyle = color; c.lineWidth = w; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke() }
@@ -2839,7 +2853,7 @@ export default function (plot) {
     disc(c, x, y, 15.9 * s, '#17904f')
     disc(c, x, y, 6.35 * s, '#d3202e')
     for (let i = 0; i < 20; i++) { const a = (i + 0.5) * TAU / 20, k = Math.cos(a) * s, m = Math.sin(a) * s; line(c, x + k * 15.9, y + m * 15.9, x + k * 170, y + m * 170, '#c9ccd2', s) }
-    for (const r of [6.35, 15.9, 99, 107, 162, 170]) { c.beginPath(); c.arc(x, y, r * s, 0, TAU); c.stroke() }
+    for (const r of [6.35, 15.9, 99, 107, 162, 170]) hoop(c, x, y, r * s, '#c9ccd2', s)
     disc(c, x, y, 225.5 * s, lamplight(c, x, y - 90 * s, 330 * s, 'rgba(255,240,205,0.1)', 'rgba(0,0,0,0.34)'))
   }
   /** A dart seen from behind, its point at x, y. */
@@ -2858,41 +2872,39 @@ export default function (plot) {
     if (dg.next && plot.time > dg.next) beginVisit()
     const fly = dg.fly, u = fly ? (plot.time - fly.from) / 0.28 : 0
     if (u >= 1) { dg.fly = null; landed(fly.x, fly.y) }
-    const { s, toPx } = dartMap(W, H), tall = H > W, z = small(W, H), touch = plot.me.touch, count = !!dg.game.left, over = dg.mode === 'shown'
-    const out = count ? (dg.left === 50 ? 25 : dg.left <= 40 && dg.left % 2 === 0 ? dg.left / 2 : 0) : dg.game.key === 'darts.world' ? Math.min(25, dg.target === 21 ? 25 : dg.target) : 25
+    const { s, toPx } = dartMap(W, H), tall = H > W, z = small(W, H), touch = plot.me.touch, { game, left, hits } = dg, count = !!game.left, over = dg.mode === 'shown', most = W * (tall ? 0.9 : 0.22)
+    const out = count ? (left === 50 ? 25 : left <= 40 && left % 2 === 0 ? left / 2 : 0) : game.key === 'darts.world' && dg.target < 21 ? dg.target : 25, bed = out === 25 ? 'BULL' : out
     c.fillStyle = lamplight(c, W / 2, H * 0.42, Math.max(W, H) * 0.62, '#5a3328', '#120a10'); c.fillRect(0, 0, W, H)
     disc(c, W / 2 + 5 * s, H / 2 + 9 * s, 227 * s, 'rgba(0,0,0,0.45)')
     drawBoard(c, W / 2, H / 2, s, over ? 0 : out)
-    for (const d of dg.hits) drawDart(c, ...toPx(d.x, d.y), s)
+    for (const d of hits) drawDart(c, ...toPx(d.x, d.y), s)
     if (dg.fly) { const [x, y] = toPx(fly.x, fly.y), k = 1 - u; drawDart(c, x + (W * 0.55 - x) * k * k, y + (H - y) * k * k - H * 0.12 * u * k, s * (1 + 4 * k)) }
     // What there is to go, and the three darts of this turn.
     const ax = tall ? W / 2 : W * 0.115, ay = H * (tall ? 0.035 : 0.2), bx = tall ? W / 2 : W * 0.885, by = H * (tall ? 0.8 : 0.24)
-    write(c, dg.game.name.toUpperCase(), ax, ay, z * 1.15, GOLD)
-    write(c, over ? 'WON' : count ? String(dg.left) : dg.target > 20 || dg.game.key === 'darts.bull' ? 'BULL' : String(dg.target), ax, ay + z * 3, z * 3.6)
-    write(c, over ? `IN ${dg.n} DARTS` : count ? (out ? `FINISH: ${out === 25 ? 'BULL' : `D${out}`}` : 'TO GO') : 'HIT THIS', ax, ay + z * 5.6, z, '#ffe2b0')
-    write(c, over ? dg.end : best(dg.game.key) ? `BEST: ${best(dg.game.key)} DARTS` : `DARTS: ${dg.n}`, ax, ay + z * 7, z, over ? GOLD : '#cdb9ae', 'center', W * (tall ? 0.9 : 0.22))
-    const sum = dg.hits.reduce((a, h) => a + h.pts, 0)
+    write(c, game.name.toUpperCase(), ax, ay, z * 1.15, GOLD)
+    write(c, String(over ? 'WON' : count ? left : bed), ax, ay + z * 3, z * 3.6)
+    write(c, over ? `IN ${dg.n} DARTS` : count ? out ? `FINISH: ${out === 25 ? '' : 'D'}${bed}` : 'TO GO' : 'HIT THIS', ax, ay + z * 5.6, z, '#ffe2b0')
+    write(c, over ? dg.end : best(game.key) ? `BEST: ${best(game.key)} DARTS` : `DARTS: ${dg.n}`, ax, ay + z * 7, z, over ? GOLD : '#cdb9ae', 'center', most)
     for (let i = 0; i < 3; i++) {
-      const x = tall ? bx + (i - 1) * W * 0.2 : bx, y = tall ? by : by + i * z * 2.4
-      write(c, dg.hits[i] ? dg.hits[i].name : '\u2013', x, y, z * 1.8, dg.hits[i] ? WHITE : 'rgba(255,255,255,0.35)')
+      const x = tall ? bx + (i - 1) * W * 0.2 : bx, y = tall ? by : by + i * z * 2.4, h = hits[i]
+      write(c, h ? h.name : '\u2013', x, y, z * 1.8, h ? WHITE : 'rgba(255,255,255,0.35)')
     }
-    const ty = by + z * (tall ? 2.3 : 7.4)
-    write(c, dg.bust ? `BUST: BACK TO ${dg.start}` : dg.hits.length ? `THIS TURN: ${sum}` : 'THIS TURN', bx, ty, z * 1.15, dg.bust ? '#ff8078' : GOLD, 'center', W * (tall ? 0.9 : 0.22))
+    write(c, dg.bust ? `BUST: BACK TO ${dg.start}` : `THIS TURN: ${hits.reduce((a, h) => a + h.pts, 0)}`, bx, by + z * (tall ? 2.3 : 7.4), z * 1.15, dg.bust ? '#ff8078' : GOLD, 'center', most)
     const tips = over ? [touch ? 'TAP TO PLAY AGAIN' : 'CLICK TO PLAY AGAIN'] : [touch ? 'HOLD TO AIM' : 'HOLD THE MOUSE TO AIM', 'LET GO TO THROW']
-    if (tall) { write(c, tips.join(', '), bx, H - z * 3, z * 1.1); if (!over) write(c, dg.game.how.join(', '), bx, H - z * 1.3, z, '#cdb9ae', 'center', W * 0.94) }
-    else [[tips, bx, WHITE], [dg.game.how, ax, '#cdb9ae']].forEach(([lines, x, ink]) => lines.forEach((text, i) => write(c, text, x, H * 0.74 + i * z * 1.5, z, ink, 'center', W * 0.21)))
+    if (tall) { write(c, tips.join(', '), bx, H - z * 3, z * 1.1); if (!over) write(c, game.how.join(', '), bx, H - z * 1.3, z, '#cdb9ae', 'center', W * 0.94) }
+    else [[tips, bx, WHITE], [game.how, ax, '#cdb9ae']].forEach(([lines, x, ink]) => lines.forEach((text, i) => write(c, text, x, H * 0.74 + i * z * 1.5, z, ink, 'center', W * 0.21)))
     if (over || dg.next || dg.fly) return
     const [x, y] = dartAt(), [px, py] = toPx(x, y)
     drawCross(c, px, py, 15 * s)
     if (!touch || !dg.hold) return
     // A finger hides what it aims at: a glass above it shows that, twice as big.
-    const r = W * 0.16, gx = Math.max(r + 6, Math.min(W - r - 6, px)), gy = py - r * 1.75
+    const r = W * 0.16, gx = clamp(px, r + 6, W - r - 6), gy = py - r * 1.75
     c.save(); c.beginPath(); c.arc(gx, gy, r, 0, TAU); c.clip()
     c.fillStyle = '#120a10'; c.fillRect(gx - r, gy - r, r * 2, r * 2)
     drawBoard(c, gx - x * s * 2, gy + y * s * 2, s * 2, out)
     drawCross(c, gx, gy, 20 * s)
     c.restore()
-    c.strokeStyle = GOLD; c.lineWidth = 5; c.beginPath(); c.arc(gx, gy, r, 0, TAU); c.stroke()
+    hoop(c, gx, gy, r, GOLD, 5)
   }
 
   const drawPoolBall = (c, i, x, y, r) => {
@@ -2908,7 +2920,7 @@ export default function (plot) {
   }
   const drawPoolHud = (c, W, H) => {
     const m = poolMap(W, H), { s, rail, hx, hy, cx, cy, toPx } = m, z = small(W, H), touch = plot.me.touch
-    const slab = (grow, color, r = 0) => { round(c, { x: cx - hx - grow, y: cy - hy - grow, w: (hx + grow) * 2, h: (hy + grow) * 2 }, r); c.fillStyle = color; c.fill() }
+    const slab = (grow, color, r = 0) => panel(c, { x: cx - hx - grow, y: cy - hy - grow, w: (hx + grow) * 2, h: (hy + grow) * 2 }, r, color)
     c.fillStyle = '#0b0a10'; c.fillRect(0, 0, W, H)
     slab(rail, '#5f3519', rail * 0.6)
     slab(rail * 0.34, '#0d4527', 4)
@@ -2922,7 +2934,7 @@ export default function (plot) {
     if (aiming) {
       const h = aimHit(pg.angle), [x, y] = toPx(cue.x, cue.z), [gx, gy] = toPx(h.gx, h.gz), fine = !h.ball || legalBall(h.ball), ink = fine ? 'rgba(255,255,255,0.9)' : '#ff6a5e'
       c.setLineDash([8, 7]); line(c, x, y, gx, gy, ink, 2.5); c.setLineDash([])
-      c.strokeStyle = ink; c.beginPath(); c.arc(gx, gy, T.r * s, 0, TAU); c.stroke()
+      hoop(c, gx, gy, T.r * s, ink, 2.5)
       // Which way the ball that is hit goes.
       if (h.ball) { const b = pg.balls[h.ball], k = 0.2 / (T.r * 2); line(c, ...toPx(b.x, b.z), ...toPx(b.x + (b.x - h.gx) * k, b.z + (b.z - h.gz) * k), ink, 2.5) }
     }
@@ -2999,7 +3011,7 @@ export default function (plot) {
     ad: () => paintAd(),
     volley: m => {
       const x = Number(m.x), z = Number(m.z), vx = Number(m.vx), vz = Number(m.vz)
-      if ([x, z, vx, vz].every(Number.isFinite)) Object.assign(volley, { x, z, vx, vz, y: LEVEL.pool + 1.4, air: true, last: plot.time })
+      if ([x, z, vx, vz].every(Number.isFinite)) Object.assign(volley, { x, z, vx, vz, y: Number(m.y) || LEVEL.pool + 1.4, air: true, last: plot.time })
     },
   }
   plot.heard(m => { if (m && typeof m === 'object' && Object.hasOwn(ears, m.k)) ears[m.k](m) })
@@ -3188,41 +3200,46 @@ export default function (plot) {
         plot.say('Chute down.', 2)
       }
     } else chute.set({ visible: false })
-    if (volley.air || ballBeat(t)) vball.set({ at: spot([volley.x, volley.y, volley.z]) })
+    danceStep(p, t)
+    if (!volley.air && p[1] > LEVEL.pool - 1) mySide = p[0] < NET ? -1 : 1
+    playBall(p, t)
+    const home = () => (volley.x < NET) === (mySide < 0), alone = t > rivalUntil, vigour = 1.05 - volley.combo * 0.08
     if (volley.air) {
-      volley.x += volley.vx * dt
-      volley.z += volley.vz * dt
-      volley.y += (2.4 - (t - volley.last) * 7) * dt
-      if (volley.x < -7.4 || volley.x > 2.4) { volley.vx *= -0.4; volley.x = Math.max(-7.35, Math.min(2.35, volley.x)) }
-      if (volley.z < -2.95 || volley.z > 1.85) { volley.vz *= -0.4; volley.z = Math.max(-2.9, Math.min(1.8, volley.z)) }
-      if (volley.y <= LEVEL.pool + 0.95) {
-        volley.air = false
-        volley.y = LEVEL.pool + 0.95
-        const land = volley.x < -2.5 ? 'a' : 'b'
-        if (t - volley.last < 8 && volley.hit && land !== volley.hit && volley.x > -7.5 && volley.x < 2.5) {
-          volley[volley.hit] += 1
-          volley.combo = Math.min(6, volley.combo + 1)
-          const n = Math.min(12, 2 * volley.combo)
-          award(n, 'a volleyball point', [volley.x, volley.y, volley.z])
-          plot.say(`Point ${volley.hit === 'a' ? 'west' : 'east'}. Combo x${volley.combo}: ${n} coins.`, 3)
-          if (volley.a >= 5 || volley.b >= 5) {
-            plot.keep('volley.best', Math.max(best('volley.best'), volley.a + volley.b))
-            award(10, 'a volleyball game', [volley.x, volley.y, volley.z])
-            plot.say(`Game: ${volley.a} – ${volley.b}. 10 coins for the game.`, 5)
-            volley.a = volley.b = 0
-            volley.combo = 1
-          }
-          showVolley()
-        }
-        volley.vx = volley.vz = 0
-        volleyPad.set({ at: spot([volley.x, LEVEL.pool + 0.6, volley.z]) })
+      if (volley.last !== launched) { // hit on somebody else's screen
+        const secs = airTime(volley.y)
+        launched = volley.last
+        from = [volley.x, volley.y, volley.z]
+        volley.hit = volley.vx * mySide > 0 ? 2 : 1
+        if (volley.hit > 1) rivalUntil = t + 20
+        markBall(volley.x + volley.vx * secs, volley.z + volley.vz * secs)
+      }
+      const was = volley.x < NET, secs = t - volley.last
+      Object.assign(volley, { x: from[0] + volley.vx * secs, y: from[1] + (LIFT - FALL * secs / 2) * secs, z: from[2] + volley.vz * secs })
+      if (volley.hit === 1 && was !== volley.x < NET && volley.y < NET_TOP + 0.12) {
+        from = [NET + (was ? -0.1 : 0.1) + volley.vx * 0.15 * secs, from[1], volley.z]
+        volley.vx *= -0.15
+        volley.vz = 0
+      }
+      if (volley.y < WATER) {
+        sound('splash-small', [volley.x, WATER, volley.z], 0.4)
+        if (alone && volley.hit === 1 && !home() && Math.hypot(volley.x - duckAt[0], volley.z - duckAt[1]) < vigour) launch(2, NET + mySide * (2.3 + 1.1 * Math.sin(t * 7)), 0.3 + 1.2 * Math.sin(t * 11))
+        else if (t - playedAt < 20) point(!home())
+        else newBall()
       }
     } else {
-      volley.y = LEVEL.pool + 0.95 + 0.04 * Math.sin(t * 3)
+      volley.y = WATER + 0.04 * Math.sin(t * 3)
+      if (!home()) newBall()
     }
-    // The spring board throws the player up; this carries them out over the water, whether they walk or not.
+    const [tx, tz] = volley.air && volley.hit === 1 ? mark : [NET - mySide * 2.4, 0.3], dx = tx - duckAt[0], dz = tz - duckAt[1]
+    const step = Math.min(1, dt * vigour / (Math.hypot(dx, dz) || 1))
+    duckAt = Math.abs(dx) > 4 ? [tx, tz] : [duckAt[0] + dx * step, duckAt[1] + dz * step]
+    if (volley.air || ballBeat(t)) {
+      vball.set({ at: spot([volley.x, volley.y, volley.z]) })
+      duck.set({ at: spot([duckAt[0], WATER - 0.12, duckAt[1]]), turn: [0, quarter + 90 * mySide, 0], visible: alone })
+    }
+    // The spring board throws the player up; this carries them out over the water, beside the net.
     const up = t - dived
-    if (up < 0.7 && p[2] < -0.6) plot.push(spot([0, 9 - 26 * up, 4]))
+    if (up < 0.7 && p[2] < -0.6) plot.push(spot([-3, 9 - 26 * up, 4]))
     const swim = inPool(p)
     if (swim !== wet) {
       wet = swim

@@ -21,6 +21,13 @@ export function tube(m, a, b, r, mat, col, seg = 5) {
   m.group({ at: a, ry, rx }, () => m.cyl(mat, [0, 0, 0], r, L, col, { axis: 'z', seg, caps: 'both' }))
 }
 
+/** A rising sun in lines of light on a plain wall: four arches, gold and pink in turn, and rays between them. at(y, a): a place on the wall. */
+function sun(m, at, mid, R, toward, foot = 0.55) {
+  const p = (r, t) => at(foot + Math.sin(t) * r, mid + Math.cos(t) * r), N = 12
+  ;[1, 0.76, 0.52, 0.28].forEach((k, j) => { for (let i = 0; i < N; i++) { const a = Math.PI * i / N, b = Math.PI * (i + 1) / N, r = R * k; sheet(m, j % 2 ? 'glowPink' : 'glowGold', [p(r - 0.12, a), p(r, a), p(r, b), p(r - 0.12, b)], WHITE, toward) } })
+  for (let i = 0; i <= 8; i++) { const a = Math.PI * i / 8, d = 0.012; for (const [u, v] of [[0.31, 0.49], [0.55, 0.73], [0.79, 0.97]]) if ((i + (u > 0.5)) % 2 || u > 0.7) sheet(m, 'exteriorRoomGold', [p(R * u, a - d / u), p(R * v, a - d / v), p(R * v, a + d / v), p(R * u, a + d / u)], WHITE, toward) }
+}
+
 export function tower(m, solid) {
   const inner = 8.95, front = 2.2
 
@@ -40,7 +47,8 @@ export function tower(m, solid) {
         sheet(m, 'paint', [at(u, BACK, 0.008), at(u, fa(u), 0.008), at(v, fa(v), 0.008), at(v, BACK, 0.008)], STONE3, [s, 0, 0])
         sheet(m, 'paint', [[s * inner, t.y0 + high * u, fa(u) + 0.008], [s * xa(u), t.y0 + high * u, fa(u) + 0.008], [s * xa(v), t.y0 + high * v, fa(v) + 0.008], [s * inner, t.y0 + high * v, fa(v) + 0.008]], STONE3, [0, 0, 1])
       }
-      for (let k = 0; k < 6; k++) {
+      if (i === 0) sun(m, (y, a) => at(y / high, a, 0.03), -4.2, 5.7, [s, 0, 0])
+      else for (let k = 0; k < 6; k++) {
         const z = -10.2 + k * 2.1, lo = 0.16, hi = body - 0.1
         sheet(m, 'exteriorRoomGold', [at(lo, z, 0.02), at(lo, z + 0.42, 0.02), at(hi, z + 0.42, 0.02), at(hi, z, 0.02)], WHITE, [s, 0, 0])
       }
@@ -62,9 +70,9 @@ export function tower(m, solid) {
       sheet(m, 'stucco', [[GATE.x1, 0, BACK], [t.x0, 0, BACK], [w, GATE.y1, BACK], [GATE.x1, GATE.y1, BACK]], STONE, [0, 0, -1])
       back(w, GATE.y1, t.x1, t.y1)
     }
-    for (let k = 0; k < 7; k++) {
+    if (i === 0) sun(m, (y, a) => [a, y, BACK - 0.03], 3.7, 5.7, [0, 0, -1])
+    else for (let k = 0; k < 7; k++) {
       const x = -7.6 + k * 2.4
-      if (i === 0 && x > GATE.x0 - 0.7 && x < GATE.x1 + 0.5) continue
       m.box('exteriorRoomGold', [x, t.y0 + high * 0.18, BACK - 0.015], [x + 0.5, t.y0 + high * 0.8, BACK], WHITE, { skip: 'f' })
     }
   })
@@ -86,6 +94,11 @@ export function tower(m, solid) {
   const low = LEVEL.vip + 0.35, top = 22.5, zp = 2.92, w0 = faceHalf(low) - 0.12, w1 = faceHalf(top) - 0.12
   sheet(m, 'exteriorGlassDark', [[-w0, low, zp], [w0, low, zp], [w1, top, zp], [-w1, top, zp]], NIGHT, [0, 0, 1])
   for (const s of [-1, 1]) sheet(m, 'exteriorGlassDark', [[s * w0, low, zp], [s * w0, low, 2.3], [s * w1, top, 2.3], [s * w1, top, zp]], NIGHT, [s, 0, 0])
+  // The backs of the signs that hang in front of windows, as boards with gold lines, so that nobody inside reads them backwards.
+  for (const [y0, y1, half] of [[low, LEVEL.club - 0.36, 4.95], [LEVEL.spa, 16.35, 3.95], [LEVEL.pent, LEVEL.pool - 0.3, 3.95]]) {
+    sheet(m, 'exteriorGloss', [[-half, y0, zp - 0.02], [half, y0, zp - 0.02], [half, y1, zp - 0.02], [-half, y1, zp - 0.02]], NIGHT, [0, 0, -1])
+    for (let k = 0; k <= 8; k++) { const x = -half + 0.05 + k * (half - 0.05) / 4; sheet(m, 'glowGold', [[x - 0.018, y0, zp - 0.03], [x + 0.018, y0, zp - 0.03], [x + 0.018, y1, zp - 0.03], [x - 0.018, y1, zp - 0.03]], WHITE, [0, 0, -1]) }
+  }
   m.box('exteriorGloss', [-w0 - 0.05, low - 0.12, 2.3], [w0 + 0.05, low, zp + 0.12], GOLD)
   const apex = [0, CROWN.apexY, (CROWN.z0 + CROWN.z1) / 2]
   for (const s of [-1, 1]) {
@@ -135,7 +148,9 @@ export function tower(m, solid) {
   solid(IN.x0, lobby, IN.z1, IN.x1, rail, front, true)
   for (const y of [...GLAZED, LEVEL.pool]) {
     solid(IN.x0, y - THICK, IN.z0, IN.x1, y, IN.z1, true)
-    m.box('paint', [IN.x0, y - 0.4, IN.z0], [IN.x1, y - 0.02, 2], WHITE, { skip: 'lrb' })
+    m.box('paint', [IN.x0, y - 0.4, IN.z0], [IN.x1, y - 0.02, 2], WHITE, { skip: 'lrbdu' })
+    // Every room has a ceiling of its own; this one, just over it, is there to keep the sun out.
+    m.box('paint', [IN.x0, y - 0.045, IN.z0], [IN.x1, y - 0.02, 2], NIGHT, { skip: 'lrbf' })
   }
   solid(IN.x0, LEVEL.pool, IN.z0, IN.x1, LEVEL.deck, POOL.z0, true)
   solid(POOL.x1, LEVEL.pool, POOL.z0, IN.x1, LEVEL.deck, IN.z1, true)

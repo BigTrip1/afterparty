@@ -2,44 +2,39 @@
 
 Kept by Ace. Work that is not here does not start. Two agents never have the same file.
 
-Live: version 46 (new guests and cars, games fixed, clean-up). Kit: 2026-12-29 14:00, up to date. Code: 168,855 of 200,000 characters.
+Live: version 48. GitHub: committing now. Kit: 2026-12-29 14:00, up to date. Code: 199,307 of 200,000 characters. Till: 2,307 coins.
 
 ## Now
 
 | Agent | Task | May change |
 |---|---|---|
-| Mason | **Round 3.** Ceilings, VIP showpiece, tables floor, spa, picture memory under 30 MB. | `src/property/`, `tools/models/`, `tools/import/`, `tools/lib/`, the property's `files/` |
-| Reel | Done: five machines, ready in `.afterparty/try/v47/` (version 46 plus the slots) and on http://localhost:4400. | - |
-| Chip | **Round 3.** Club music, a dance floor with a beat, a real volleyball net. At most 600 characters more. | `src/games/`, its sounds in `files/` |
-| Ace | Version 47 waits for Vince's yes. Then push it from `.afterparty/try/v47/`, run `node .afterparty/switch/apply.mjs .` on the real project, and delete `tools/slots/slots.js` and `draws.json`. | `src/core/`, `src/slots/`, `plot.json` |
+| Chip | Done: music, dance floor, volleyball. Free. | - |
+| Mason | Modern slot cabinets, five different ones. Starting again after version 48. | `tools/models/`, `files/slots-lobby.glb`, `files/slots-vip.glb` |
+| Reel | Done: sit at 5 and 5, bets 5/10/20, spins button always on. Free. | - |
+| Ace | Version 48 is live. Next: GitHub, then Mason on the cabinets. | `src/core/`, `plot.json` |
+
+A copy of everything unfinished is in `.afterparty/archive/night-2026-12-30/`.
 
 ## Plan
 
-From all chats and saved plans, checked against the code on 2026-12-30. Each round goes live only after Vince says push.
-
-**Round 1: what everybody sees**
-
-1. Mason: guests. The cars chat had them ready in `.afterparty/show/` and `.afterparty/guests/` when it was stopped at 01:25. Mason finishes it.
-2. Mason: cars that stand out by day and by night.
-3. Mason: compress 24 models, 9.1 to about 4.6 MB.
-
-**Round 2: games and slots**
-
-4. Chip: fix the play-test problems 1 to 8, 10 and 11, and take out the dead aiming code. Later: a real volleyball net and rally, a dance beat you can hear.
-5. Chip: paid wins on the 21 and roulette posts are lost when the till is short (`tables-floor.js:9` and `:18` skip `pay()`).
-6. Reel with Ace: new slots in, old slots out, in one step. Needs the room from 4.
-
-**Round 3: the floors**
-
-7. Mason: light beams through the spa floor, sky-coloured ceilings, laser beams through rooms, wrong texts.
-8. Mason: a real spa, dressed VIP and tables floors, brass stands instead of glowing sticks, light in the dark rooms.
-9. Mason: something to see on the plain back and sides of the building.
-10. Ace with Chip: music that plays in the club (`plot.loop`), a dance floor where players really dance (`plot.act`).
-
-**Round 4: more slots**
-
-11. Reel: five machines in all, two cabinets of each.
-12. Ace: the Games Pass, and the High Roller pass for the VIP floor with its own machines and tables.
+1. **Version 48: floors, music, volleyball, slots at 5 coins and 5 spins.** Live. Code 199,307 of 200,000, picture memory 39.1 MB.
+2. **Room in the code.** 1,450 characters are left with version 48. Steps 3 and 4 need about 3,500. Look first at the club's TV channels, which show nothing, and at shared drawing helpers. If a feature has to go, Vince decides.
+3. **Things to buy with coins.** One short list in the code, a small stand for each. Nine tenths of the price go into the till, a tenth is burned. Prices are proposals.
+   - Reception: black shades 250, white suit 800, house chips 40 (made already, sold nowhere now)
+   - Tables floor: lucky chip to wear 150, a drink brought to the table 15
+   - VIP: gold cheer 80 (made already), champagne with sparkles for the room 200, cigar 120
+   - Club: neon toast 25 (made already), confetti cannon 50, choose the next light show 30, name on the big screen 100
+   - Spa: sauna steam 15, plunge 10, glowing robe 600
+   - Penthouse: fireworks from the balcony 250, room service 60
+   - Roof: a shot from the cannon 20, zip line fast pass 10, floating duck 150
+   - Driveway: rev with flames 15, a photo spot with a car 25
+   - Beach bar: the two $PARTY drinks also for coins, 15 and 20
+   - At most 12 kept items on the plot, 10 are used: so two new ones to keep, the rest are moments.
+4. **Passes.** High Roller ($2 in $PARTY a visit): VIP floor with its machines, the two new tables and the host. Games Pass ($0.50) only if Vince still wants it. Pass sales stop when the till is under 100.
+5. **Roulette and 21 for coins** through `plot.draw` (both odds tables are in `plot.json` already). The last three $PARTY bets go out.
+6. **Till guard.** Dance, volleyball and swimming pay free coins out of the till: a limit for each visit. Test with a small amount whether an owner can pay his own coins in.
+7. **Looks and phones.** A cabinet of its own for each slot machine, smaller slot pictures (picture memory 39.1 MB with version 48, aim 30), a test on a real phone.
+8. **For the dev:** one yes for many spins, prizes over 100 coins, a button to pay coins into your own till.
 
 ## Decided by Vince on 2026-12-30
 
@@ -47,40 +42,22 @@ From all chats and saved plans, checked against the code on 2026-12-30. Each rou
 - The High Roller pass opens a dressed-up VIP floor with its own machines and tables.
 - Slots play with the coins in the player's own account, and wins come out of the till.
 - The rest is up to Ace. So: five different machines, two cabinets of each, instead of ten. The laser show, roof ad board and outdoor bar stay (the bar would free only about 2,000 characters and sells two drinks). Rounds of 5 stay as they are.
+- Slots: the game's payment box stays for coins. Free play has none. Name Wet Bandit kept, "Soaked Bandit" if the review objects.
 
-## Waiting for Vince
-
-
-## Next for Reel, after the machines
-
-- A machine shows CLOSED, HOUSE IS REFILLING when `plot.till` is under the top prize of 100, before anybody presses spin. The game refuses the go then, so nobody pays. Never a machine that takes bets while it cannot win: the odds on the box would be false.
-- The payment box stays: only the Afterparty dev can change it.
-
-## Still to clean
-
-- After the slots switch: the five `reel-*.glb`, `wet-bandit.png` and `slot-pay.png` leave `files/`.
-- About 0.7 GB of test browser profiles in `.afterparty/`, when nobody is testing.
-- `tools/rebuild-look.mjs` and `tools/build-models.mjs` still hold the old mannequins and would overwrite the new guests.
-- Picture memory is 32.1 MB with the library models, a little over the aim of 30.
+- The outdoor bar may go if the room is needed (it sells two drinks for $PARTY).
+- He asked again for coin spins without the payment box. Not possible from our side; told him so on 2026-12-30, 03:56.
+- Sit-down bet is 5, then 10, 20. Every paid go is at least 5 spins. More spins if he asks, before he presses spin. A prize is at most 100 coins, so a round costs at most 100: 40 and 80 a spin cannot be paid back.
 
 ## Known problems
 
-- After the slots only about 1,400 characters are left with what Mason and Chip are adding. The two passes need about 2,500.
-- Picture memory is 36.2 MB with the slot sheets (aim 30, refused over 60). A sheet loads only when somebody sits down.
-- **The ten lobby slots and the four VIP slots do nothing when E is pressed, live too** (seen on 4400 and on a copy of version 45). `old-bandit.js:185` calls `plot.choose` without a title, so the game refuses it. Since version 46 they say that new machines open soon. Not repaired on purpose: those spins cost $PARTY for poor prizes, and the new slots replace them. First thing after the guests update. If that has to wait, the stools say that new machines open soon.
-- `tools/shop-draft.json` is older than `plot.json`. `tools/shop.mjs` refuses to run until it is brought up to date.
-- A 500 $PARTY spin on the old slots has nearly the same prizes as a 10 $PARTY one. Goes away with the new slots.
-- Guests throw you off the roof whatever you answer. Vince asked for that on 2026-12-19, so it stays.
-
-## Slots map (Reel, 2026-12-30)
-
-- With the bets the switch comes to 202,503 of 200,000 characters: too long until the 9,392 of dead code are out, then 193,111. Kit check passed on a scratch copy.
-- Six odds tables, all used: `slots-2`, `slots-10`, `slots-20`, `slots-50`, `roulette`, `blackjack`.
-- The other machines, high-roller slots, passes and coin tables are then an estimated 10,500 to 20,100 short.
-- The switch is one step by Reel and Ace together: old and new do not fit side by side, and `plot.json` changes with the code.
+- `tools/shop-draft.json` is older than `plot.json`. `tools/shop.mjs` refuses to run.
+- `tools/rebuild-look.mjs` and `tools/build-models.mjs` hold the old mannequins and would overwrite the new guests.
+- About 0.7 GB of test browser profiles in `.afterparty/` can go when nobody is testing.
 
 ## Done
 
+- 2026-12-30: version 48 live: floors, music, volleyball, slots sit at 5 coins and 5 spins, bets 5/10/20.
+- 2026-12-30: version 47 live and on GitHub: five slot machines, bets, rounds of 5, free play.
 - 2026-12-30: version 46 live and on GitHub.
 - 2026-12-30: version 45 live: worse-value paid posts out, unpaid wins remembered, no free coins at the door.
 - 2026-12-30: roof signs readable from both sides, lift reset goes to reception. In `src/core/`, not live yet.

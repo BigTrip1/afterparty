@@ -1,6 +1,6 @@
   // ---------------------------------------------------------------- Pool
-  // The table's own terms: x across, z along, metres from its middle. Ball 0 is the cue ball. 1-7 solids, 8 black, 9-15 stripes.
-  // The cloth is that of a 9-foot table. The balls are bigger than real ones, and the pockets with them, so that their numbers can be read on a phone.
+  // x across and z along the table, in metres from its middle. Ball 0 is the cue ball, 1-7 solids, 8 black, 9-15 stripes.
+  // The cloth of a 9-foot table. Balls and pockets are bigger than real ones: their numbers can be read on a phone.
   const T = { x: 5.4, z: -2.55, y: LEVEL.club + 0.82, hw: 0.65, hl: 1.3, r: 0.05 }
   model('files/pool-table.glb', [T.x, LEVEL.club, T.z])
   const racked = plot.model('files/rack.glb', { at: spot([T.x, T.y, T.z]), turn: [0, quarter, 0] })
@@ -12,9 +12,10 @@
   const COLOURS = [WHITE, '#ffc91f', '#2d6bff', '#e53935', '#7b3cff', '#ff7a1a', '#1fa84a', '#8b1a2a', '#15151a', '#ffc91f', '#2d6bff', '#e53935', '#7b3cff', '#ff7a1a', '#1fa84a', '#8b1a2a']
   const POCKETS = [-1, 1].flatMap(k => [[k * T.hw, -T.hl], [k * (T.hw + 0.03), 0], [k * T.hw, T.hl]])
   const poolLabel = label([T.x, LEVEL.club + 3.22, T.z + T.hl + 0.58], { size: 0.13 })
-  // from: how far the press began from the cue ball, -1 for no press. far: how far it is now. charge: since when E is held. turn: the arrow that is held.
+  // from: how far from the cue ball the press began, or -1. far: how far it is now. charge: since when E is held. turn: the arrow held.
   const pg = { mode: 'off', balls: [], was: [], group: 0, shots: 0, first: 0, note: '', angle: 0, from: -1, far: 0, charge: 0, turn: 0, rolling: false, left: 0, until: 0 }
   const groupOf = i => (i >= 1 && i <= 7 ? 1 : i >= 9 ? 2 : 0)
+  const ballAt = b => [T.x + b.x, T.y, T.z + b.z]
   const gName = g => (g === 1 ? 'SOLIDS' : g === 2 ? 'STRIPES' : 'OPEN TABLE')
   /** Whether this group was cleared, so that the 8 is next. */
   const cleared = (g, gone) => !!g && gone.every((is, i) => is || groupOf(i) !== g)
@@ -26,8 +27,8 @@
   const stopPool = () => { pg.mode = 'off'; pg.rolling = false }
   const poolShow = () => poolLabel(best('pool.best') ? `8-ball best: ${best('pool.best')} shots` : '8-ball: your first pot is your group, then the 8')
 
-  // How the balls run. Cloth slows a ball a little at any speed and more at a high one, a cushion gives back three quarters, and a full
-  // break leaves at 8 metres a second. STEP is always the same, so that a shot is the same at 60, 144 and 240 pictures a second.
+  // Cloth slows a ball a little, and more at speed. A cushion gives back three quarters. A full break leaves at 8 metres a second.
+  // STEP never changes, so a shot is the same at 60, 144 and 240 pictures a second.
   const STEP = 1 / 480, SOFTEST = 0.08
   const roll = () => {
     let moving = false
@@ -40,7 +41,7 @@
       const ax = Math.abs(b.x), az = Math.abs(b.z)
       if (ax > T.hw - 0.01 || az > T.hl - 0.01 || Math.hypot(T.hw - ax, T.hl - az) < 0.105) {
         b.in = true; b.vx = b.vz = 0
-        sound('drop', [T.x + b.x, T.y, T.z + b.z], i ? 0.5 : 0.3)
+        sound('drop', ballAt(b), i ? 0.5 : 0.3)
         continue
       }
       // No cushion at the mouth of a pocket.
@@ -55,16 +56,15 @@
       if (closing <= 0) continue
       const bump = closing * 0.97
       a.vx -= nx * bump; a.vz -= nz * bump; b.vx += nx * bump; b.vz += nz * bump
-      if (!i && !pg.first) { pg.first = j; sound('hit', [T.x + b.x, T.y, T.z + b.z], Math.min(0.7, 0.15 + closing * 0.1)) }
+      if (!i && !pg.first) { pg.first = j; sound('hit', ballAt(b), Math.min(0.7, 0.15 + closing * 0.1)) }
     }
     return moving
   }
-  /** power 0 to 1. The square of it leaves room for soft shots. */
   const strike = power => {
     const c = pg.balls[0], v = 0.3 + 7.7 * power * power
     c.vx = Math.sin(pg.angle) * v; c.vz = Math.cos(pg.angle) * v
     Object.assign(pg, { rolling: true, was: pg.balls.map(b => b.in), first: 0, left: 0, note: '', from: -1, charge: 0 })
-    sound('tick', [T.x + c.x, T.y, T.z + c.z], 0.3 + power * 0.4)
+    sound('tick', ballAt(c), 0.3 + power * 0.4)
   }
   /** Back on its spot, or beside it when another ball is there. */
   const respot = i => {
@@ -90,7 +90,7 @@
     if (eightIn && !onBreak) return endRack(last && !foul, last && !foul ? `YOU WIN IN ${pg.shots} SHOTS.` : last ? 'FOUL ON THE 8: YOU LOSE.' : 'THE 8 WENT DOWN TOO SOON.')
     if (eightIn) { respot(8); pg.note = 'THE 8 IS BACK ON ITS SPOT' }
     if (foul) { pg.note = cueIn ? 'FOUL: THE WHITE BALL WENT IN' : pg.first ? 'FOUL: HIT YOUR OWN BALLS FIRST' : 'FOUL: YOU HIT NOTHING'; return }
-    const solid = [1, 2, 3, 4, 5, 6, 7].some(fresh), stripe = [9, 10, 11, 12, 13, 14, 15].some(fresh)
+    const [solid, stripe] = [1, 2].map(k => pg.balls.some((b, i) => groupOf(i) === k && fresh(i)))
     if (!g && solid !== stripe) { pg.group = solid ? 1 : 2; pg.note = solid ? 'YOU ARE SOLIDS: 1 TO 7, THEN THE 8' : 'YOU ARE STRIPES: 9 TO 15, THEN THE 8' }
   }
   const playPool = dt => {
@@ -98,12 +98,12 @@
     pg.left = Math.min(pg.left + dt, 0.1)
     while (pg.left >= STEP) { pg.left -= STEP; if (!roll()) return settle() }
   }
-  /** How hard the shot would be if it were let go now, 0 to 1. The press pulls the cue back; holding E swings the power up and down. */
+  /** How hard a shot let go now would be, 0 to 1. The press pulls the cue back; holding E swings the power up and down. */
   const poolPull = () => {
     if (pg.charge) { const u = (plot.time - pg.charge) * 0.7 % 2; return u < 1 ? u : 2 - u }
-    return pg.from < 0 ? 0 : Math.max(0, Math.min(1, (pg.far - pg.from) / 0.45))
+    return pg.from < 0 ? 0 : clamp((pg.far - pg.from) / 0.45)
   }
-  /** The mouse or the finger holds the end of the cue: it points from there through the cue ball. A tap or a short drag shoots nothing. */
+  /** The mouse or finger holds the end of the cue, which points through the cue ball. A tap or a short drag shoots nothing. */
   const poolInput = (e, W, H) => {
     if (e.key === 'left' || e.key === 'right') { pg.turn = !e.down ? 0 : e.key === 'left' ? 1 : -1; return }
     const press = e.key === 'fire', cue = pg.balls[0]
@@ -121,9 +121,7 @@
     pg.from = -1; pg.charge = 0
     if (power > SOFTEST) strike(power)
   }
-  const poolStand = post(WALL_X, LEVEL.club, -2.05, WHITE)
-  poolStand.set({ visible: OPEN.pool })
   if (OPEN.pool) {
-    poolStand.use('play 8-ball', () => { rack(); openScreen('pool', 'POOL') }, { reach: 1.6 })
+    post(WALL_X, LEVEL.club, -2.05, WHITE).use('play 8-ball', () => { rack(); openScreen('pool', 'POOL') }, { reach: 1.6 })
     words('8-BALL  free play', [8.35, LEVEL.club + 1.05, -1.2], { size: 0.09, turn: -90 })
   }

@@ -67,13 +67,13 @@ const body = RECIPE.map(([what, list, want, off]) => { if (!list.length) throw n
 // One rim, thinned hard, used four times: the source has its front wheels turned to the side, which left their arches open to the street.
 const HUB = { x: 0.985, y: 0.384, rear: -1.314, front: 1.486, r: 0.384 }
 const rimL = pick(/^WheelRearLRim/), RIM = [
-  { what: 'rimDark', ...lighter(rimL.filter(p => p.mat === 'Rim1'), 270, 0.06, 0.15) },
-  { what: 'rim', ...lighter(rimL.filter(p => p.mat === 'Rim2'), 120, 0.06, 0.15) },
+  { what: 'rimDark', ...lighter(rimL.filter(p => p.mat === 'Rim1'), 210, 0.06, 0.15) },
+  { what: 'rim', ...lighter(rimL.filter(p => p.mat === 'Rim2'), 90, 0.06, 0.15) },
   { what: 'disc', ...lighter(pick(/^WheelRearLBrakeDisc/), 50, 0.08) },
 ]
 /** A tyre turned like a pot: [how far out from the middle of the wheel, how far from the axle], smooth and round. The side nobody sees is left out. */
 function tyre(seg = 24) {
-  const ring = [[-0.13, 0.374], [-0.1, HUB.r], [0.1, HUB.r], [0.132, 0.366], [0.14, 0.335], [0.132, 0.296]], P = [], N = [], I = [], row = seg + 1
+  const ring = [[-0.1, HUB.r], [0.1, HUB.r], [0.132, 0.366], [0.14, 0.335], [0.132, 0.296]], P = [], N = [], I = [], row = seg + 1
   const slope = ring.map((p, i) => { const a = ring[Math.max(0, i - 1)], b = ring[Math.min(ring.length - 1, i + 1)], d = [b[0] - a[0], b[1] - a[1]], l = Math.hypot(...d); return [-d[1] / l, d[0] / l] })
   ring.forEach(([x, r], j) => { for (let i = 0; i <= seg; i++) { const a = i / seg * Math.PI * 2; P.push(HUB.x + x, HUB.y + Math.cos(a) * r, HUB.rear + Math.sin(a) * r); N.push(slope[j][0], slope[j][1] * Math.cos(a), slope[j][1] * Math.sin(a)) } })
   for (let j = 0; j + 1 < ring.length; j++) for (let i = 0; i < seg; i++) { const a = j * row + i, b = a + 1, c = a + row + 1, d = a + row; I.push(a, b, c, a, c, d) }

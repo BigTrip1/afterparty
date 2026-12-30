@@ -19,15 +19,15 @@
   const lasers = []
   const laser = (from, rig) => lasers.push({ from, rig, thing: plot.cylinder({ at: spot(from), size: [0.1, 1, 0.1], color: GOLD, glow: 3, opacity: 0, shadow: false }), shown: 0 })
   for (const s of [-1, 1]) for (let j = 0; j < 3; j++) laser([s * 11.35, 2.95, 11.35], act => [
-    { a: [s * (9.6 - 2 * j), 9 + 2 * j, 3.6], b: [s * 0.4 * j, 31, -4.2], secs: 8, color: GOLD },
-    { a: [s * 11, 4 + 7 * j, 3.9], b: [-s * 2, 9 + 7 * j, 3.6], secs: 4, color: LASER[1] },
-    { a: [-s * (10 - 3 * j), 8 + 6 * j, 3.8], b: [s * (2 + 2 * j), 26 - 6 * j, 3.4], secs: 16 / 3, color: LASER[0] },
-    { a: [s * 3 * j, 29, -2], b: [s * 0.9 * (j - 1), 14.5, 3.3], secs: 4, color: LASER[j] }, // on the eye at 4 seconds in every 8: the wink
+    { a: [s * (9.6 - 2 * j), 9 + 2 * j, 5.2], b: [s * 0.4 * j, 31, 5], secs: 8, color: GOLD },
+    { a: [s * 11, 4 + 7 * j, 4.6], b: [-s * 2, 9 + 7 * j, 4.6], secs: 4, color: LASER[1] },
+    { a: [-s * (10 - 3 * j), 8 + 6 * j, 5], b: [s * (2 + 2 * j), 26 - 6 * j, 5], secs: 16 / 3, color: LASER[0] },
+    { a: [s * 3 * j, 29, 5], b: [s * 0.9 * (j - 1), 14.5, 3.3], secs: 4, color: LASER[j] }, // on the eye at 4 seconds in every 8: the wink
   ][act])
   for (const s of [-1, 1]) for (let j = 0; j < 3; j++) laser([s * 10.82, 9.35, -11.55], act => ({
     a: [s * 10.75, 12 + 3 * j, 2], b: [s * 10.6, 30, -9 + 2 * j], secs: [8, 4, 16 / 3, 4][act], color: [GOLD, LASER[1], LASER[0], LASER[j]][act],
   }))
-  for (let i = 0; i < 6; i++) laser([0, 31.3, -4.75], act => ({ spin: [10, 18, -14, 26][act], turn: [0, i * 60, 122], long: 12, color: [GOLD, LASER[1], LASER[0], LASER[i % 3]][act] }))
+  for (let i = 0; i < 6; i++) laser([0, 31.3, -4.75], act => ({ spin: [10, 18, -14, 26][act], turn: [0, i * 60, 118], long: 12, color: [GOLD, LASER[1], LASER[0], LASER[i % 3]][act] }))
   for (let i = 0; i < 6; i++) laser([-1.5 + 0.6 * i, 3.75, 4.7], act => {
     const k = i - 2.5
     return [

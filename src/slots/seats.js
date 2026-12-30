@@ -22,10 +22,9 @@
   for (const s of [-1, 1]) box(s < 0 ? -7.5 : 6.75, 0, -6.65, s < 0 ? -6.75 : 7.5, 1.4, 0.05, { solid: true, opacity: 0 })
   ;['flamingo', 'vault', 'desert', 'citrus', 'bandit', 'citrus', 'bandit', 'flamingo', 'vault', 'desert'].forEach((id, i) => stool(id, i < 5 ? -1 : 1, 0, -0.4 - i % 5 * 1.45))
   // The high limit room: the same machines, from 20 coins.
-  words('HIGH LIMIT', [0, LEVEL.vip + 2.35, 1.4], { size: 0.2, color: PINK, glow: 2.4 })
   model('files/slots-vip.glb', [0, LEVEL.vip, 0])
   box(-6.75, LEVEL.vip, -6.75, -6, LEVEL.vip + 1.4, -0.75, { solid: true, opacity: 0 })
   ;['desert', 'vault', 'bandit', 'flamingo'].forEach((id, i) => stool(id, -1, LEVEL.vip, -1.2 - i * 1.7, 20))
   // The big screen in the club, from the sofa.
   words('WET BANDIT', [-1.4, LEVEL.club + 1.95, -11.25], { size: 0.46, color: '#ff2a3c', glow: 3 })
-  pad(-1.4, LEVEL.club, -6.6, 3.8, 1.6, 2.6).use('play Wet Bandit', () => sitSlot('bandit', 2, [-1.4, LEVEL.club, -5.9], [-1.4, LEVEL.club + 1.9, -11.05], 40), { reach: 2.1 })
+  pad(-1.4, LEVEL.club, -6.6, 3.8, 1.6, 2.6).use('play Wet Bandit', () => sitSlot('bandit', 5, [-1.4, LEVEL.club, -5.9], [-1.4, LEVEL.club + 1.9, -11.05], 40), { reach: 2.1 })
