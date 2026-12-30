@@ -1,16 +1,17 @@
 #!/usr/bin/env node
-// A test plot with only the slots in it, on the real engine: http://localhost:4440. It is built from slots.js and never touches the
+// A test plot with only the slots in it, on the real engine: http://localhost:4440. It is built from the engine (source.mjs) and never touches the
 // real plot. The same again one port higher with the game within reach, for screenshots. node tools/slots/bench.mjs [port]
 import { copyFileSync, mkdirSync, readFileSync, watch, writeFileSync } from 'node:fs'
 import { createServer, request } from 'node:http'
 import { fileURLToPath } from 'node:url'
 import { preview } from '../../afterparty.mjs'
+import { DRAWS, ENGINE, draws, engine } from './source.mjs'
 
 const root = new URL('../../', import.meta.url), here = new URL('./', import.meta.url), PORT = Number(process.argv[2]) || 4440, out = new URL(`.afterparty/slots-bench${PORT === 4440 ? '' : `-${PORT}`}/`, root)
 const HOST = 'https://game.afterparty.world/'
 
 const build = () => {
-  const source = readFileSync(new URL('slots.js', here), 'utf8')
+  const source = engine()
   writeFileSync(new URL('plot.js', out), `export default function (plot) {
 ${source}
   plot.box({ at: [0, -0.02, 0], size: [23.9, 0.04, 23.9], color: '#1c1230' })
@@ -40,8 +41,8 @@ ${source}
   plot.frame(() => { if (hud?.on && hud.ctx) { slots.draw(hud.ctx, hud.width, hud.height); hud.show() } })
 }
 `)
-  writeFileSync(new URL('plot.json', out), JSON.stringify({ name: 'Slots bench', about: 'Test only.', draws: JSON.parse(readFileSync(new URL('draws.json', here), 'utf8')) }, null, 2))
-  for (const f of ['slots-a.webp', 'slots-b.webp']) copyFileSync(new URL(`art/${f}`, here), new URL(`files/${f}`, out))
+  writeFileSync(new URL('plot.json', out), JSON.stringify({ name: 'Slots bench', about: 'Test only.', draws: draws() }, null, 2))
+  for (const f of ['slots-a.webp', 'slots-b.webp', 'slots-c.webp']) copyFileSync(new URL(`art/${f}`, here), new URL(`files/${f}`, out))
   copyFileSync(new URL('files/slots-lobby.glb', root), new URL('files/slots-lobby.glb', out))
 }
 
@@ -49,7 +50,7 @@ mkdirSync(new URL('files/', out), { recursive: true })
 build()
 if (process.argv.includes('build')) process.exit(0)
 let due = null
-watch(fileURLToPath(here), { recursive: true }, (_, f) => { if (/slots\.js|draws\.json|\.webp$/.test(f ?? '')) { clearTimeout(due); due = setTimeout(() => { try { build(); console.log('built again') } catch (e) { console.log(e.message) } }, 150) } })
+for (const file of [ENGINE, DRAWS]) watch(fileURLToPath(file), () => { clearTimeout(due); due = setTimeout(() => { try { build(); console.log('built again') } catch (e) { console.log(e.message) } }, 150) })
 await preview({ dir: fileURLToPath(out), host: HOST, port: PORT })
 createServer((q, r) => {
   if (q.url === '/rig-kit.js') { r.writeHead(200, { 'content-type': 'text/javascript', 'cache-control': 'no-store' }); r.end(readFileSync(new URL('.afterparty/rig-kit.js', root), 'utf8') + readFileSync(new URL('.afterparty/slots-kit.js', root), 'utf8')); return }

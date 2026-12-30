@@ -5,8 +5,6 @@
   let hud = makeHud()
   let hudTall = !!(plot.me && plot.me.tall)
   let GAME = ''
-  let slotBrand = 'bandit'
-  const slotUi = { turbo: false }
   let hudSince = -9, hudUp = false
   const setView = how => { if (typeof plot.view === 'function') plot.view(how) }
   const holdMe = on => { if (typeof plot.hold === 'function') plot.hold(!!on) }

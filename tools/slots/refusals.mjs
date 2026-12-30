@@ -1,11 +1,10 @@
 #!/usr/bin/env node
 // Plays every machine without a game: every reason there may be no go, every bet and round, how long they take, a demo for the owner, and
 // standing up in the middle. node tools/slots/refusals.mjs [machine]
-import { readFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
+import { makeSlots } from './source.mjs'
 const nothing = new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : nothing), apply: () => nothing, set: () => true })
 globalThis.OffscreenCanvas = class { getContext() { return nothing } }
-const makeSlots = new Function(`${readFileSync(new URL('./slots.js', import.meta.url), 'utf8')}\nreturn makeSlots`)()
 const { TABLES, MACHINES } = makeSlots({ time: 0 }, () => {}), BETS = Object.keys(TABLES).map(Number)
 const ways = BETS.flatMap(bet => (TABLES[bet * 5] ? [[bet, 1], [bet, 5]] : [[bet, 1]]))
 
@@ -48,15 +47,21 @@ for (const id of process.argv[2] ? [process.argv[2]] : Object.keys(MACHINES)) {
   }
   { // The bet: from the lowest to the highest and no further, not while a go is asked or played, and kept after it.
     let answer; const g = game(done => { answer = done })
-    g.key('left'); assert.equal(g.s.bet, 2); for (const b of [10, 20, 50, 50]) { g.key('right'); assert.equal(g.s.bet, b) }
+    g.key('left'); assert.equal(g.s.free, true); g.key('right'); assert.equal(g.s.free, false); assert.equal(g.s.bet, 2); for (const b of [10, 20, 50, 50]) { g.key('right'); assert.equal(g.s.bet, b) }
     g.key('left'); g.key('left'); g.spin(); g.key('right'); assert.equal(g.s.bet, 10); answer({ ok: true, prize: 'p20', coins: 20, why: '' })
     g.run(0.3); g.key('right'); assert.equal(g.s.bet, 10); g.rest(); assert.equal(g.s.bet, 10); assert.equal(g.s.spent, 10); g.key('right'); assert.equal(g.s.bet, 20)
     g.five(); g.spin(); assert.deepEqual(g.asked.at(-1), ['slots-20', MACHINES[id].show]); console.log('bet     stays what it was while a go is asked or played; 5 spins are not offered at 20 or 50')
   }
-  for (const [bet, n] of ways) { const g = game(done => done({ ok: false, prize: '', coins: 0, why: 'yours' })); to(g, bet, n); g.spin(); g.rest(); assert.equal(g.s.spent, 0); assert.equal(g.s.won, 0); assert.match(g.s.line, /^DEMO/); if (bet === 2 && n === 1) console.log(`yours   ${g.s.line}`) }
+  for (const [bet, n] of ways) { const g = game(done => done({ ok: false, prize: '', coins: 0, why: 'yours' })); to(g, bet, n); for (let i = 0; i < 3; i++) { g.spin(); g.rest(); assert.equal(g.asked.length, 1); assert.equal(g.s.spent, 0); assert.equal(g.s.won, 0); assert.match(g.s.line, /^DEMO/) } if (bet === 2 && n === 1) console.log(`yours   ${g.s.line}`) }
   for (const n of [1, 5]) for (const coins of [0, 20]) {
     const g = game(done => done({ ok: true, prize: 'x', coins, why: '' })); to(g, 2, n); g.spin(); g.run(n > 1 ? 2.5 : 0.4)
     g.slots.leave(); assert.deepEqual(g.said, [`Your last ${n > 1 ? '5 spins' : 'spin'} ${coins ? 'paid 20 coins' : 'did not win'}.`])
+  }
+  { // Under the top prize the machine is closed: nobody is asked for coins. It opens by itself.
+    const g = game(done => done({ ok: true, prize: 'x', coins: 0, why: '' }))
+    g.plot.till = 99; g.spin(); g.run(0.5); assert.equal(g.asked.length, 0); assert.equal(g.s.mode, 'idle')
+    g.plot.till = 100; g.run(0.1); g.spin(); assert.equal(g.asked.length, 1); g.plot.till = 40; g.rest(); g.spin(); assert.equal(g.asked.length, 1)
+    console.log('till    under 100 coins it is closed and asks nobody, at 100 it is open')
   }
   console.log('Esc     halfway in one spin and in a round of 5: the whole prize is told')
   { // An answer that comes after they stood up, and even after they sat down again and asked at another bet, changes nothing.

@@ -1,4 +1,4 @@
-# Cuts slot symbols off their flat blue background and puts two machines on one 1024 sheet: 4 across, 4 down, 256 px each.
+# Cuts slot symbols off their flat blue background and puts one or two machines on a sheet 1024 wide: 4 across, 256 px each.
 # python tools/slots/cut-sheet.py <out.webp> <first machine's art> [<second machine's art>]
 # Each art file holds 8 symbols, 4 across and 2 down. The first machine gets rows 0 and 1, the second rows 2 and 3.
 import sys
@@ -46,7 +46,7 @@ def pieces(alpha, cols=4, rows=2):
             yield (xs[c] + xx.min() - 2, ys[r] + yy.min() - 2, xs[c] + xx.max() + 3, ys[r] + yy.max() + 3)
 
 out, arts = sys.argv[1], sys.argv[2:4]
-sheet = Image.new('RGBA', (CELL * 4, CELL * 4), (0, 0, 0, 0))
+sheet = Image.new('RGBA', (CELL * 4, CELL * 2 * len(arts)), (0, 0, 0, 0))
 for m, path in enumerate(arts):
     im, alpha = cut(path)
     for i, box in enumerate(pieces(alpha)):

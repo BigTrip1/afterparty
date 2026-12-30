@@ -98,374 +98,6 @@
       "name": "Sunset punch at the beach bar",
       "party": 40
     },
-    "miami-10": {
-      "name": "Miami Passion 10 $PARTY spin",
-      "party": 10,
-      "prizes": {
-        "miami-10-p100": {
-          "name": "A 100-coin pile",
-          "chance": 1.5
-        },
-        "miami-10-p50": {
-          "name": "A 50-coin pile",
-          "chance": 5
-        },
-        "miami-10-p10": {
-          "name": "A 10-coin pile",
-          "chance": 10.5
-        },
-        "miami-10-miss": {
-          "name": "Nothing this spin",
-          "chance": 83
-        }
-      }
-    },
-    "miami-20": {
-      "name": "Miami Passion 20 $PARTY spin",
-      "party": 20,
-      "prizes": {
-        "miami-20-p100": {
-          "name": "A 100-coin pile",
-          "chance": 1.5
-        },
-        "miami-20-p50": {
-          "name": "A 50-coin pile",
-          "chance": 5
-        },
-        "miami-20-p10": {
-          "name": "A 10-coin pile",
-          "chance": 10.5
-        },
-        "miami-20-miss": {
-          "name": "Nothing this spin",
-          "chance": 83
-        }
-      }
-    },
-    "miami-50": {
-      "name": "Miami Passion 50 $PARTY spin",
-      "party": 50,
-      "prizes": {
-        "miami-50-p100": {
-          "name": "A 100-coin pile",
-          "chance": 1.5
-        },
-        "miami-50-p50": {
-          "name": "A 50-coin pile",
-          "chance": 5
-        },
-        "miami-50-p10": {
-          "name": "A 10-coin pile",
-          "chance": 10.5
-        },
-        "miami-50-miss": {
-          "name": "Nothing this spin",
-          "chance": 83
-        }
-      }
-    },
-    "miami-100": {
-      "name": "Miami Passion 100 $PARTY spin",
-      "party": 100,
-      "prizes": {
-        "miami-100-p100": {
-          "name": "A 100-coin pile",
-          "chance": 1.5
-        },
-        "miami-100-p50": {
-          "name": "A 50-coin pile",
-          "chance": 5
-        },
-        "miami-100-p10": {
-          "name": "A 10-coin pile",
-          "chance": 10.5
-        },
-        "miami-100-miss": {
-          "name": "Nothing this spin",
-          "chance": 83
-        }
-      }
-    },
-    "miami-200": {
-      "name": "Miami Passion 200 $PARTY spin",
-      "party": 200,
-      "prizes": {
-        "shades": {
-          "name": "Black shades",
-          "chance": 0.4
-        },
-        "miami-200-p100": {
-          "name": "A 100-coin pile",
-          "chance": 1.5
-        },
-        "miami-200-p50": {
-          "name": "A 50-coin pile",
-          "chance": 5
-        },
-        "miami-200-p10": {
-          "name": "A 10-coin pile",
-          "chance": 10
-        },
-        "miami-200-miss": {
-          "name": "Nothing this spin",
-          "chance": 83.1
-        }
-      }
-    },
-    "miami-300": {
-      "name": "Miami Passion 300 $PARTY spin",
-      "party": 300,
-      "prizes": {
-        "miami-300-p100": {
-          "name": "A 100-coin pile",
-          "chance": 1.5
-        },
-        "miami-300-p50": {
-          "name": "A 50-coin pile",
-          "chance": 5.5
-        },
-        "miami-300-p10": {
-          "name": "A 10-coin pile",
-          "chance": 10
-        },
-        "miami-300-miss": {
-          "name": "Nothing this spin",
-          "chance": 83
-        }
-      }
-    },
-    "miami-400": {
-      "name": "Miami Passion 400 $PARTY spin",
-      "party": 400,
-      "prizes": {
-        "miami-400-p100": {
-          "name": "A 100-coin pile",
-          "chance": 1.5
-        },
-        "miami-400-p50": {
-          "name": "A 50-coin pile",
-          "chance": 5.5
-        },
-        "miami-400-p10": {
-          "name": "A 10-coin pile",
-          "chance": 10
-        },
-        "miami-400-miss": {
-          "name": "Nothing this spin",
-          "chance": 83
-        }
-      }
-    },
-    "miami-500": {
-      "name": "Miami Passion 500 $PARTY spin",
-      "party": 500,
-      "prizes": {
-        "valet-jet": {
-          "name": "Valet jetpack",
-          "chance": 0.1
-        },
-        "miami-500-p100": {
-          "name": "A 100-coin pile",
-          "chance": 1.5
-        },
-        "miami-500-p50": {
-          "name": "A 50-coin pile",
-          "chance": 5
-        },
-        "miami-500-p10": {
-          "name": "A 10-coin pile",
-          "chance": 10
-        },
-        "miami-500-miss": {
-          "name": "Nothing this spin",
-          "chance": 83.4
-        }
-      }
-    },
-    "nile-10": {
-      "name": "Nile House 10 $PARTY spin",
-      "party": 10,
-      "prizes": {
-        "nile-10-p100": {
-          "name": "A 100-coin pile",
-          "chance": 1.5
-        },
-        "nile-10-p50": {
-          "name": "A 50-coin pile",
-          "chance": 5
-        },
-        "nile-10-p10": {
-          "name": "A 10-coin pile",
-          "chance": 10.5
-        },
-        "nile-10-miss": {
-          "name": "Nothing this spin",
-          "chance": 83
-        }
-      }
-    },
-    "nile-20": {
-      "name": "Nile House 20 $PARTY spin",
-      "party": 20,
-      "prizes": {
-        "nile-20-p100": {
-          "name": "A 100-coin pile",
-          "chance": 1.5
-        },
-        "nile-20-p50": {
-          "name": "A 50-coin pile",
-          "chance": 5
-        },
-        "nile-20-p10": {
-          "name": "A 10-coin pile",
-          "chance": 10.5
-        },
-        "nile-20-miss": {
-          "name": "Nothing this spin",
-          "chance": 83
-        }
-      }
-    },
-    "nile-50": {
-      "name": "Nile House 50 $PARTY spin",
-      "party": 50,
-      "prizes": {
-        "nile-50-p100": {
-          "name": "A 100-coin pile",
-          "chance": 1.5
-        },
-        "nile-50-p50": {
-          "name": "A 50-coin pile",
-          "chance": 5
-        },
-        "nile-50-p10": {
-          "name": "A 10-coin pile",
-          "chance": 10.5
-        },
-        "nile-50-miss": {
-          "name": "Nothing this spin",
-          "chance": 83
-        }
-      }
-    },
-    "nile-100": {
-      "name": "Nile House 100 $PARTY spin",
-      "party": 100,
-      "prizes": {
-        "nile-100-p100": {
-          "name": "A 100-coin pile",
-          "chance": 1.5
-        },
-        "nile-100-p50": {
-          "name": "A 50-coin pile",
-          "chance": 5
-        },
-        "nile-100-p10": {
-          "name": "A 10-coin pile",
-          "chance": 10.5
-        },
-        "nile-100-miss": {
-          "name": "Nothing this spin",
-          "chance": 83
-        }
-      }
-    },
-    "nile-200": {
-      "name": "Nile House 200 $PARTY spin",
-      "party": 200,
-      "prizes": {
-        "gold-cheer": {
-          "name": "A gold cheer",
-          "chance": 0.4
-        },
-        "nile-200-p100": {
-          "name": "A 100-coin pile",
-          "chance": 1.5
-        },
-        "nile-200-p50": {
-          "name": "A 50-coin pile",
-          "chance": 5
-        },
-        "nile-200-p10": {
-          "name": "A 10-coin pile",
-          "chance": 10
-        },
-        "nile-200-miss": {
-          "name": "Nothing this spin",
-          "chance": 83.1
-        }
-      }
-    },
-    "nile-300": {
-      "name": "Nile House 300 $PARTY spin",
-      "party": 300,
-      "prizes": {
-        "nile-300-p100": {
-          "name": "A 100-coin pile",
-          "chance": 1.5
-        },
-        "nile-300-p50": {
-          "name": "A 50-coin pile",
-          "chance": 5.5
-        },
-        "nile-300-p10": {
-          "name": "A 10-coin pile",
-          "chance": 10
-        },
-        "nile-300-miss": {
-          "name": "Nothing this spin",
-          "chance": 83
-        }
-      }
-    },
-    "nile-400": {
-      "name": "Nile House 400 $PARTY spin",
-      "party": 400,
-      "prizes": {
-        "nile-400-p100": {
-          "name": "A 100-coin pile",
-          "chance": 1.5
-        },
-        "nile-400-p50": {
-          "name": "A 50-coin pile",
-          "chance": 5.5
-        },
-        "nile-400-p10": {
-          "name": "A 10-coin pile",
-          "chance": 10
-        },
-        "nile-400-miss": {
-          "name": "Nothing this spin",
-          "chance": 83
-        }
-      }
-    },
-    "nile-500": {
-      "name": "Nile House 500 $PARTY spin",
-      "party": 500,
-      "prizes": {
-        "white-suit": {
-          "name": "White suit",
-          "chance": 0.1
-        },
-        "nile-500-p100": {
-          "name": "A 100-coin pile",
-          "chance": 1.5
-        },
-        "nile-500-p50": {
-          "name": "A 50-coin pile",
-          "chance": 5
-        },
-        "nile-500-p10": {
-          "name": "A 10-coin pile",
-          "chance": 10
-        },
-        "nile-500-miss": {
-          "name": "Nothing this spin",
-          "chance": 83.4
-        }
-      }
-    },
     "rou-red-50": {
       "name": "Roulette red 50 $PARTY",
       "party": 50,
@@ -518,43 +150,208 @@
     }
   },
   "draws": {
-    "slots": {
-      "name": "Practice reels, 1 coin",
-      "coins": 1,
+    "slots-2": {
+      "name": "One 2-coin spin",
+      "coins": 2,
       "prizes": {
-        "jackpot": {
-          "name": "Three 7s",
-          "chance": 0.1,
+        "p100": {
+          "name": "Top prize",
+          "chance": 0.05,
           "coins": 100
         },
-        "three-gems": {
-          "name": "Three gems",
+        "p50": {
+          "name": "Huge win",
           "chance": 0.15,
           "coins": 50
         },
-        "three-bells": {
-          "name": "Three bells",
-          "chance": 0.2,
-          "coins": 25
+        "p20": {
+          "name": "Big win",
+          "chance": 1,
+          "coins": 20
         },
-        "three-cherries": {
-          "name": "Three cherries",
-          "chance": 0.4,
-          "coins": 15
-        },
-        "three-lemons": {
-          "name": "Three lemons",
-          "chance": 0.5,
+        "p10": {
+          "name": "Great win",
+          "chance": 2,
           "coins": 10
         },
-        "pair": {
-          "name": "Any pair",
-          "chance": 11,
-          "coins": 5
+        "p8": {
+          "name": "Good win",
+          "chance": 2.5,
+          "coins": 8
         },
-        "nothing": {
-          "name": "Nothing",
-          "chance": 87.65
+        "p6": {
+          "name": "Nice win",
+          "chance": 5,
+          "coins": 6
+        },
+        "p4": {
+          "name": "Small win",
+          "chance": 8,
+          "coins": 4
+        },
+        "p2": {
+          "name": "Bet back",
+          "chance": 19.75,
+          "coins": 2
+        },
+        "none": {
+          "name": "No win",
+          "chance": 61.55
+        }
+      }
+    },
+    "slots-10": {
+      "name": "One 10-coin spin, or 5 spins of 2",
+      "coins": 10,
+      "prizes": {
+        "p100": {
+          "name": "Top prize",
+          "chance": 1.2,
+          "coins": 100
+        },
+        "p50": {
+          "name": "Huge win",
+          "chance": 2,
+          "coins": 50
+        },
+        "p40": {
+          "name": "Big win",
+          "chance": 2.5,
+          "coins": 40
+        },
+        "p30": {
+          "name": "Great win",
+          "chance": 4,
+          "coins": 30
+        },
+        "p20": {
+          "name": "Good win",
+          "chance": 9,
+          "coins": 20
+        },
+        "p10": {
+          "name": "Bet back",
+          "chance": 25,
+          "coins": 10
+        },
+        "none": {
+          "name": "No win",
+          "chance": 56.3
+        }
+      }
+    },
+    "slots-20": {
+      "name": "One 20-coin spin",
+      "coins": 20,
+      "prizes": {
+        "p100": {
+          "name": "Top prize",
+          "chance": 4,
+          "coins": 100
+        },
+        "p80": {
+          "name": "Big win",
+          "chance": 3,
+          "coins": 80
+        },
+        "p60": {
+          "name": "Great win",
+          "chance": 5,
+          "coins": 60
+        },
+        "p40": {
+          "name": "Good win",
+          "chance": 10,
+          "coins": 40
+        },
+        "p20": {
+          "name": "Bet back",
+          "chance": 20,
+          "coins": 20
+        },
+        "none": {
+          "name": "No win",
+          "chance": 58
+        }
+      }
+    },
+    "slots-50": {
+      "name": "One 50-coin spin, or 5 spins of 10",
+      "coins": 50,
+      "prizes": {
+        "p100": {
+          "name": "Top prize",
+          "chance": 14,
+          "coins": 100
+        },
+        "p90": {
+          "name": "Big win",
+          "chance": 5,
+          "coins": 90
+        },
+        "p80": {
+          "name": "Great win",
+          "chance": 6,
+          "coins": 80
+        },
+        "p70": {
+          "name": "Good win",
+          "chance": 7,
+          "coins": 70
+        },
+        "p60": {
+          "name": "Small win",
+          "chance": 8,
+          "coins": 60
+        },
+        "p50": {
+          "name": "Bet back",
+          "chance": 21,
+          "coins": 50
+        },
+        "none": {
+          "name": "No win",
+          "chance": 39
+        }
+      }
+    },
+    "roulette": {
+      "name": "Roulette, an even chance, 50 coins",
+      "coins": 50,
+      "prizes": {
+        "win": {
+          "name": "Your side comes up",
+          "chance": 48.6,
+          "coins": 90
+        },
+        "none": {
+          "name": "It does not",
+          "chance": 51.4
+        }
+      }
+    },
+    "blackjack": {
+      "name": "Blackjack, one hand, 50 coins",
+      "coins": 50,
+      "prizes": {
+        "blackjack": {
+          "name": "Blackjack",
+          "chance": 4.8,
+          "coins": 100
+        },
+        "win": {
+          "name": "You win",
+          "chance": 38.3,
+          "coins": 90
+        },
+        "push": {
+          "name": "A push, bet back",
+          "chance": 8.5,
+          "coins": 50
+        },
+        "none": {
+          "name": "The house wins",
+          "chance": 48.4
         }
       }
     }

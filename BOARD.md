@@ -8,10 +8,10 @@ Live: version 46 (new guests and cars, games fixed, clean-up). Kit: 2026-12-29 1
 
 | Agent | Task | May change |
 |---|---|---|
-| Mason | Free. Next: the floors, round 3. | - |
-| Reel | The switch, made ready in a private copy: new machines in, old slots out, CLOSED sign when the till is low. Then Desert Crown, then the Wet Bandit. | `.afterparty/switch/`, `tools/slots/` |
-| Chip | Free. Next: dance floor beat, volleyball net. | - |
-| Ace | Puts the new slots in when Reel has them ready, then tests and shows Vince. | `src/core/`, `plot.json` |
+| Mason | **Round 3.** Ceilings, VIP showpiece, tables floor, spa, picture memory under 30 MB. | `src/property/`, `tools/models/`, `tools/import/`, `tools/lib/`, the property's `files/` |
+| Reel | Done: five machines, ready in `.afterparty/try/v47/` (version 46 plus the slots) and on http://localhost:4400. | - |
+| Chip | **Round 3.** Club music, a dance floor with a beat, a real volleyball net. At most 600 characters more. | `src/games/`, its sounds in `files/` |
+| Ace | Version 47 waits for Vince's yes. Then push it from `.afterparty/try/v47/`, run `node .afterparty/switch/apply.mjs .` on the real project, and delete `tools/slots/slots.js` and `draws.json`. | `src/core/`, `src/slots/`, `plot.json` |
 
 ## Plan
 
@@ -65,6 +65,8 @@ From all chats and saved plans, checked against the code on 2026-12-30. Each rou
 
 ## Known problems
 
+- After the slots only about 1,400 characters are left with what Mason and Chip are adding. The two passes need about 2,500.
+- Picture memory is 36.2 MB with the slot sheets (aim 30, refused over 60). A sheet loads only when somebody sits down.
 - **The ten lobby slots and the four VIP slots do nothing when E is pressed, live too** (seen on 4400 and on a copy of version 45). `old-bandit.js:185` calls `plot.choose` without a title, so the game refuses it. Since version 46 they say that new machines open soon. Not repaired on purpose: those spins cost $PARTY for poor prizes, and the new slots replace them. First thing after the guests update. If that has to wait, the stools say that new machines open soon.
 - `tools/shop-draft.json` is older than `plot.json`. `tools/shop.mjs` refuses to run until it is brought up to date.
 - A 500 $PARTY spin on the old slots has nearly the same prizes as a 10 $PARTY one. Goes away with the new slots.

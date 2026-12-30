@@ -22,7 +22,7 @@
     if (pg.mode === 'shown' && plot.time > pg.until) { if (GAME === 'pool') shutHud(); else stopPool() }
 
     showing('')
-    screen.set({ color: GAME === 'slots' ? '#08060c' : '#10080c', glow: GAME === 'slots' ? 0.45 : 0.3 })
+    screen.set({ color: '#10080c', glow: 0.3 })
     playing(`Now playing: ${TRACKS[track()]}`)
     tillShown(`Till ${Math.floor(Number(plot.till) || 0)} coins`)
     if (!clockShown || !far) { clockShown = true; nightClock(nightText()) }

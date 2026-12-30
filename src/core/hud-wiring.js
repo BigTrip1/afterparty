@@ -3,7 +3,7 @@
     const c = hud.ctx, W = hud.width, H = hud.height
     c.clearRect(0, 0, W, H)
     if (GAME === 'pool') drawPoolHud(c, W, H)
-    else if (GAME === 'slots') drawSlotHud(c, W, H)
+    else if (GAME === 'slots') slots.draw(c, W, H)
     else if (GAME === 'darts') drawDartHud(c, W, H)
     else if (GAME === 'lift') { taps = []; drawLift(c, W, H) }
     else if (GAME === 'roulette' || GAME === 'cards') { taps = []; if (GAME === 'cards') drawCards(c, W, H); else drawRoulette(c, W, H) }
@@ -23,13 +23,7 @@
       return
     }
     if (GAME === 'pool' || GAME === 'darts') return e.finger ? undefined : (GAME === 'pool' ? poolInput : dartInput)(e, W, H)
-    if (GAME === 'slots') {
-      if (e.down && (e.key === 'fire' || e.key === 'use' || e.key === 'play')) {
-        if (e.key === 'use') return spinSlot()
-        if (at && inBox(slotLay(W, H).turbo, at[0], at[1])) slotUi.turbo = !slotUi.turbo
-        else spinSlot()
-      }
-    }
+    if (GAME === 'slots' && !e.finger) slots.press(e)
   }
   const bindHud = () => {
     if (!hud || typeof hud.opened !== 'function') return
@@ -45,7 +39,7 @@
       if (was === 'darts') stopDarts()
       if (was === 'pool') stopPool()
       if (was === 'roulette' || was === 'cards') leaveTable(was)
-      if (was === 'slots') { slot.i = -1; slotShown(''); bindSlot() }
+      if (was === 'slots') slots.leave()
     })
   }
   bindHud()
