@@ -3,8 +3,8 @@
   const REDS = new Set([1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36])
   const WHEEL = [0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26]
   const R = { x: -5.2, z: -4.2, y: LEVEL.tables + 0.82, hw: 0.58, hl: 1.25 }
-  const rouTable = made.model('files/roulette-table.glb', { at: spot([R.x, LEVEL.tables, R.z]), turn: [0, quarter, 0] })
-  const rouWheel = made.model('files/roulette-wheel.glb', { at: spot([R.x, R.y, R.z + 0.78]), turn: [0, quarter, 0] })
+  const rouTable = model('files/roulette-table.glb', [R.x, LEVEL.tables, R.z])
+  const rouWheel = model('files/roulette-wheel.glb', [R.x, R.y, R.z + 0.78])
   const rouBall = made.ball({ size: [0.045, 0.045, 0.045], color: WHITE, glow: 2.2, visible: false })
   const rouStand = post(-7.55, LEVEL.tables, -2.8, GOLD)
   const rouLabel = label([R.x, LEVEL.tables + 2.12, R.z], { size: 0.12, turn: 90 })
@@ -116,7 +116,7 @@
   const placeBet = (id, v = purse.pick) => {
     if (rg.mode === 'spin') return
     freshBets()
-    if (topUp()) rg.line = 'Fresh chips, on the house.'
+    if (!staked() && topUp()) rg.line = 'Fresh chips, on the house.'
     const n = Math.min(v, purse.chips)
     if (n <= 0) { rg.line = 'All your chips are down. Spin!'; return }
     purse.chips -= n
@@ -157,10 +157,25 @@
     rg.line = net > 0 ? `${name}. You win ${net}${rg.streak > 1 ? `, ${rg.streak} in a row` : ''}.` : back ? `${name}. ${back} back.` : `${name}. Not this time.`
     if (rg.streak > best('roulette.best')) plot.keep('roulette.best', rg.streak)
     sound(net > 0 ? 'level-up' : 'tick', rouAt, 0.45)
-    // The wheel on the table shows the same number.
-    const a = WHEEL.indexOf(n) * TAU / WHEEL.length
-    rouBall.set({ visible: true, at: spot([R.x + Math.sin(a) * 0.2, R.y + 0.1, R.z + 0.78 + Math.cos(a) * 0.2]) })
+    turnWheel(n, 1)
     rouShow()
+  }
+  /** The wheel on the table and its ball, on their way to a number: u is 0 when they set off and 1 when they lie still. */
+  const turnWheel = (n, u) => {
+    const left = (1 - u) ** 2, wheel = -TAU * 2 * left, a = WHEEL.indexOf(n) * TAU / 37 + wheel + TAU * 7 * left, far = 0.34 - 0.12 * Math.max(0, (u - 0.7) / 0.3)
+    rouWheel.set({ turn: [0, quarter + wheel * 360 / TAU, 0] })
+    rouBall.set({ visible: true, at: spot([R.x + Math.sin(a) * far, R.y + 0.13, R.z + 0.78 + Math.cos(a) * far]) })
+  }
+  // A go that was paid for at a post: the wheel shows it, and then says it.
+  let paidSpin = null
+  const paidWheel = t => {
+    if (!paidSpin) return
+    const { n, from, line } = paidSpin, u = Math.min(1, (t - from) / 4)
+    turnWheel(n, u)
+    if (u < 1) return
+    paidSpin = null
+    plot.say(line, 5)
+    sound('reel-stop', rouAt, 0.6)
   }
   const rouShow = () => {
     if (!OPEN.roulette) return rouLabel('Roulette: opening soon')
@@ -235,13 +250,8 @@
     plate(c, k3, spinning ? '...' : 'SPIN', '#a3172a', spinRoulette, { on: !spinning, main: true, size: 0.46 })
   }
   const openTable = game => {
-    if (!hud) return plot.say('Reload the page to play.', 4)
-    taps = []; pointer = null
     topUp()
-    GAME = game
-    hud.open()
-    holdMe(true)
-    tellPlay(game === 'cards' ? '21' : 'ROULETTE')
+    openScreen(game, game === 'cards' ? '21' : 'ROULETTE')
   }
   /** The screen was closed. What is still down comes back, and a spin or a hand that was running is finished. */
   const leaveTable = game => {

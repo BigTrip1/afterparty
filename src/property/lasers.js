@@ -73,9 +73,9 @@
 
   words('BEACH BAR', [10, 2.25, 7.4], { size: 0.28, color: TEAL, glow: 2.2, turn: -90 })
   words('LIFT  lobby tables vip club spa pent roof', [6.19, 2.68, -8.38], { size: 0.09, color: GOLD, glow: 2.5 })
-  words('RECEPTION', [0, 1.22, -7.58], { size: 0.16, color: GOLD, glow: 2 })
+  words('RECEPTION', [0, 0.72, -7.5], { size: 0.16, color: GOLD, glow: 2 })
   if (plot.kept('night.end') == null) plot.keep('night.end', plot.time + 15 * 3600)
-  const nightClock = label([0, 1.52, -7.52], { size: 0.12, color: PINK, glow: 2.8 })
+  const nightClock = label([0, 0.4, -7.5], { size: 0.12, color: PINK, glow: 2.8 })
   let clockShown = false
   const nightLeft = () => Math.max(0, Number(plot.kept('night.end')) - plot.time)
   const nightText = () => {

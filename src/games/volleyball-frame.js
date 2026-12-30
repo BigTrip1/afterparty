@@ -25,10 +25,14 @@
           showVolley()
         }
         volley.vx = volley.vz = 0
+        volleyPad.set({ at: spot([volley.x, LEVEL.pool + 0.6, volley.z]) })
       }
     } else {
       volley.y = LEVEL.pool + 0.95 + 0.04 * Math.sin(t * 3)
     }
+    // The spring board throws the player up; this carries them out over the water, whether they walk or not.
+    const up = t - dived
+    if (up < 0.7 && p[2] < -0.6) plot.push(spot([0, 9 - 26 * up, 4]))
     const swim = inPool(p)
     if (swim !== wet) {
       wet = swim

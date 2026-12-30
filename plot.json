@@ -494,62 +494,6 @@
         }
       }
     },
-    "rou-green-50": {
-      "name": "Roulette green 50 $PARTY",
-      "party": 50,
-      "prizes": {
-        "rou-green-50-win": {
-          "name": "Zero. 100 coins",
-          "chance": 2.7
-        },
-        "rou-green-50-miss": {
-          "name": "Not zero",
-          "chance": 97.3
-        }
-      }
-    },
-    "rou-red-200": {
-      "name": "Roulette red 200 $PARTY",
-      "party": 200,
-      "prizes": {
-        "rou-red-200-win": {
-          "name": "Hit. 100 coins",
-          "chance": 47
-        },
-        "rou-red-200-miss": {
-          "name": "Not this colour",
-          "chance": 53
-        }
-      }
-    },
-    "rou-black-200": {
-      "name": "Roulette black 200 $PARTY",
-      "party": 200,
-      "prizes": {
-        "rou-black-200-win": {
-          "name": "Hit. 100 coins",
-          "chance": 47
-        },
-        "rou-black-200-miss": {
-          "name": "Not this colour",
-          "chance": 53
-        }
-      }
-    },
-    "rou-green-200": {
-      "name": "Roulette green 200 $PARTY",
-      "party": 200,
-      "prizes": {
-        "rou-green-200-win": {
-          "name": "Zero. 100 coins",
-          "chance": 2.7
-        },
-        "rou-green-200-miss": {
-          "name": "Not zero",
-          "chance": 97.3
-        }
-      }
-    },
     "lucky-21-50": {
       "name": "21 Lucky Draw 50 $PARTY",
       "party": 50,
@@ -567,28 +511,6 @@
           "chance": 8
         },
         "lucky-21-50-bust": {
-          "name": "Bust",
-          "chance": 49.5
-        }
-      }
-    },
-    "lucky-21-200": {
-      "name": "21 Lucky Draw 200 $PARTY",
-      "party": 200,
-      "prizes": {
-        "lucky-21-200-bj": {
-          "name": "Blackjack. 100 coins",
-          "chance": 4.5
-        },
-        "lucky-21-200-win": {
-          "name": "A winning 21. 50 coins",
-          "chance": 38
-        },
-        "lucky-21-200-push": {
-          "name": "A push. 10 coins",
-          "chance": 8
-        },
-        "lucky-21-200-bust": {
           "name": "Bust",
           "chance": 49.5
         }

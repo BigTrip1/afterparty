@@ -51,8 +51,13 @@ export default function (plot) {
   const post = (x, y, z, color, high = 1) => pad(x, y, z, 0.2, high, 0.2, { opacity: 1, color, glow: 1.3 })
   const model = (file, at = [0, 0, 0], look = {}) => made.model(file, { ...look, at: spot(at), turn: [0, (look.turn ?? 0) + quarter, 0] })
   const words = (text, at, look = {}) => made.words(text, { ...look, at: spot(at), turn: [0, (look.turn ?? 0) + quarter, 0] })
-  /** Words to read from both sides: the board between them is part of the house, or of the club. */
-  const bothSides = (text, [x, y, z], look = {}, way = 1) => { words(text, [x, y, z], { ...look, turn: way > 0 ? 180 : 0 }); words(text, [x, y, z + 0.06 * way], { ...look, turn: way > 0 ? 0 : 180 }) }
+  /** Words to read from both sides of a dark board. */
+  const bothSides = (text, [x, y, z], look = {}, way = 1) => {
+    const half = text.length * look.size * 0.24 + 0.1, mid = z + 0.03 * way
+    box(x - half, y - look.size, mid - 0.015, x + half, y + look.size, mid + 0.015, { color: '#141018' })
+    words(text, [x, y, z], { ...look, turn: way > 0 ? 180 : 0 })
+    words(text, [x, y, z + 0.06 * way], { ...look, turn: way > 0 ? 0 : 180 })
+  }
   /** Words that can change: give it the new text. */
   const label = (at, look) => {
     let thing = null, shown = ''
@@ -70,11 +75,9 @@ export default function (plot) {
   const OPEN = { darts: true, pool: true, roulette: true }
   // Preview is always plot 1. Live is plot 13, so this is dead once pushed. Do not turn it on for the live id.
   const DEV = plot.id === 1
-  const paid = (n, o) => (DEV ? o : { price: n, ...o })
   const buy = (id, o) => (DEV ? o : { item: id, ...o })
   /** Stands in for thing.sells(id, fn, o) while that thing is not on sale: its stand is put away. */
   const soon = thing => thing.set({ visible: false })
   // A name for this screen, this visit only. Used in the visitor book. Never a wallet.
   const me = Math.random().toString(36).slice(2, 10)
-  let visits = 0
 

@@ -1,6 +1,5 @@
   // Private security on the door. They turn on their feet and step up if you rush the glass.
-  const doorLeft = model('files/guard.glb', [-2.55, 0, 3.15], { turn: 12, scale: 1.06 })
-  const doorRight = model('files/guard.glb', [2.55, 0, 3.15], { turn: -12, scale: 1.06 })
+  const doorLeft = guard(-2.55, 3.15, 12), doorRight = guard(2.55, 3.15, -12)
   const booth = model('files/ticket.glb', [-3.68, 0, 4.42])
   plot.model('props:carpet-ramp', { at: spot([0, 0, 3.55]), turn: [0, quarter, 0], fit: 2.6, solid: true })
   if (typeof plot.effect === 'function') {
@@ -15,9 +14,9 @@
     { thing: doorLeft, x: -2.55, z: 3.15, rest: 12, yaw: 12, step: 0 },
     { thing: doorRight, x: 2.55, z: 3.15, rest: -12, yaw: -12, step: 0 },
   ]
-  let doorPaid = DEV, vipPaid = DEV, banUntil = 0, shotAt = -20, vipGlass = null, nowGame = '', resetCrew = () => {}
+  let doorPaid = DEV, vipPaid = DEV, banUntil = 0, shotAt = -20, resetCrew = () => {}
   let lastAt = null, entryTries = 0, lastStrike = -20, freeEntry = true, boughtIn = DEV
-  const tellPlay = g => { nowGame = String(g || ''); plot.send({ k: 'play', g: nowGame, who: me.slice(0, 6) }) }
+
   const banned = () => plot.time < banUntil
   const resetEntry = () => { entryTries = 0 }
   const STRIKE_SAY = [
@@ -25,13 +24,7 @@
     'Last warning. Pay, or we fire.',
   ]
   const wrapAng = a => ((a + 180) % 360 + 360) % 360 - 180
-  const MOCK = [
-    'House rules. Five $PARTY at the glass, then you are on the list.',
-    'Private night. We check everyone. Nothing personal.',
-    'Stay on the carpet. The door opens when you pay.',
-  ]
-  const mockLine = () => MOCK[Math.abs(Math.floor(plot.time * 3)) % MOCK.length]
-  const MUZ = [0.08, 1.21, 1.16]
+  const MUZ = [-0.05, 1.12, 0.78]
   const muzzleAt = g => {
     const rad = g.yaw * Math.PI / 180, reach = (g.step || 0) + MUZ[2]
     return [
@@ -46,15 +39,10 @@
   const fireGun = g => {
     const n = ++shotGen
     const at = muzzleAt(g)
-    const p = here()
-    const dx = p ? p[0] - at[0] : Math.sin(g.yaw * Math.PI / 180)
-    const dz = p ? p[2] - at[2] : Math.cos(g.yaw * Math.PI / 180)
-    const yaw = Math.atan2(dx, dz) * 180 / Math.PI
-    const rad = yaw * Math.PI / 180
-    const jet = Math.max(1.8, Math.min(5.2, Math.hypot(dx, dz) * 0.9 || 2.2))
-    const mid = [at[0] + Math.sin(rad) * jet * 0.48, at[1], at[2] + Math.cos(rad) * jet * 0.48]
+    const p = here(), rad = g.yaw * Math.PI / 180, to = p ? [p[0], p[1] + 1, p[2]] : [at[0] + Math.sin(rad) * 2, at[1], at[2] + Math.cos(rad) * 2]
+    const { turn, long } = aim(at, to), jet = Math.max(1.8, Math.min(5.2, long * 0.9)) // from the muzzle, straight at them
     shotBloom.set({ at: spot(at), visible: true, glow: 10, color: '#fff8c4', scale: 1.35 })
-    shotFlame.set({ at: spot(mid), turn: [90, yaw + quarter, 0], visible: true, glow: 9, scale: jet / 2.4 })
+    shotFlame.set({ at: spot(at), turn, visible: true, glow: 9, scale: jet / 2.4 })
     g.thing.set({ glow: 6.5 })
     sound('blast', at, 0.95)
     sound('crack', at, 0.75)
@@ -76,7 +64,6 @@
     doorPaid = false
     vipPaid = false
     boughtIn = false
-    gateWant = 0
     shotAt = plot.time
     resetEntry()
     const p = here()
@@ -109,7 +96,6 @@
   const letInside = why => {
     doorPaid = true
     vipPaid = true // the door pass is for the whole house
-    gateWant = 1
     resetEntry()
     plot.say(why, 5)
     sound('lever', [0, 1.6, 2.1], 0.55)
@@ -129,12 +115,6 @@
     freeEntry = false
     letInside("First one's on the house. Next time through is 5 $PARTY.")
     return true
-  }
-  const doorChat = () => {
-    if (banned()) return plot.say('Not yet. Thirty seconds on the drive.', 3)
-    if (doorPaid) plot.say(mockLine() + ' You are on the list. Go in.', 4)
-    else if (freeEntry) plot.say("First pass is on the house. After that it's 5 $PARTY.", 5)
-    else plot.say(mockLine() + (entryTries ? ` ${3 - entryTries} left.` : ''), 5)
   }
   const takeDoor = () => {
     if (banned()) return plot.say('Cool off. Thirty seconds. Then you pay again.', 4)
@@ -160,7 +140,7 @@
   }
   doorShow()
   if (typeof plot.leave === 'function') plot.leave(() => resetEntry())
-  const GATE_Z = 2.08, GATE_H = 3.18, GATE_W = 1.96, GATE_D = 0.05
+  const GATE_Z = 2.08
   const gateAt = (x, open) => spot([x + (x < 0 ? -1 : 1) * 1.92 * open, 0.02, GATE_Z])
   const leafL = made.model('files/door-l.glb', { at: gateAt(-1.02, 0), turn: [0, quarter, 0], solid: true })
   const leafR = made.model('files/door-r.glb', { at: gateAt(1.02, 0), turn: [0, quarter, 0], solid: true })
@@ -172,12 +152,11 @@
     if (sill.glide) sill.glide({ scale }, 1.5); else sill.set({ scale })
   }
   let gateOpen = 0
-  let gateU = 0, gateWant = 0
-  const inDoor = p => p[1] < 2.4 && p[0] > -2.2 && p[0] < 2.2 && p[2] > 1.5 && p[2] < 3.55
+  let gateU = 0
   const inHall = p => p[1] < 3.9 && p[0] > -8.6 && p[0] < 8.6 && p[2] < 2.05 && p[2] > -11.4
   const inYard = p => p[1] < 3.2 && p[2] > 2.2
-  const inRear = p => p[1] < 2.6 && p[0] > -4.4 && p[0] < -2.3 && p[2] < -10.9
-  const onStairs = p => p[1] > 0.45 && p[1] < 3.7 && Math.abs(p[0]) > 6.7 && p[2] < -2.9 && p[2] > -9.2
+
+
   let far = false // nobody on the plot, and nobody watching from near it
   const steerGuards = (p, dt) => {
     const unpaid = !doorPaid || banned(), shift = far ? 0 : Math.floor(plot.time / 3) % 2 ? 0.2 : -0.2

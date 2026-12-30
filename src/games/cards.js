@@ -19,7 +19,7 @@
   const cardBet = v => {
     if (cards.mode === 'shown') Object.assign(cards, { mode: 'bet', bet: 0, you: [], house: [], line: '' })
     if (cards.mode !== 'bet') return
-    topUp()
+    if (!cards.bet) topUp()
     const n = Math.min(v, purse.chips)
     purse.chips -= n
     cards.bet += n

@@ -2,53 +2,86 @@
 
 Kept by Ace. Work that is not here does not start. Two agents never have the same file.
 
-Live: version 43. Kit: 2026-12-29 14:00, up to date. Code: 184,242 of 200,000 characters.
+Live: version 46 (new guests and cars, games fixed, clean-up). Kit: 2026-12-29 14:00, up to date. Code: 168,855 of 200,000 characters.
 
 ## Now
 
 | Agent | Task | May change |
 |---|---|---|
-| Chip | Play-test every game on a wide screen and an upright phone. Rank the realism and control problems. | Nothing: report only |
-| Cars chat, as Mason | Installing the new guests. Saved work at 01:24, test copy on port 4430. | `src/property/`, `tools/import/`, the guests in `files/` |
-| Mason | The walk is done, see below. Waits: the cars chat has the property files. | Nothing until the guests are in |
-| Reel | Bet sizes 2, 10, 20 and 50, a round of 5 spins for one payment box, and the phone picture fix. | `tools/slots/` |
+| Mason | Free. Next: the floors, round 3. | - |
+| Reel | The switch, made ready in a private copy: new machines in, old slots out, CLOSED sign when the till is low. Then Desert Crown, then the Wet Bandit. | `.afterparty/switch/`, `tools/slots/` |
+| Chip | Free. Next: dance floor beat, volleyball net. | - |
+| Ace | Puts the new slots in when Reel has them ready, then tests and shows Vince. | `src/core/`, `plot.json` |
+
+## Plan
+
+From all chats and saved plans, checked against the code on 2026-12-30. Each round goes live only after Vince says push.
+
+**Round 1: what everybody sees**
+
+1. Mason: guests. The cars chat had them ready in `.afterparty/show/` and `.afterparty/guests/` when it was stopped at 01:25. Mason finishes it.
+2. Mason: cars that stand out by day and by night.
+3. Mason: compress 24 models, 9.1 to about 4.6 MB.
+
+**Round 2: games and slots**
+
+4. Chip: fix the play-test problems 1 to 8, 10 and 11, and take out the dead aiming code. Later: a real volleyball net and rally, a dance beat you can hear.
+5. Chip: paid wins on the 21 and roulette posts are lost when the till is short (`tables-floor.js:9` and `:18` skip `pay()`).
+6. Reel with Ace: new slots in, old slots out, in one step. Needs the room from 4.
+
+**Round 3: the floors**
+
+7. Mason: light beams through the spa floor, sky-coloured ceilings, laser beams through rooms, wrong texts.
+8. Mason: a real spa, dressed VIP and tables floors, brass stands instead of glowing sticks, light in the dark rooms.
+9. Mason: something to see on the plain back and sides of the building.
+10. Ace with Chip: music that plays in the club (`plot.loop`), a dance floor where players really dance (`plot.act`).
+
+**Round 4: more slots**
+
+11. Reel: five machines in all, two cabinets of each.
+12. Ace: the Games Pass, and the High Roller pass for the VIP floor with its own machines and tables.
+
+## Decided by Vince on 2026-12-30
+
+- No free coins at the door: visitors play with their own coins.
+- The High Roller pass opens a dressed-up VIP floor with its own machines and tables.
+- Slots play with the coins in the player's own account, and wins come out of the till.
+- The rest is up to Ace. So: five different machines, two cabinets of each, instead of ten. The laser show, roof ad board and outdoor bar stay (the bar would free only about 2,000 characters and sells two drinks). Rounds of 5 stay as they are.
 
 ## Waiting for Vince
 
-- **Slots space**: simplify some machines, or drop a feature (laser show 6,046, roof ad board 5,552, volleyball 3,713, zip line 2,642, dance floor 1,543 characters).
-- **GitHub**: every commit goes straight to the public repo, by the hook `.git/hooks/post-commit`. Keep it so, or turn it off?
-- **Commit** of the new workspace (the split, the agents, the rules). Not committed yet, and with the hook on it would be public at once.
 
-## Next
+## Next for Reel, after the machines
 
-1. **Reel**: put the new slots in and take the old ones out. Vince approved Flamingo Fizz on 2026-12-30. Needs Ace for `src/core/hud.js`, `src/core/hud-wiring.js`, `src/order.json` and `plot.json`.
-2. **Chip**: fix the top problems from the play-test.
-3. **Mason**: build the upgrades Vince picks.
-4. **Mason, Chip, Ace**: take out 9,392 characters of dead and repeated code that Reel found. Chip first confirms by playing that the old pool and darts aiming is unreachable.
+- A machine shows CLOSED, HOUSE IS REFILLING when `plot.till` is under the top prize of 100, before anybody presses spin. The game refuses the go then, so nobody pays. Never a machine that takes bets while it cannot win: the odds on the box would be false.
+- The payment box stays: only the Afterparty dev can change it.
 
-## Building walk (Mason, 2026-12-30)
+## Still to clean
 
-Pictures: `.afterparty/try/mason-test/`. Proposed order, waiting for Vince's go:
-
-1. New guests: the cars chat is on it. For its attention: picture memory would rise from 17.4 to 38.4 MB (aim 30), triangles to about 111,000 (aim 100,000), and the new guard has no rifle. Ace builds and checks when it is done.
-2. Club beams through the spa floor, blue ceilings (`tools/models/tower.mjs:138`), unreadable roof signs (`src/core/start.js:55`, Ace).
-3. Compress 24 models and drop indoor shadows: files 9.1 to 4.6 MB on a private copy.
-
-Then, if Vince picks them: closed wheel arches on the cars, black and gold ceilings, a real spa, dressed tables and VIP floors, brass stands, night lighting for the cars. Wrong texts: a basement that does not exist, "twelve floors down", a gold cross in `plot.json`, "Lift reset. Lobby."
-
-## Slots map (Reel, 2026-12-30)
-
-- The switch fits: 197,710 of 200,000 characters with Flamingo Fizz in and the old slots out. Kit check passed on a scratch copy, not played.
-- The other machines, high-roller slots, passes and coin tables need an estimated 18,000 to 27,700 more. After the dead code is out, still about 6,300 to 16,000 short.
-- Before the switch: phones get a smaller symbol sheet and the engine would cut out the wrong symbols (read in code, not seen on a phone). Reel fixes it in `tools/slots/`.
-- The switch is one step by Reel and Ace together: old and new do not fit side by side, and `plot.json` changes with the code.
+- After the slots switch: the five `reel-*.glb`, `wet-bandit.png` and `slot-pay.png` leave `files/`.
+- About 0.7 GB of test browser profiles in `.afterparty/`, when nobody is testing.
+- `tools/rebuild-look.mjs` and `tools/build-models.mjs` still hold the old mannequins and would overwrite the new guests.
+- Picture memory is 32.1 MB with the library models, a little over the aim of 30.
 
 ## Known problems
 
-- The afterparty review said of version 42 that the rear door label asks 300 coins while the door costs 5 $PARTY. Not checked since.
+- **The ten lobby slots and the four VIP slots do nothing when E is pressed, live too** (seen on 4400 and on a copy of version 45). `old-bandit.js:185` calls `plot.choose` without a title, so the game refuses it. Since version 46 they say that new machines open soon. Not repaired on purpose: those spins cost $PARTY for poor prizes, and the new slots replace them. First thing after the guests update. If that has to wait, the stools say that new machines open soon.
 - `tools/shop-draft.json` is older than `plot.json`. `tools/shop.mjs` refuses to run until it is brought up to date.
+- A 500 $PARTY spin on the old slots has nearly the same prizes as a 10 $PARTY one. Goes away with the new slots.
+- Guests throw you off the roof whatever you answer. Vince asked for that on 2026-12-19, so it stays.
+
+## Slots map (Reel, 2026-12-30)
+
+- With the bets the switch comes to 202,503 of 200,000 characters: too long until the 9,392 of dead code are out, then 193,111. Kit check passed on a scratch copy.
+- Six odds tables, all used: `slots-2`, `slots-10`, `slots-20`, `slots-50`, `roulette`, `blackjack`.
+- The other machines, high-roller slots, passes and coin tables are then an estimated 10,500 to 20,100 short.
+- The switch is one step by Reel and Ace together: old and new do not fit side by side, and `plot.json` changes with the code.
 
 ## Done
 
+- 2026-12-30: version 46 live and on GitHub.
+- 2026-12-30: version 45 live: worse-value paid posts out, unpaid wins remembered, no free coins at the door.
+- 2026-12-30: roof signs readable from both sides, lift reset goes to reception. In `src/core/`, not live yet.
+- 2026-12-30: version 44 live and on GitHub (`2f9711d`), as Vince asked.
 - 2026-12-30: elevator floors on the full screen, opened by one E. Ridden with mouse, touch and keys in the preview. In `plot.js`, not live. `elevator.js` is Mason's again.
 - 2026-12-30: safe point committed (`19ce5e6`). The project's git hook also sent it to the public GitHub repo. `plot.js` split into `src/`, the same byte for byte. Team, rules, kit watch and archive set up.

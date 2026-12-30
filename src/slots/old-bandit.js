@@ -23,7 +23,6 @@
   const sofaPad = pad(-1.4, LEVEL.club, -6.6, 3.8, 1.6, 2.6)
   const sitSlots = () => {
     if (!hud) return plot.say('Reload the page to play.', 4)
-    tellPlay('SLOTS')
     GAME = 'slots'
     slotBrand = 'bandit'
     hud.open()
@@ -172,7 +171,6 @@
     if (!hud) return
     GAME = 'slots'
     slotBrand = kind
-    tellPlay('SLOTS')
     hud.open()
     holdMe(true)
     setView({ at: spot([at[0], at[1] + 0.55, at[2] + (at[0] < 0 ? 1.4 : -1.4)]), look: spot([at[0], at[1] + 0.35, at[2]]), fov: 42, lock: true })
@@ -180,19 +178,8 @@
   }
   const bindBank = (stool, kind, at, bets = SLOT_BETS) => {
     const title = kind === 'miami' ? 'Miami Passion' : 'Nile House'
-    const pick = () => {
-      if (typeof plot.choose !== 'function') return plot.say('Reload to play.', 3)
-      plot.choose(bets.map(n => `${title}  ${n} $PARTY`), i => {
-        if (i < 0) return
-        const sku = SLOT_SKUS[kind][SLOT_BETS.indexOf(bets[i])]
-        stool.sells(sku, prize => {
-          paySlotPrize(prize, at)
-          openPaidSlot(kind, prize, at)
-          bindBank(stool, kind, at, bets)
-        }, { reach: 1.7 })
-        plot.say('E again to pay. One wallet confirm, then the reels.', 5)
-      })
-    }
+    // Shut until the new machines are in: these charged $PARTY for poor prizes, and their list never opened.
+    const pick = () => plot.say('New slot machines open here very soon. The Wet Bandit is up in the club.', 4)
     stool.use(`play ${title}`, pick, { reach: 1.6 })
   }
   for (let i = 0; i < 5; i++) {

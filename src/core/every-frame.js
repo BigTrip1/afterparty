@@ -4,8 +4,6 @@
     rev: m => { const c = SHOW[m.i]; if (c) { sound(c.rev, [c.x, 1, c.z], 0.95) } },
     drop: () => drop(),
     salute: () => salute(),
-    play: m => { if (m.g) nowGame = String(m.g) },
-    here: () => {},
     ad: () => paintAd(),
     volley: m => {
       const x = Number(m.x), z = Number(m.z), vx = Number(m.vx), vz = Number(m.vz)
@@ -20,7 +18,6 @@
       hud = makeHud()
       bindHud()
     }
-    if (dg.mode === 'pick' && plot.time > dg.until) beginSolo(GAMES[0])
     if (dg.mode === 'shown' && plot.time > dg.until) { if (GAME === 'darts') shutHud(); else stopDarts() }
     if (pg.mode === 'shown' && plot.time > pg.until) { if (GAME === 'pool') shutHud(); else stopPool() }
 
@@ -73,7 +70,6 @@
       // Floor slabs cross the shaft, so the player only moves at the end: doors shut, wait, arrive, ding.
       const y = u < 0.86 ? liftRide.from : liftRide.to
       plot.place(spot([CAB.x, y + 0.12, -10.45]))
-      if (bossRide) boss.set({ at: spot([CAB.x, yMove, CAB.z]), turn: [0, 90 + quarter, 0] })
       setCabin(yMove)
       cabinLight.set({ glow: 0.6 + 2.4 * Math.abs(Math.sin(t * 8)) })
       setCabMenu(false, y)
@@ -85,21 +81,14 @@
         sound('tick', [CAB.x, y + 1.2, CAB.z], 0.16)
       }
       if (u >= 1 || t > liftRide.t0 + liftRide.dur + 2.4) {
-        const i = u >= 1 ? liftRide.i : 1
+        const i = u >= 1 ? liftRide.i : 0
         const land = FLOORS[i]
         sound('bell', [CAB.x, land.y + 1, CAB.z], 0.55)
         sound('gong', [CAB.x, land.y + 1, CAB.z], 0.28)
         plot.place(spot([CAB.x, land.y + 0.12, -10.45]))
-        if (bossRide && u >= 1 && i === 4) {
-          liftRide = null
-          atFloor(i)
-          toastNight()
-        } else {
-          if (bossRide) { bossRide = false; seatBoss('vip') }
-          plot.say(u >= 1 ? `Doors opening. This is ${land.name}.` : 'Lift reset. Lobby.', 3)
-          liftRide = null
-          atFloor(i)
-        }
+        plot.say(u >= 1 ? `Doors opening. This is ${land.name}.` : 'Lift reset. Reception.', 3)
+        liftRide = null
+        atFloor(i)
       }
     }
     for (const g of glasses) {
@@ -129,7 +118,6 @@
     const pushingGate = p[1] < 3.05 && Math.abs(p[0]) < 2.08 && p[2] > 1.9 && p[2] < 2.52 && gateU < 0.72
     if (!DEV && !banned() && doorPaid && !boughtIn && !freeEntry && inYard(p) && p[2] > 4.2) {
       doorPaid = false
-      gateWant = 0
       doorShow()
       rearPaint()
       plot.say('That was your free pass. 5 $PARTY to come back in.', 4)
@@ -158,8 +146,8 @@
       atFloor(floorAt(p[1]))
       if (inCab(p) && FLOORS.every(f => Math.abs(p[1] - f.y) > 2.2)) {
         plot.place(spot([CAB.x, 0.12, -10.45]))
-        atFloor(1)
-        plot.say('Lift reset. Lobby.', 3)
+        atFloor(0)
+        plot.say('Lift reset. Reception.', 3)
       }
       const y = FLOORS[Math.max(0, floor)].y
       setCabMenu(inCab(p), y, p)
