@@ -951,13 +951,13 @@ export default function (plot) {
 
   // ---------------------------------------------------------------- The elevator: a cab ride with a chime, not a snap
   const FLOORS = [
-    { y: 0, name: 'reception' },
-    { y: LEVEL.tables, name: 'tables' },
-    { y: LEVEL.vip, name: 'high limit' },
-    { y: LEVEL.club, name: 'the club' },
-    { y: LEVEL.spa, name: 'gym and sauna' },
-    { y: LEVEL.pent, name: 'the penthouse' },
-    { y: LEVEL.deck, name: 'the roof pool' },
+    { y: 0, name: 'reception', sign: 'RECEPTION', about: 'Slots, front desk and the way out', ink: GOLD },
+    { y: LEVEL.tables, name: 'tables', sign: 'TABLES', about: 'Roulette and 21', ink: PINK },
+    { y: LEVEL.vip, name: 'high limit', sign: 'HIGH LIMIT', about: 'The high limit slots', ink: TEAL },
+    { y: LEVEL.club, name: 'the club', sign: 'THE CLUB', about: 'Dance floor, darts and pool', ink: WHITE },
+    { y: LEVEL.spa, name: 'gym and sauna', sign: 'GYM + SAUNA', about: 'Take it easy', ink: '#b48aff' },
+    { y: LEVEL.pent, name: 'the penthouse', sign: 'PENTHOUSE', about: 'The suite for the night', ink: GOLD },
+    { y: LEVEL.deck, name: 'the roof pool', sign: 'ROOF POOL', about: 'Pool, bar, zip line and cannon', ink: '#6aa8ff' },
   ]
   const CLUB = FLOORS.findIndex(f => f.y === LEVEL.club)
   const floorAt = y => {
@@ -966,10 +966,6 @@ export default function (plot) {
     return i
   }
   const CAB = { x: 7.15, z: -9.85 }
-  const PANEL_Z = -11.18
-  const BX = i => 6.10 + i * 0.32
-  const BUTTON_Y = 0.96, BUTTON_Z = PANEL_Z + 0.06
-  const buttonAt = (i, y) => [BX(i), y + BUTTON_Y, BUTTON_Z]
   const inCab = p => !!p && p[0] > 5.85 && p[0] < 8.55 && p[2] > -11.4 && p[2] < -8.52
   let liftRide = null, liftTick = 0
   const cabinLight = made.cylinder({ at: spot([CAB.x, 2.35, CAB.z]), size: [0.42, 0.1, 0.42], color: PINK, glow: 3.6 })
@@ -1003,59 +999,59 @@ export default function (plot) {
     sound('files/lift.mp3', [CAB.x, from.y + 1.2, CAB.z], 0.4)
     plot.say(`Doors closing. Lift to ${to.name}.`, 2)
   }
-  const BTN = [GOLD, PINK, TEAL, WHITE, '#9b5cff', GOLD, '#2f7dff']
-  const TAG = ['RCPT', 'TABLE', 'VIP', 'CLUB', 'SPA', 'PENT', 'ROOF']
-  const buttons = FLOORS.map((f, i) => pad(BX(i), BUTTON_Y, BUTTON_Z, 0.38, 0.56, 0.14, { opacity: 1, color: BTN[i], glow: 3 }).use(`go to ${TAG[i]}: ${f.name}`, () => goLift(i), { reach: 1.35 }))
-  const tags = TAG.map((t, i) => words(t, [BX(i), BUTTON_Y + 0.24, BUTTON_Z + 0.1], { size: t.length > 4 ? 0.075 : 0.1, color: WHITE, glow: 3 }))
-  const pickSign = words('STAND BY A FLOOR', [CAB.x, 1.66, BUTTON_Z + 0.1], { size: 0.1, color: GOLD, glow: 2.4 })
+  // One panel on the back wall. E opens the floors on the whole screen: a plot may open its screen only after an E.
+  const liftPanel = pad(CAB.x, 1, -11.12, 2, 0.8, 0.06, { opacity: 1, color: '#141018' })
+  const liftSigns = [['PICK A FLOOR', 1.46, 0.2, WHITE], [plot.me.touch ? 'TAP THE BUTTON' : 'PRESS E', 1.14, 0.17, GOLD]].map(([text, up, size, color]) => ({ up, thing: words(text, [CAB.x, up, -11.05], { size, color, glow: 1.6 }) }))
   const cabPad = pad(CAB.x, 0.15, CAB.z, 2.5, 2.05, 2.4)
   let floor = -1, cabMenu = false, cabPick = 0
-  const DIR = ['RCPT', 'TABLE', 'VIP', 'CLUB', 'SPA', 'PENT', 'ROOF']
-  const LIST = 'RCPT TABLE VIP CLUB SPA PENT ROOF'
-  const nearestFloor = p => {
-    if (!p) return 0
-    let best = 0, bestD = 1e9
-    for (let i = 0; i < FLOORS.length; i++) {
-      const d = Math.abs(p[0] - BX(i))
-      if (d < bestD) { bestD = d; best = i }
-    }
-    return best
+  const DIR = FLOORS.map(f => f.sign)
+  const rideTo = i => { shutHud(); if (i !== floor) goLift(i) }
+  const openLift = () => {
+    if (liftRide) return
+    if (!hud) return plot.choose('Pick a floor', DIR, i => { if (i >= 0) rideTo(i) })
+    taps = []; pointer = null
+    cabPick = (floor + 1) % FLOORS.length
+    GAME = 'lift'
+    hud.open()
+    holdMe(true)
   }
-  const placeLiftUi = (y, open, pick) => {
-    buttons.forEach((b, i) => {
-      const lit = i === (open ? pick : floor)
-      b.set({ at: spot(buttonAt(i, y)), scale: 1, visible: true, glow: lit ? 5 : 1.7, opacity: 1 })
+  /** The floors as they are stacked, the roof on top. The mouse, a finger, or the arrows and E. */
+  const drawLift = (c, W, H) => {
+    const tall = H > W, top = H * (tall ? 0.13 : 0.15), wide = Math.min(W - 40, 860), high = (H - top - 20) / FLOORS.length, x = (W - wide) / 2
+    c.fillStyle = 'rgba(12,8,18,0.93)'; c.fillRect(0, 0, W, H)
+    write(c, 'PICK A FLOOR', W / 2, top * 0.52, top * 0.5, GOLD)
+    FLOORS.forEach((f, i) => {
+      const b = { x, y: top + (FLOORS.length - 1 - i) * high, w: wide, h: high - 10 }, mid = b.y + b.h / 2, on = i === floor
+      if (over(b)) cabPick = i
+      const lit = i === cabPick && !on, size = Math.min(b.h * 0.42, wide * 0.065)
+      round(c, b, 16); c.fillStyle = lit ? f.ink : on ? '#2c2536' : '#1d1728'; c.fill()
+      c.strokeStyle = f.ink; c.lineWidth = 3; c.stroke()
+      write(c, i ? String(i) : 'G', x + b.h * 0.55, mid, size * 1.2, lit ? '#141018' : f.ink)
+      write(c, f.sign, x + b.h * 1.1, mid - b.h * 0.15, size, lit ? '#141018' : WHITE, 'left')
+      write(c, f.about, x + b.h * 1.1, mid + b.h * 0.25, size * 0.6, lit ? '#141018' : '#cfc6dd', 'left')
+      if (on) write(c, 'YOU ARE HERE', x + wide - 20, mid, size * 0.62, f.ink, 'right')
+      taps.push({ b, fn: () => rideTo(i), main: i === cabPick })
     })
-    tags.forEach((w, i) => {
-      const [x, yy, z] = buttonAt(i, y)
-      w.set({ at: spot([x, yy + 0.24, z + 0.1]), scale: i === (open ? pick : floor) ? 1.2 : 1 })
-    })
-    pickSign.set({ at: spot([CAB.x, y + 1.66, BUTTON_Z + 0.1]), visible: true })
   }
-  const bindFloors = (open, pick, y) => {
-    cabPad.set({ at: spot([CAB.x, y + 0.15, CAB.z]) })
-    if (open) cabPad.use(`go to ${TAG[pick]}: ${FLOORS[pick].name}`, () => goLift(pick), { reach: 2.6 })
+  const setCabMenu = (open, y) => {
+    if (open === cabMenu) return
+    cabMenu = open
+    if (open) cabPad.use('pick a floor', openLift, { reach: 2.6 })
     else cabPad.use('step inside to pick a floor', () => {}, { reach: 0.05 })
   }
-  const setCabMenu = (open, y, p) => {
-    const pick = open ? nearestFloor(p) : Math.max(0, floor)
-    const entered = open && !cabMenu
-    const changed = open !== cabMenu || pick !== cabPick
-    cabMenu = open
-    cabPick = pick
-    if (changed) bindFloors(open, pick, y)
-    if (entered) plot.say('Stand left or right under a floor. E takes you there.', 3)
-    placeLiftUi(y, open, pick)
+  /** The panel goes along with the cabin. */
+  const placePanel = y => {
+    cabPad.set({ at: spot([CAB.x, y + 0.15, CAB.z]) })
+    liftPanel.set({ at: spot([CAB.x, y + 1, -11.12]) })
+    for (const s of liftSigns) s.thing.set({ at: spot([CAB.x, y + s.up, -11.05]) })
   }
-  let floorSign = null, floorText = '', dirSign = null
+  let floorSign = null, floorText = ''
   const floorShown = (text, y) => {
     if (text !== floorText) {
       floorText = text
       if (floorSign) floorSign.remove()
-      floorSign = words(`NOW  ${text}`, [8.28, y + 1.92, CAB.z], { size: 0.13, color: GOLD, glow: 2.4, turn: -90 })
-    } else if (floorSign) floorSign.set({ at: spot([8.28, y + 1.92, CAB.z]) })
-    if (!dirSign) dirSign = words(LIST, [8.28, y + 1.58, CAB.z], { size: 0.075, color: WHITE, glow: 1.2, turn: -90 })
-    else dirSign.set({ at: spot([8.28, y + 1.58, CAB.z]) })
+      floorSign = words(text, [8.28, y + 1.8, CAB.z], { size: 0.2, color: GOLD, glow: 2.4, turn: -90 })
+    } else if (floorSign) floorSign.set({ at: spot([8.28, y + 1.8, CAB.z]) })
   }
   const doorL = made.box({ size: span([1.42, 2.25, 0.06]), color: GOLD, glow: 1.8, solid: false })
   const doorR = made.box({ size: span([1.42, 2.25, 0.06]), color: GOLD, glow: 1.8, solid: false })
@@ -1072,7 +1068,7 @@ export default function (plot) {
     floorShown(DIR[n], y)
     setDoors(y, false)
     setCabin(y)
-    if (!cabMenu) placeLiftUi(y, false, n)
+    placePanel(y)
   }
 
   // ---------------------------------------------------------------- Reception: she welcomes you, then walks you through the house
@@ -3167,6 +3163,7 @@ export default function (plot) {
     if (GAME === 'pool') drawPoolHud(c, W, H)
     else if (GAME === 'slots') drawSlotHud(c, W, H)
     else if (GAME === 'darts') drawDartHud(c, W, H)
+    else if (GAME === 'lift') { taps = []; drawLift(c, W, H) }
     else if (GAME === 'roulette' || GAME === 'cards') { taps = []; if (GAME === 'cards') drawCards(c, W, H); else drawRoulette(c, W, H) }
     hud.show()
   }
@@ -3182,8 +3179,9 @@ export default function (plot) {
     const W = hud.width, H = hud.height
     const at = e.at
     if (e.key === 'use' && plot.time - hudSince < 0.4) return // the E that opened it
-    if (GAME === 'roulette' || GAME === 'cards') {
+    if (GAME === 'roulette' || GAME === 'cards' || GAME === 'lift') {
       if (at) pointer = at
+      if (GAME === 'lift' && e.down && (e.key === 'up' || e.key === 'down')) { pointer = null; cabPick = (cabPick + (e.key === 'up' ? 1 : FLOORS.length - 1)) % FLOORS.length }
       if (!e.down || (e.key !== 'use' && e.key !== 'fire')) return
       const t = e.key === 'use' || !at ? taps.find(k => k.main) : [...taps].reverse().find(k => inBox(k.b, at[0], at[1]))
       if (t) t.fn()
@@ -3356,6 +3354,7 @@ export default function (plot) {
       setCabin(yMove)
       cabinLight.set({ glow: 0.6 + 2.4 * Math.abs(Math.sin(t * 8)) })
       setCabMenu(false, y)
+      placePanel(y)
       floorShown(DIR[liftRide.i], y)
       setDoors(y, u < 0.88)
       if (t > liftTick + 0.7) {

@@ -1,0 +1,36 @@
+---
+description: Who does what on Afterparty plot 13, and how work reaches the live game
+alwaysApply: true
+---
+
+# The team
+
+| Agent | Does | May change |
+|---|---|---|
+| **Ace**, lead | Priorities, hand-outs, shared code, building, testing the whole, kit watch, commits and pushes | `src/core/`, `src/order.json`, `plot.js` (built), `plot.json`, `BOARD.md`, `.cursor/`, the kit, `tools/build-plot.mjs`, `tools/try.mjs`, `tools/kit-watch.mjs`, `tools/shop.mjs`, `tools/debug.mjs` |
+| **Mason**, property | Building, rooms, cars, guests, lights, models | `src/property/`, the other model and picture tools in `tools/`, the property's `files/` |
+| **Chip**, games | Darts, pool, roulette, 21, volleyball, dance floor | `src/games/`, files only those games use |
+| **Reel**, slots | Slot machines | `src/slots/`, `tools/slots/`, slot pictures |
+
+Ace is the chat Vince talks to about the team. Any other chat that changes this project works as one of the agents above and keeps to that agent's files.
+
+# How work flows
+
+1. `BOARD.md` says what is being done, by whom, and in which files. Work that is not on the board does not start.
+2. One task per agent at a time. Two agents never have the same file.
+3. An agent that needs something outside its own files asks for it in its report. Ace makes the change or hands it out.
+4. **Never edit `plot.js`.** It is built from `src/` by `node tools/build-plot.mjs`, which only Ace runs. The build stops when `plot.js` was changed by hand.
+5. The parts in `src/` are pieces of one function, joined in the order of `src/order.json`. They share all names, so a new top-level name must not exist in another part: search `src/` first. Names from other parts can be used, not changed. Changing a shared one (such as `LEVEL` or `spot`) needs Ace.
+6. To test: `node tools/try.mjs mason` (port 4450), `chip` (4460) or `ace` (4470) makes a private copy and previews it; `--check` runs the kit's check on it. Reel has `node tools/slots/bench.mjs` (4440 and 4441). Do not stop a server you did not start.
+7. Put scratch files and test screenshots in `.afterparty/`, not in the project.
+
+# Shared budgets, kept by Ace
+
+200,000 characters of code, 200,000 triangles (aim under 100,000), 20 MB of files, 12 pictures, 6 lamps, 6 odds tables. State what a change adds or saves. If something must be cut to make room, Vince decides.
+
+# Going live
+
+- Only Ace commits or pushes, and only when Vince asks for that commit or that push. A yes to one is not a yes to the next.
+- **A commit is public at once.** `.git/hooks/post-commit` pushes every commit to GitHub, where the repo is public. Say so when asking Vince for a commit. The live game is separate: only `node afterparty.mjs push` changes it.
+- Before a push to the game: build, `node afterparty.mjs check`, and a look at it on a wide screen and an upright phone.
+- Say what was tested and what was not.

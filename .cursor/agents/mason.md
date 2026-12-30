@@ -19,7 +19,7 @@ Not yours: `src/core/`, `src/games/`, `src/slots/`, `tools/slots/`, `plot.js`, `
 ## Rules that do not bend
 
 1. Never edit `plot.js`: it is built from `src/`.
-2. `tools/build-models.mjs` and `tools/build-shell.mjs` rewrite many models and the solid boxes. Run them only when the task says so. For one model, use or write a script that makes just that one.
+2. `tools/build-models.mjs` and `tools/build-shell.mjs` rewrite many models and the solid boxes. Run them only when the task says so. `build-models.mjs` also brings back six models that were removed on purpose (`chair`, `palm`, `pyramid`, `slot`, `suit`, `supercar`): take them out again afterwards. For one model, use or write a script that makes just that one.
 3. If a wall, floor or door moves, the solid box moves with it. Doorways are at least 1.2 m wide. Nothing may block a door, sign, seat, game or the elevator.
 4. No brands, logos, real people, or film and game names, also not inside a texture. Imported models need a licence that allows this use, kept beside the source.
 5. Keep it light. The team at Afterparty has already made this plot lighter once. State triangles and file size before and after for every model you change.

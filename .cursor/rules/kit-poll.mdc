@@ -1,18 +1,24 @@
 ---
-description: Poll the Afterparty kit every 5 minutes when a session or preview starts
+description: One quiet watch for new Afterparty kits, run by Ace
 alwaysApply: true
 ---
 
-# Afterparty kit poll
+# Afterparty kit watch
 
-When this project opens, or when you start `node afterparty.mjs preview`, start **one** background loop that ticks every 5 minutes. Do not also run a 1-minute poll.
+**Only Ace, the lead chat, runs it.** Any other chat, and every subagent, starts no loop and no poll of its own. Starting a preview does not start one either.
 
-Each tick:
+Ace keeps **one** background loop, after checking that none is running:
 
-1. Fetch `https://game.afterparty.world/build/afterparty.mjs` into `.afterparty/kit-latest.mjs`
-2. Compare `GUIDE_DATE`, NEWS, LIMITS, and APIs (`plot.hud`, `plot.draw`, `plot.input`) to local `afterparty.mjs`
-3. If `GUIDE_DATE` is newer or APIs/limits changed: install the kit without wiping shop items or pushing live, then tell Vince what we can use
-4. If unchanged: one short line, e.g. kit still `GUIDE_DATE`
-5. Also run `node afterparty.mjs status` and mention a takedown or a newer server guide
+`while true; do node tools/kit-watch.mjs; sleep 300; done`, with a notification on `^KIT_WATCH_NEWS`.
 
-Never git commit or Afterparty-push from a poll unless Vince asked. Stop the loop when he shuts down or you stop the preview.
+`tools/kit-watch.mjs` compares the kit on the game with ours (date, news, limits, lists, everything in `plot.d.ts`) and reads `node afterparty.mjs status`. It prints nothing when nothing changed, and tells each piece of news once. Do not report quiet looks to Vince. `--show` prints a line by hand.
+
+When there is news, Ace:
+
+1. Tells Vince in plain words what is new, what it means for our plot, and which agent should use it for what. A takedown, or a version changed by the Afterparty team, comes first.
+2. Puts the uses worth having on `BOARD.md`.
+3. Installs a new kit between tasks, never while an agent is working: read what changed, copy `.afterparty/kit-latest.mjs` over `afterparty.mjs`, run `node afterparty.mjs guide`, then the build and the check. The shop and the rest of `plot.json` stay as they are.
+
+If the Afterparty team changed our live version, do not push over it: bring their changes into `src/` first.
+
+Never commit or push because of the watch. It runs only while this chat and Cursor are open: when Ace's chat opens again, start it again.

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// Makes the plot's models (files/*.glb) and the list of solid boxes in plot.js. Nothing to install: node tools/build-models.mjs
+// Makes the plot's models (files/*.glb) and the list of solid boxes in src/core/solids.js, then builds plot.js. Nothing to install: node tools/build-models.mjs
 // tools/ stays on this machine: the kit sends only plot.js, plot.json and files/.
-import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { Mesh } from './lib/mesh.mjs'
@@ -14,6 +14,7 @@ import { pyramid } from './models/pyramid.mjs'
 import { guard, shades, suit, ticket } from './models/people.mjs'
 import { slot, chair, rouletteTable, rouletteWheel } from './models/casino.mjs'
 import { lobby, club, apartment, roof, hall, HOMES } from './models/interiors.mjs'
+import { build, partWith } from './build-plot.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const textures = makeTextures()
@@ -46,15 +47,16 @@ for (const [name, make] of Object.entries(models)) {
 }
 console.log(`${'all'.padEnd(14)} ${String(triangles).padStart(6)} triangles  ${(bytes / 1024).toFixed(0).padStart(5)} KB (each model counts once here; plot.js may place one several times)`)
 
-// The solid boxes go into plot.js between two marks, so the walls there are always the walls of the models.
-const file = join(root, 'plot.js'), begin = '// SOLIDS:BEGIN', end = '// SOLIDS:END'
-if (existsSync(file)) {
+// The solid boxes go into their part of src/ between two marks, so the walls there are always the walls of the models.
+const begin = '// SOLIDS:BEGIN', end = '// SOLIDS:END', file = partWith(begin)
+{
   const code = readFileSync(file, 'utf8'), a = code.indexOf(begin), b = code.indexOf(end)
-  if (a < 0 || b < a) console.log('plot.js has no SOLIDS marks: the solid boxes were not written')
+  if (a < 0 || b < a) console.log('src/ has no SOLIDS marks: the solid boxes were not written')
   else {
     const pad = code.slice(code.lastIndexOf('\n', a) + 1, a)
     const rows = list.map(row => `${pad}  [${row.join(', ')}],`).join('\n')
     writeFileSync(file, `${code.slice(0, a)}${begin} (written by tools/build-models.mjs: x0, y0, z0, x1, y1, z1, then 1 for one that is see-through)\n${pad}const SOLIDS = [\n${rows}\n${pad}]\n${pad}${code.slice(b)}`)
-    console.log(`${list.length} solid boxes written into plot.js`)
+    build()
+    console.log(`${list.length} solid boxes written into src/, and plot.js built`)
   }
 }
