@@ -2,16 +2,18 @@
 
 Kept by Ace. Work that is not here does not start. Two agents never have the same file.
 
-Live: version 48. GitHub: committing now. Kit: 2026-12-29 14:00, up to date. Code: 199,307 of 200,000 characters. Till: 2,307 coins.
+Live and on GitHub: version 48 (`f285ebb`). Kit: 2026-12-29 14:00, up to date. Code: 199,307 of 200,000 characters. Till: 2,307 coins.
+
+Night of 2026-12-30: Vince wrapped up. Version 48 stays live. Cabinets and the rest wait until tomorrow.
 
 ## Now
 
 | Agent | Task | May change |
 |---|---|---|
 | Chip | Done: music, dance floor, volleyball. Free. | - |
-| Mason | Modern slot cabinets, five different ones. Starting again after version 48. | `tools/models/`, `files/slots-lobby.glb`, `files/slots-vip.glb` |
+| Mason | Paused. Modern slot cabinets wait until tomorrow. Old cabinets stay in the live files. | - |
 | Reel | Done: sit at 5 and 5, bets 5/10/20, spins button always on. Free. | - |
-| Ace | Version 48 is live. Next: GitHub, then Mason on the cabinets. | `src/core/`, `plot.json` |
+| Ace | Wrapped for the night. Version 48 is live and on GitHub. | - |
 
 A copy of everything unfinished is in `.afterparty/archive/night-2026-12-30/`.
 
@@ -56,7 +58,7 @@ A copy of everything unfinished is in `.afterparty/archive/night-2026-12-30/`.
 
 ## Done
 
-- 2026-12-30: version 48 live: floors, music, volleyball, slots sit at 5 coins and 5 spins, bets 5/10/20.
+- 2026-12-30: version 48 live and on GitHub (`f285ebb`): floors, music, volleyball, slots sit at 5 coins and 5 spins, bets 5/10/20. Cabinets wait until tomorrow.
 - 2026-12-30: version 47 live and on GitHub: five slot machines, bets, rounds of 5, free play.
 - 2026-12-30: version 46 live and on GitHub.
 - 2026-12-30: version 45 live: worse-value paid posts out, unpaid wins remembered, no free coins at the door.
