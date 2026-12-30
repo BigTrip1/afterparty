@@ -1,220 +1,182 @@
-// Pyramid casino shell: gold stepped faces, neon arrises, a glass lobby in the base, the lift as a gold spine.
-import { OUT, IN, LEVEL, GLAZED, HIGH, TOP, THICK, HOUSE, LIFT, POOL, BALCONY, BACK_DOOR as GATE, SKIN as g, PY, plate, pyHalf } from './layout.mjs'
-import { add, sub, mul, len } from '../lib/mesh.mjs'
+// The shell: a stepped limestone pyramid, always wider than the rooms in it, with a dark glass pyramid on its front that carries
+// the signs, and a glass pyramid crown over the pool. What you bump into is separate and never drawn.
+import { OUT, IN, LEVEL, GLAZED, HIGH, TOP, THICK, HOUSE, LIFT, POOL, BACK_DOOR as GATE, SKIN as g, TIERS, BACK, CROWN, faceHalf } from './layout.mjs'
+import { add, sub, mul, len, cross, dot, norm } from '../lib/mesh.mjs'
 
 export const CREAM = '#fff0dc', WHITE = '#ffffff', PINK = '#f79ac0', TEAL = '#4fd2c6', DARK = '#23252e', GOLD = '#e6bd5e'
-const GLASS = '#8fe6e0', BASE = '#4a4350'
-const BODY = '#f7f2ea', CHAR = '#15161f', SMOKE = '#2a7480', STEEL = '#e8eef2', INK = '#060508'
-const STONE = '#e8c36a', STONE2 = '#d4a84a'
+const GLASS = '#8ecad8', STONE = '#ffc9a6', STONE2 = '#f0b48e', STONE3 = '#b98468', BRONZE = '#8a6840', NIGHT = '#0b1016'
+const lerp = (p, q, t) => add(p, mul(sub(q, p), t))
 
-/** A number from 0 to 1 that is always the same for the same a, b, c: which rooms have their lights on. */
-const chance = (a, b, c = 0) => {
-  let h = Math.imul(a | 0, 374761393) ^ Math.imul(b | 0, 668265263) ^ Math.imul(c | 0, 1442695041)
-  h = Math.imul(h ^ (h >>> 13), 1274126177)
-  return ((h ^ (h >>> 16)) >>> 0) / 4294967296
+/** A flat sheet that faces the way of toward. */
+function sheet(m, mat, pts, col, toward) {
+  let n = norm(cross(sub(pts[1], pts[0]), sub(pts[2], pts[0])))
+  if (dot(n, toward) < 0) n = mul(n, -1)
+  m.face(mat, pts, col, { normals: pts.map(() => n) })
 }
-const NEON = i => (i % 2 ? 'glowPink' : 'glowTeal')
-
-const ring = y => {
-  const p = plate(y)
-  return [[p.x0, y, p.z0], [p.x1, y, p.z0], [p.x1, y, p.z1], [p.x0, y, p.z1]]
-}
-
-function tube(m, a, b, r, mat, col, seg = 5) {
+/** A bar from a to b. */
+export function tube(m, a, b, r, mat, col, seg = 5) {
   const d = sub(b, a), L = len(d)
   if (L < 1e-4) return
-  const n = mul(d, 1 / L)
-  const ry = Math.atan2(n[0], n[2]) * 180 / Math.PI
-  const rx = -Math.asin(Math.max(-1, Math.min(1, n[1]))) * 180 / Math.PI
+  const n = mul(d, 1 / L), ry = Math.atan2(n[0], n[2]) * 180 / Math.PI, rx = -Math.asin(Math.max(-1, Math.min(1, n[1]))) * 180 / Math.PI
   m.group({ at: a, ry, rx }, () => m.cyl(mat, [0, 0, 0], r, L, col, { axis: 'z', seg, caps: 'both' }))
 }
 
 export function tower(m, solid) {
-  const wall = (x0, y0, z0, x1, y1, z1, col = STONE, mat = 'satin') => {
-    if (!(x1 > x0 + 0.04 && y1 > y0 + 0.04 && z1 > z0 + 0.04)) return
-    solid(x0, y0, z0, x1, y1, z1)
-    m.box(mat, [x0 - g, y0, z0 - g], [x1 + g, y1, z1 + g], col)
-  }
+  const inner = 8.95, front = 2.2
 
-  const apex = [PY.cx, PY.apexY, PY.cz]
-  const floors = [0, ...GLAZED, LEVEL.pool, TOP, HOUSE]
-
-  // Four gold faces, band by band, so each casino floor reads as a terrace of the pyramid.
-  for (let i = 0; i < floors.length - 1; i++) {
-    const y0 = floors[i], y1 = floors[i + 1]
-    const a = ring(y0), b = ring(y1)
-    const col = i % 2 ? STONE : STONE2
-    for (let k = 0; k < 4; k++) {
-      const p0 = a[k], p1 = a[(k + 1) % 4], p2 = b[(k + 1) % 4], p3 = b[k]
-      m.face('satin', [p0, p3, p2, p1], col)
-      // A glass strip in the middle of the band, warm rooms behind.
-      const u0 = 0.22, u1 = 0.82
-      const lerp = (p, q, t) => add(p, mul(sub(q, p), t))
-      const g0 = lerp(p0, p3, u0), g1 = lerp(p1, p2, u0), g2 = lerp(p1, p2, u1), g3 = lerp(p0, p3, u1)
-      const warm = chance(i, k, 8) < 0.78
-      if (y0 >= LEVEL.tables && y1 <= TOP) m.face(warm ? 'exteriorGlassWarm' : 'exteriorGlassClear', [g0, g3, g2, g1], warm ? WHITE : GLASS)
+  // Three leaning tiers. Each ends in a gap of warm light under a stone cap that stands proud of it.
+  TIERS.forEach((t, i) => {
+    const high = t.y1 - t.y0, body = 1 - 0.42 / high, yb = t.y1 - 0.42
+    const xa = u => t.x0 + (t.x1 - t.x0) * u, fa = u => t.f0 + (t.f1 - t.f0) * u
+    const xb = xa(body), fb = fa(body)
+    for (const s of [-1, 1]) {
+      const at = (u, z, out = 0) => [s * (xa(u) + out), t.y0 + high * u, z]
+      sheet(m, 'stucco', [at(0, BACK), at(0, t.f0), at(body, fb), at(body, BACK)], STONE, [s, 0, 0])
+      sheet(m, 'stucco', [[s * inner, t.y0, t.f0], at(0, t.f0), at(body, fb), [s * inner, yb, fb]], STONE, [0, 0, 1])
+      sheet(m, 'stucco', [[s * inner, t.y0, front], [s * inner, t.y0, t.f0], [s * inner, yb, fb], [s * inner, yb, front]], STONE2, [-s, 0, 0])
+      // Courses of stone, and tall slots with the rooms' light in them.
+      for (let k = 1; k < 5; k++) {
+        const u = body * k / 5, v = u + 0.045 / high
+        sheet(m, 'paint', [at(u, BACK, 0.008), at(u, fa(u), 0.008), at(v, fa(v), 0.008), at(v, BACK, 0.008)], STONE3, [s, 0, 0])
+        sheet(m, 'paint', [[s * inner, t.y0 + high * u, fa(u) + 0.008], [s * xa(u), t.y0 + high * u, fa(u) + 0.008], [s * xa(v), t.y0 + high * v, fa(v) + 0.008], [s * inner, t.y0 + high * v, fa(v) + 0.008]], STONE3, [0, 0, 1])
+      }
+      for (let k = 0; k < 6; k++) {
+        const z = -10.2 + k * 2.1, lo = 0.16, hi = body - 0.1
+        sheet(m, 'exteriorRoomGold', [at(lo, z, 0.02), at(lo, z + 0.42, 0.02), at(hi, z + 0.42, 0.02), at(hi, z, 0.02)], WHITE, [s, 0, 0])
+      }
+      const X = (a, b) => [Math.min(s * a, s * b), Math.max(s * a, s * b)]
+      const [l0, l1] = X(inner, xb - 0.1), [c0, c1] = X(inner, t.x1 + 0.12)
+      m.box('glowWarm', [l0, yb, BACK + 0.1], [l1, yb + 0.16, fb - 0.1], WHITE, { skip: 'ud' })
+      m.box('stucco', [c0, yb + 0.16, BACK], [c1, t.y1, t.f1 + 0.12], STONE2)
     }
-    const p = plate(y0)
-    // Walkable terrace and a neon cornice on every step. Floors already hold feet (slab).
-    if (y0 > 0) {
-      m.box('marbleGold', [p.x0, y0 - 0.08, p.z0], [p.x1, y0, p.z1], GOLD, { skip: 'd' })
-      const q = plate(Math.max(0, y0 - 0.02))
-      m.box(NEON(i), [q.x0 - 0.06, y0 - 0.16, q.z0 - 0.06], [q.x1 + 0.06, y0 - 0.04, q.z0], WHITE)
-      m.box(NEON(i), [q.x0 - 0.06, y0 - 0.16, q.z1], [q.x1 + 0.06, y0 - 0.04, q.z1 + 0.06], WHITE)
-      m.box(NEON(i), [q.x0 - 0.06, y0 - 0.16, q.z0], [q.x0, y0 - 0.04, q.z1], WHITE)
-      m.box(NEON(i), [q.x1, y0 - 0.16, q.z0], [q.x1 + 0.06, y0 - 0.04, q.z1], WHITE)
-    }
-    // Collision only on three shells so we stay under 400 things. The gold faces show every band.
-    const collide = y0 === 0 || y0 === LEVEL.club || y0 === LEVEL.pent
-    if (!collide) continue
-    const p1 = plate(y1)
-    const xL = Math.min(p.x0, p1.x0), xR = Math.max(p.x1, p1.x1)
-    const zB = Math.min(p.z0, p1.z0), zF = Math.max(p.z1, p1.z1)
-    const thick = 0.28
-    const yTop = y0 === 0 ? LEVEL.club : y0 === LEVEL.club ? LEVEL.pent : HOUSE
-    wall(xL, y0, zB, xL + thick, yTop, zF, STONE)
-    const liftHere = xR > LIFT.x0 - 0.2 && zB < LIFT.z1 && zF > LIFT.z0
-    if (!liftHere) wall(xR - thick, y0, zB, xR, yTop, zF, STONE)
+    // The cap runs on across the front between the wings.
+    const lip = i === 0 ? t.f1 : 2.62
+    m.box('glowWarm', [-inner, yb + 0.02, front], [inner, yb + 0.16, lip - 0.12], WHITE, { skip: 'udblr' })
+    m.box('stucco', [-inner, yb + 0.16, front - 0.1], [inner, t.y1, lip], STONE2, { skip: 'blr' })
+    // The back, upright.
+    const back = (x0, y0, x1, y1) => sheet(m, 'stucco', [[-x0, y0, BACK], [x0, y0, BACK], [x1, y1, BACK], [-x1, y1, BACK]], STONE, [0, 0, -1])
+    if (i) back(t.x0, t.y0, t.x1, t.y1)
     else {
-      if (LIFT.z0 > zB) wall(xR - thick, y0, zB, xR, yTop, LIFT.z0, STONE)
-      if (zF > LIFT.z1) wall(xR - thick, y0, LIFT.z1, xR, yTop, zF, STONE)
+      const w = xa(GATE.y1 / high)
+      sheet(m, 'stucco', [[-t.x0, 0, BACK], [GATE.x0, 0, BACK], [GATE.x0, GATE.y1, BACK], [-w, GATE.y1, BACK]], STONE, [0, 0, -1])
+      sheet(m, 'stucco', [[GATE.x1, 0, BACK], [t.x0, 0, BACK], [w, GATE.y1, BACK], [GATE.x1, GATE.y1, BACK]], STONE, [0, 0, -1])
+      back(w, GATE.y1, t.x1, t.y1)
     }
-    if (y0 >= GATE.y1) wall(xL, y0, zB, xR, yTop, zB + thick, STONE)
-    else {
-      wall(xL, y0, zB, GATE.x0, Math.min(yTop, GATE.y1), zB + thick, STONE)
-      wall(GATE.x1, y0, zB, xR, Math.min(yTop, GATE.y1), zB + thick, STONE)
-      if (yTop > GATE.y1) wall(xL, GATE.y1, zB, xR, yTop, zB + thick, STONE)
+    for (let k = 0; k < 7; k++) {
+      const x = -7.6 + k * 2.4
+      if (i === 0 && x > GATE.x0 - 0.7 && x < GATE.x1 + 0.5) continue
+      m.box('exteriorRoomGold', [x, t.y0 + high * 0.18, BACK - 0.015], [x + 0.5, t.y0 + high * 0.8, BACK], WHITE, { skip: 'f' })
     }
-    if (y0 >= HIGH.lobby) wall(xL, y0, zF - thick, xR, yTop, zF, STONE)
-  }
-
-  // Gold and neon tubes up the four corners, to a point under the cross.
-  const bot = ring(0), top = ring(HOUSE)
-  for (let k = 0; k < 4; k++) {
-    tube(m, bot[k], apex, 0.16, k % 2 ? 'glowPink' : 'glowGold', WHITE)
-    tube(m, add(bot[k], [k < 2 ? 0.12 : -0.12, 0, k % 3 ? 0.12 : -0.12]), apex, 0.055, k % 2 ? 'glowTeal' : 'glowPink', WHITE)
-    tube(m, bot[k], bot[(k + 1) % 4], 0.14, 'glowGold', WHITE)
-    tube(m, top[k], top[(k + 1) % 4], 0.08, 'glowTeal', WHITE)
-  }
-  for (const t of [0.22, 0.44, 0.66, 0.84]) {
-    const y = t * HOUSE
-    const r = ring(y)
-    const mat = t > 0.5 ? 'glowTeal' : 'glowPink'
-    for (let k = 0; k < 4; k++) tube(m, r[k], r[(k + 1) % 4], 0.07, mat, WHITE)
-  }
-
-  // Pyramidion: four gold faces from the house ring to the apex.
-  for (let k = 0; k < 4; k++) m.face('chrome', [top[k], apex, top[(k + 1) % 4]], GOLD)
-  m.ball('glowGold', apex, 0.42, WHITE, { seg: 8, rings: 6 })
-
-  // Floors you stand on, inset to the pyramid at that height.
-  const slab = (y, z1) => {
-    const p = plate(y)
-    solid(p.x0, y - THICK, p.z0, p.x1, y, z1, true)
-    m.box('paint', [p.x0 + 0.05, y - 0.4, p.z0 + 0.05], [p.x1 - 0.05, y - 0.02, z1], WHITE, { skip: 'lrb' })
-  }
-  for (const y of GLAZED) slab(y, plate(y).z1)
-  slab(LEVEL.pool, plate(LEVEL.pool).z1)
-
-  /** One sheet of glass in the lobby front. From inside it is clear. */
-  const pane = (x0, y0, x1, y1, warm = false) => {
-    const sheet = (mat, z, way, col) => m.face(mat, [[x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]], col, { normals: [0, 1, 2, 3].map(() => [0, 0, way]) })
-    sheet('exteriorGlassClear', 2.04, -1, GLASS)
-    sheet(warm ? 'exteriorGlassWarm' : 'exteriorGlassClear', 2.06, 1, warm ? WHITE : GLASS)
-  }
-
-  const lobby = HIGH.lobby
-  m.box('marble', [IN.x0, 0, IN.z0], [IN.x1, 0.03, OUT.z1], '#3a3238', { skip: 'dlrb' })
-  m.box('marble', [GATE.x0, 0, OUT.z0 - 0.02], [GATE.x1, 0.03, IN.z0 + 0.05], '#3a3238', { skip: 'd' })
-  solid(IN.x0, 0, IN.z1, -2, lobby, OUT.z1, true)
-  solid(2, 0, IN.z1, IN.x1, lobby, OUT.z1, true)
-  solid(-2, 3.2, IN.z1, 2, lobby, OUT.z1, true)
-  pane(IN.x0, 0.12, -2, 3.14); pane(2, 0.12, IN.x1, 3.14); pane(IN.x0, 3.26, IN.x1, lobby - 0.12, true)
-  for (const x of [-6.5, -4.25, 4.25, 6.5]) m.box('exteriorMetal', [x - 0.05, 0, 1.97], [x + 0.05, lobby, 2.13], GOLD)
-  for (const x of [-2.07, 2.07]) m.box('exteriorMetal', [x - 0.07, 0, 1.96], [x + 0.07, lobby, 2.14], GOLD)
-  m.box('exteriorMetal', [IN.x0, 0, 1.97], [-2, 0.12, 2.13], GOLD)
-  m.box('exteriorMetal', [2, 0, 1.97], [IN.x1, 0.12, 2.13], GOLD)
-  m.box('exteriorMetal', [IN.x0, 3.14, 1.95], [IN.x1, 3.26, 2.15], GOLD)
-  m.box('exteriorMetal', [IN.x0, lobby - 0.12, 1.97], [IN.x1, lobby, 2.13], GOLD)
-
-  // Marquee on the first terrace, HOUSE OF PASSION still reads from the road.
-  const face = OUT.z1 + g
-  const mq0 = LEVEL.tables + 0.18, mq1 = mq0 + 3.72
-  m.box('satin', [-5.72, mq0, face], [5.72, mq1, face + 0.1], '#050508', { skip: 'b' })
-  m.box('glowGold', [-5.90, mq1, face], [5.90, mq1 + 0.2, face + 0.18], WHITE, { skip: 'b' })
-  m.box('glowGold', [-5.90, mq0 - 0.2, face], [5.90, mq0, face + 0.18], WHITE, { skip: 'b' })
-  for (const x of [-5.90, 5.74]) m.box('glowGold', [x, mq0, face], [x + 0.16, mq1, face + 0.18], WHITE, { skip: 'b' })
-  m.box('glowPink', [-6.00, mq1 + 0.2, face], [6.00, mq1 + 0.28, face + 0.14], WHITE, { skip: 'b' })
-  m.box('glowPink', [-6.00, mq0 - 0.28, face], [6.00, mq0 - 0.2, face + 0.14], WHITE, { skip: 'b' })
-  for (const x of [-6.00, 5.90]) m.box('glowPink', [x, mq0 - 0.2, face], [x + 0.10, mq1 + 0.2, face + 0.14], WHITE, { skip: 'b' })
-
-  // Balcony doors on the first few terraces, while the plate is still wide enough.
-  const [door0, door1] = BALCONY.door
-  GLAZED.forEach((y, i) => {
-    const p = plate(y)
-    if (p.x1 < door1 + 0.4 || p.z1 < 2.4) return
-    const top = y + HIGH.apartment
-    solid(p.x0 + 0.2, y, IN.z1, door0, top, Math.min(p.z1, OUT.z1), true)
-    solid(door1, y, IN.z1, p.x1 - 0.2, top, Math.min(p.z1, OUT.z1), true)
-    m.box('paint', [Math.max(p.x0, BALCONY.x0), y - 0.25, OUT.z1], [Math.min(p.x1, BALCONY.x1), y - 0.01, Math.min(p.z1, BALCONY.z1)], WHITE, { skip: 'b', mats: { u: 'tile' }, face: { u: '#f3e2cf' } })
-    m.box(NEON(i), [Math.max(p.x0, BALCONY.x0), y - 0.21, Math.min(p.z1, BALCONY.z1)], [Math.min(p.x1, BALCONY.x1), y - 0.12, Math.min(p.z1, BALCONY.z1) + 0.04], WHITE, { skip: 'b' })
   })
+  for (const s of [-1, 1]) m.box('marble', [s > 0 ? inner : -11.94, 0, BACK], [s > 0 ? 11.94 : -inner, 0.3, 4.42], STONE3, { skip: 'd' })
 
-  // Roof pool: glass front where the pyramid still faces the street.
-  const rp = plate(LEVEL.pool)
-  const deckSolid = (x0, z0, x1, z1) => {
-    if (x1 - x0 > 0.08 && z1 - z0 > 0.08) solid(x0, LEVEL.pool, z0, x1, LEVEL.deck, z1, true)
+  // The glass front from the tables up to the pool: warm from the street, clear from inside, bronze fins and floor edges.
+  const pane = (x0, y0, x1, y1, warm) => {
+    const face = (mat, z, way, col) => m.face(mat, [[x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]], col, { normals: [0, 1, 2, 3].map(() => [0, 0, way]) })
+    face('exteriorGlassClear', 2.04, -1, GLASS)
+    face(warm ? 'exteriorGlassWarm' : 'exteriorGlassClear', 2.06, 1, warm ? WHITE : GLASS)
   }
-  deckSolid(rp.x0, rp.z0, rp.x1, Math.min(POOL.z0, rp.z1))
-  deckSolid(Math.min(POOL.x1, rp.x1), Math.max(POOL.z0, rp.z0), rp.x1, Math.min(POOL.z1, rp.z1))
-  deckSolid(rp.x0, Math.max(POOL.z0, rp.z0), Math.max(POOL.x0, rp.x0), Math.min(POOL.z1, rp.z1))
-  const gx0 = Math.max(POOL.x0, rp.x0), gx1 = Math.min(POOL.x1, rp.x1), gz = Math.min(1.97, rp.z1 - 0.05)
-  if (gx1 > gx0 + 0.08 && rp.z1 > 1.2) m.box('glass', [gx0, LEVEL.pool - 0.02, gz], [gx1, LEVEL.deck + 1.1, gz + 0.14], '#7fe8e0')
+  pane(-inner, LEVEL.tables, inner, LEVEL.pool, true)
+  for (const x of [-8.82, -7.35, -5.88, -4.41, -2.94, -1.47, 0, 1.47, 2.94, 4.41, 5.88, 7.35, 8.82]) m.box('exteriorMetal', [x - 0.04, LEVEL.tables, 2.06], [x + 0.04, LEVEL.pool, 2.36], BRONZE, { skip: 'bud' })
+  for (const y of GLAZED) m.box('exteriorMetal', [-inner, y - 0.36, 2.06], [inner, y + 0.02, 2.3], BRONZE, { skip: 'blr' })
+  for (const s of [-1, 1]) m.box('exteriorMetal', [s > 0 ? 8.7 : -inner, 0, 1.95], [s > 0 ? inner : -8.7, LEVEL.tables, 2.3], BRONZE)
+  for (const [x0, x1] of [[-inner, POOL.x0], [POOL.x1, inner]]) m.box('stucco', [x0, LEVEL.pool, 2], [x1, LEVEL.deck, 2.3], STONE)
 
-  // Elevator spine: gold pylon on the right-rear, full height, so the cab always has a house.
+  // The dark pyramid on the front. From the street its edges run in one line from the ground to the tip of the crown.
+  const low = LEVEL.vip + 0.35, top = 22.5, zp = 2.92, w0 = faceHalf(low) - 0.12, w1 = faceHalf(top) - 0.12
+  sheet(m, 'exteriorGlassDark', [[-w0, low, zp], [w0, low, zp], [w1, top, zp], [-w1, top, zp]], NIGHT, [0, 0, 1])
+  for (const s of [-1, 1]) sheet(m, 'exteriorGlassDark', [[s * w0, low, zp], [s * w0, low, 2.3], [s * w1, top, 2.3], [s * w1, top, zp]], NIGHT, [s, 0, 0])
+  m.box('exteriorGloss', [-w0 - 0.05, low - 0.12, 2.3], [w0 + 0.05, low, zp + 0.12], GOLD)
+  const apex = [0, CROWN.apexY, (CROWN.z0 + CROWN.z1) / 2]
+  for (const s of [-1, 1]) {
+    const run = [[0.05, 4.5], [low, 3.85], [low + 0.02, 3.1], [top, 3.02]].map(([y, z]) => [s * faceHalf(y), y, z]).concat([[s * 0.35, 30.4, apex[2] + 1]])
+    for (let k = 0; k + 1 < run.length; k++) {
+      tube(m, run[k], run[k + 1], 0.13, 'exteriorGloss', GOLD, 6)
+      const off = [-s * 0.17, 0, 0.05]
+      tube(m, add(run[k], off), add(run[k + 1], off), 0.04, 'glowGold', WHITE, 5)
+    }
+  }
+
+  // The crown: bronze ribs from the deck, glass from above people's heads, a gold tip.
+  const h = CROWN.apexY - CROWN.y0
+  const foot = [[-CROWN.hx, CROWN.y0, CROWN.z1], [CROWN.hx, CROWN.y0, CROWN.z1], [CROWN.hx, CROWN.y0, CROWN.z0], [-CROWN.hx, CROWN.y0, CROWN.z0]]
+  const level = y => foot.map(p => lerp(p, apex, (y - CROWN.y0) / h))
+  const cg = level(CROWN.glass), cap = level(30.2)
+  foot.forEach((p, k) => {
+    const n = (k + 1) % 4, toward = [[0, 0, 1], [1, 0, 0], [0, 0, -1], [-1, 0, 0]][k]
+    sheet(m, 'exteriorGlassClear', [cg[k], cg[n], cap[n], cap[k]], GLASS, toward)
+    tube(m, p, cap[k], 0.1, 'exteriorMetal', BRONZE, 6)
+    for (const u of [0.25, 0.5, 0.75]) tube(m, lerp(cg[k], cg[n], u), lerp(cap[k], cap[n], u), 0.035, 'exteriorMetal', BRONZE, 4)
+    const eaves = level(CROWN.glass), mid = level(27.6)
+    tube(m, eaves[k], eaves[n], 0.055, 'glowGold', WHITE, 5)
+    tube(m, mid[k], mid[n], 0.05, 'exteriorMetal', BRONZE, 5)
+    const wide = q => [q[0] * 1.08, q[1], apex[2] + (q[2] - apex[2]) * 1.08]
+    sheet(m, 'exteriorGloss', [wide(cap[k]), wide(cap[n]), apex], GOLD, toward)
+    tube(m, wide(cap[k]), wide(cap[n]), 0.05, 'glowGold', WHITE, 5)
+  })
+  // A low glass rail round the deck.
+  for (const s of [-1, 1]) m.box('glass', [s * 8.9 - 0.03, LEVEL.deck, -11.5], [s * 8.9 + 0.03, LEVEL.deck + 1, 2.1], '#bfe9ee')
+  m.box('glass', [-8.9, LEVEL.pool, 2.02], [8.9, LEVEL.deck + 1, 2.08], '#bfe9ee')
+
+  // What holds people in and up: one wall each way from the ground to the rail, and a floor under every room.
+  const rail = LEVEL.deck + 1.1, lobby = HIGH.lobby
+  for (const s of [-1, 1]) {
+    const S = (a, y0, b, y1, z1) => solid(Math.min(s * a, s * b), y0, BACK, Math.max(s * a, s * b), y1, z1)
+    S(8.7, 0, 9.1, rail, front)
+    S(9.1, 0, 11.45, LEVEL.vip, 3.9)
+    S(9.1, LEVEL.vip, 10.2, LEVEL.spa, 3)
+  }
+  solid(-8.7, 0, BACK, GATE.x0, GATE.y1, IN.z0)
+  solid(GATE.x1, 0, BACK, 8.7, GATE.y1, IN.z0)
+  solid(-8.7, GATE.y1, BACK, 8.7, rail, IN.z0)
+  solid(IN.x0, 0, IN.z1, -2, lobby, front, true)
+  solid(2, 0, IN.z1, IN.x1, lobby, front, true)
+  solid(-2, 3.2, IN.z1, 2, lobby, front, true)
+  solid(IN.x0, lobby, IN.z1, IN.x1, rail, front, true)
+  for (const y of [...GLAZED, LEVEL.pool]) {
+    solid(IN.x0, y - THICK, IN.z0, IN.x1, y, IN.z1, true)
+    m.box('paint', [IN.x0, y - 0.4, IN.z0], [IN.x1, y - 0.02, 2], WHITE, { skip: 'lrb' })
+  }
+  solid(IN.x0, LEVEL.pool, IN.z0, IN.x1, LEVEL.deck, POOL.z0, true)
+  solid(POOL.x1, LEVEL.pool, POOL.z0, IN.x1, LEVEL.deck, IN.z1, true)
+  solid(IN.x0, LEVEL.pool, POOL.z0, POOL.x0, LEVEL.deck, IN.z1, true)
+
+  // The lobby: its floor, its glass and the way in at the back.
+  m.box('marble', [IN.x0, 0, IN.z0], [IN.x1, 0.03, OUT.z1], '#3a3238', { skip: 'dlrb' })
+  m.box('marble', [GATE.x0, 0, BACK - 0.02], [GATE.x1, 0.03, IN.z0 + 0.05], '#3a3238', { skip: 'd' })
+  pane(IN.x0, 0.12, -2, 3.14)
+  pane(2, 0.12, IN.x1, 3.14)
+  pane(IN.x0, 3.26, IN.x1, lobby - 0.12, true)
+  for (const x of [-6.5, -4.25, 4.25, 6.5]) m.box('exteriorMetal', [x - 0.05, 0, 1.97], [x + 0.05, lobby, 2.13], BRONZE)
+  for (const x of [-2.07, 2.07]) m.box('exteriorGloss', [x - 0.08, 0, 1.96], [x + 0.08, lobby, 2.16], GOLD)
+  m.box('exteriorGloss', [IN.x0, 0, 1.97], [-2, 0.12, 2.13], GOLD)
+  m.box('exteriorGloss', [2, 0, 1.97], [IN.x1, 0.12, 2.13], GOLD)
+  m.box('exteriorGloss', [IN.x0, 3.14, 1.95], [IN.x1, 3.26, 2.15], GOLD)
+  for (const [x0, x1] of [[GATE.x0 - 0.16, GATE.x0], [GATE.x1, GATE.x1 + 0.16]]) m.box('stucco', [x0, 0, BACK - 0.04], [x1, GATE.y1 + 0.18, IN.z0], STONE2)
+  m.box('exteriorGloss', [GATE.x0 - 0.16, GATE.y1, BACK - 0.04], [GATE.x1 + 0.16, GATE.y1 + 0.18, IN.z0], GOLD)
+  m.box('glowGold', [GATE.x0 + 0.16, GATE.y1 + 0.22, BACK - 0.05], [GATE.x1 - 0.16, GATE.y1 + 0.3, BACK], WHITE)
+
+  // The lift's shaft and its house on the roof.
   const side = LIFT.x0 - 0.3
-  solid(side, HIGH.lobby, LIFT.z0, LIFT.x0, HOUSE, LIFT.z1)
+  solid(side, lobby, LIFT.z0, LIFT.x0, HOUSE, LIFT.z1)
   solid(side, TOP, OUT.z0, OUT.x1, HOUSE, IN.z0)
   solid(IN.x1, TOP, IN.z0, OUT.x1, HOUSE, LIFT.z1)
   solid(side, HOUSE + 0.3 - THICK, OUT.z0, OUT.x1, HOUSE + 0.3, LIFT.z1, true)
-  m.box('satin', [side - g, LEVEL.deck, LIFT.z0], [LIFT.x0 + g, HOUSE, LIFT.z1 + g], GOLD)
-  m.box('satin', [side - g, TOP, OUT.z0 - g], [OUT.x1 + g, HOUSE, IN.z0 + g], GOLD)
-  m.box('satin', [IN.x1 - g, TOP, IN.z0], [OUT.x1 + g, HOUSE, LIFT.z1 + g], GOLD)
-  m.box('glowGold', [side - 0.12, HOUSE, OUT.z0 - 0.06], [OUT.x1 + 0.06, HOUSE + 0.28, LIFT.z1 + 0.12], WHITE)
-  m.box('glowPink', [side - 0.14, 0.4, LIFT.z1 + 0.02], [side - 0.08, HOUSE, LIFT.z1 + 0.08], WHITE)
+  m.box('stucco', [side - g, LEVEL.deck, OUT.z0], [LIFT.x0, HOUSE, LIFT.z1 + g], STONE2)
+  m.box('stucco', [side - g, LEVEL.deck, OUT.z0 - g], [OUT.x1, HOUSE, IN.z0], STONE)
+  m.box('stucco', [IN.x1, LEVEL.deck, IN.z0], [OUT.x1, HOUSE, LIFT.z1 + g], STONE2)
+  m.box('exteriorGloss', [side - 0.1, HOUSE, OUT.z0 - 0.06], [OUT.x1 + 0.06, HOUSE + 0.12, LIFT.z1 + 0.1], GOLD)
 
-  // Back door, gold portal, EXIT bar.
-  {
-    const zOut = OUT.z0 - 0.04, zIn = IN.z0
-    m.box('exteriorGloss', [GATE.x0 - 0.16, 0, zOut], [GATE.x0, GATE.y1 + 0.18, zIn], CHAR)
-    m.box('exteriorGloss', [GATE.x1, 0, zOut], [GATE.x1 + 0.16, GATE.y1 + 0.18, zIn], CHAR)
-    m.box('exteriorGloss', [GATE.x0 - 0.16, GATE.y1, zOut], [GATE.x1 + 0.16, GATE.y1 + 0.18, zIn], CHAR)
-    m.box('glowGold', [GATE.x0 - 0.06, 0.08, zOut - 0.02], [GATE.x0 + 0.03, GATE.y1, zOut + 0.03], WHITE)
-    m.box('glowGold', [GATE.x1 - 0.03, 0.08, zOut - 0.02], [GATE.x1 + 0.06, GATE.y1, zOut + 0.03], WHITE)
-    m.box('glowPink', [GATE.x0 - 0.1, GATE.y1 + 0.02, zOut - 0.02], [GATE.x1 + 0.1, GATE.y1 + 0.1, zOut + 0.03], WHITE)
-    m.box('paint', [GATE.x0 + 0.12, GATE.y1 + 0.14, zOut - 0.05], [GATE.x1 - 0.12, GATE.y1 + 0.5, zOut + 0.02], CHAR)
-    m.box('glowGold', [GATE.x0 + 0.16, GATE.y1 + 0.18, zOut - 0.06], [GATE.x1 - 0.16, GATE.y1 + 0.46, zOut - 0.02], WHITE)
-  }
-
-  // Entrance portal and canopy, under the first pyramid face.
+  // The way in: stone piers, a gold beam, and a canopy with a lit underside on two gold columns. The doors are in plot.js.
   for (const s of [-1, 1]) {
-    m.box('exteriorGloss', [s * 2.28 - 0.14, 0, 2.14], [s * 2.28 + 0.14, 3.62, 2.48], CHAR)
-    m.box('glowPink', [s * 2.28 - 0.05, 0.08, 2.48], [s * 2.28 + 0.05, 3.5, 2.56], WHITE, { skip: 'b' })
-    m.box('glowGold', [s * 2 - 0.03, 0.15, 2.2], [s * 2 + 0.03, 3.15, 2.44], WHITE)
-    m.cyl('exteriorMetal', [s * 3.6, 0, 4.15], 0.16, 4, GOLD, { seg: 14, caps: 'none' })
-    m.cyl('marble', [s * 3.6, 0, 4.15], 0.27, 0.25, WHITE, { seg: 14 })
-    m.cyl('glowGold', [s * 3.6, 0.25, 4.15], 0.19, 0.06, WHITE, { seg: 14, caps: 'none' })
+    m.box('stucco', [s * 2.28 - 0.16, 0, 2.14], [s * 2.28 + 0.16, 3.72, 2.52], STONE2)
+    m.box('glowGold', [s * 2.28 - 0.05, 0.08, 2.5], [s * 2.28 + 0.05, 3.58, 2.55], WHITE, { skip: 'b' })
+    m.cyl('exteriorGloss', [s * 3.6, 0, 4.15], 0.16, 4, GOLD, { seg: 12, caps: 'none' })
+    m.cyl('stucco', [s * 3.6, 0, 4.15], 0.28, 0.28, STONE, { seg: 12 })
     solid(s * 3.6 - 0.12, 0, 4.03, s * 3.6 + 0.12, 4, 4.27)
   }
-  m.box('exteriorGloss', [-2.14, 3.26, 2.14], [2.14, 3.62, 2.48], CHAR)
-  m.box('glowPink', [-2.315, 3.4, 2.48], [2.315, 3.47, 2.52], WHITE, { skip: 'b' })
-  m.box('exteriorGloss', [-4.1, 4, face], [4.1, 4.34, 4.55], CHAR)
-  m.box('exteriorRoomGold', [-3.75, 3.97, 2.5], [3.75, 4, 4.3], WHITE, { skip: 'u' })
-  m.box('glowPink', [-4.13, 4.12, 4.55], [4.13, 4.22, 4.58], WHITE, { skip: 'b' })
-  m.box('exteriorMetal', [-4.1, 4.34, face], [4.1, 4.38, 4.55], GOLD, { skip: 'd' })
-
-  // Base plinth, so the pyramid sits on gold from the street.
-  const base = plate(0)
-  m.box('marble', [base.x0 - 0.2, 0, base.z0 - 0.2], [base.x1 + 0.2, 0.18, base.z1 + 0.2], BASE, { skip: 'd' })
-  m.box('glowGold', [base.x0 - 0.15, 0.18, base.z0 - 0.15], [base.x1 + 0.15, 0.32, base.z1 + 0.15], WHITE, { skip: 'd' })
+  m.box('exteriorGloss', [-2.14, 3.26, 2.14], [2.14, 3.72, 2.52], GOLD)
+  m.box('stucco', [-4.2, 4, 2.23], [4.2, 4.38, 4.55], STONE2)
+  m.box('exteriorRoomGold', [-3.95, 3.97, 2.5], [3.95, 4, 4.4], WHITE, { skip: 'u' })
+  m.box('glowGold', [-4.24, 4.16, 4.55], [4.24, 4.24, 4.59], WHITE, { skip: 'b' })
 }

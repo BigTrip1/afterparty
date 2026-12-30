@@ -1,19 +1,19 @@
 #!/usr/bin/env node
-// Welcome GIF stacked on the marquee: same width, gold/cyan cinema frame, same lettering as HOUSE OF PASSION.
+// Original winking wedjat (Eye of Horus) on the vip glass. Not a brand, not a slot.
 import { writeFileSync, mkdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { png } from './lib/mesh.mjs'
 import { GOLD, distPoly, neon } from './lib/neon.mjs'
 
-const W = 1280, H = 1088
-const PINK = [1, 0.22, 0.62], TEAL = [0.1, 0.9, 0.85], WHITE = [1, 0.96, 0.98]
-const CUK = [1, 0.12, 0.40], STEM = [0.85, 0.05, 0.18]
-const BG = [0.015, 0.012, 0.02]
+const W = 1024, H = 372
+const PINK = [1, 0.22, 0.62], TEAL = [0.12, 0.88, 0.82], WHITE = [1, 0.96, 0.98]
+const LINER = [0.96, 0.78, 0.28], IRIS = [0.08, 0.42, 0.48], KOHL = [0.05, 0.04, 0.03]
+const BG = [0.012, 0.01, 0.018]
 const here = dirname(fileURLToPath(import.meta.url))
 mkdirSync(join(here, 'art'), { recursive: true })
 
-const bez = (a, b, c, d, n = 12) => {
+const bez = (a, b, c, d, n = 14) => {
   const out = []
   for (let i = 0; i <= n; i++) {
     const t = i / n, u = 1 - t
@@ -24,7 +24,7 @@ const bez = (a, b, c, d, n = 12) => {
   }
   return out
 }
-const oval = (cx, cy, rx, ry, n = 18) => {
+const oval = (cx, cy, rx, ry, n = 22) => {
   const out = []
   for (let i = 0; i <= n; i++) {
     const a = (i / n) * Math.PI * 2
@@ -40,80 +40,7 @@ const inside = (px, py, pts) => {
   }
   return n % 2 === 1
 }
-const thicken = (pts, r) => {
-  if (pts.length < 2) return pts
-  const L = [], R = []
-  for (let i = 0; i < pts.length; i++) {
-    const a = pts[i === 0 ? 0 : i - 1], b = pts[i === pts.length - 1 ? i : i + 1]
-    let dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1
-    dx /= l; dy /= l
-    L.push([pts[i][0] - dy * r, pts[i][1] + dx * r])
-    R.push([pts[i][0] + dy * r, pts[i][1] - dx * r])
-  }
-  return [...L, ...R.reverse()]
-}
 
-const dress = (cx, sway) => [
-  ...bez([cx - 0.04, 0.70], [cx - 0.12, 0.68], [cx - 0.14, 0.62], [cx - 0.11, 0.54], 8),
-  ...bez([cx - 0.11, 0.54], [cx - 0.16, 0.42], [cx - 0.20, 0.28], [cx - 0.22, 0.18], 10),
-  ...bez([cx - 0.22, 0.18], [cx - 0.12, 0.14], [cx + 0.12, 0.14], [cx + 0.22, 0.18], 12),
-  ...bez([cx + 0.22, 0.18], [cx + 0.20, 0.28], [cx + 0.16, 0.42], [cx + 0.11, 0.54], 10),
-  ...bez([cx + 0.11, 0.54], [cx + 0.14, 0.62], [cx + 0.12, 0.68], [cx + 0.04, 0.70], 8),
-  ...bez([cx + 0.04, 0.70], [cx + 0.02, 0.72], [cx - 0.02, 0.72], [cx - 0.04, 0.70], 6),
-]
-
-const pose = k => {
-  const sway = [-0.035, 0.038, 0.008, 0.016][k]
-  const cx = 0.50 + sway * 0.35
-  const hx = cx + sway * 0.15, hy = 0.80
-  const wave = k < 2, high = k === 1, curl = k === 3
-  const rsx = cx + 0.06, rsy = 0.665
-  const lsx = cx - 0.06, lsy = 0.665
-  // Left hand free: wave, then beckon. Right hand feeds a snack cucumber into her mouth.
-  const left = wave
-    ? [[lsx, lsy], [lsx - 0.12, lsy + (high ? 0.08 : 0.03)], [lsx - 0.16, lsy + (high ? 0.17 : 0.12)], [lsx - 0.18, lsy + (high ? 0.21 : 0.15)]]
-    : [[lsx, lsy], [lsx - 0.16, lsy - 0.05], [lsx - 0.26, lsy - 0.07], curl
-      ? [lsx - 0.30, lsy - 0.13]
-      : [lsx - 0.32, lsy - 0.05]]
-  const chew = [0, 0.004, -0.002, 0.005][k]
-  const mouth = [hx + 0.026, hy - 0.024 + chew]
-  const tip = [hx + 0.102 + sway * 0.15, hy - 0.072]
-  const spine = bez(mouth, [hx + 0.050, hy - 0.038], [hx + 0.078, hy - 0.056], tip, 10)
-  const grip = spine[6]
-  const right = [[rsx, rsy], [rsx + 0.07, rsy + 0.03], [grip[0] + 0.008, grip[1] - 0.002]]
-  const hair = bez([hx - 0.03, hy + 0.04], [hx - 0.12, hy + 0.06], [hx - 0.16, hy - 0.02], [hx - 0.10 + sway, hy - 0.10], 10)
-  const stem = bez(tip, [tip[0] + 0.006, tip[1] - 0.01], [tip[0] + 0.012, tip[1] - 0.016], [tip[0] + 0.016, tip[1] - 0.018], 5)
-  const lipsUpper = bez(
-    [mouth[0] - 0.012, mouth[1] + 0.001],
-    [mouth[0] + 0.002, mouth[1] + 0.010],
-    [mouth[0] + 0.010, mouth[1] + 0.010],
-    [mouth[0] + 0.016, mouth[1] + 0.002],
-    6,
-  )
-  const lipsLower = bez(
-    [mouth[0] - 0.011, mouth[1] - 0.001],
-    [mouth[0] + 0.002, mouth[1] - 0.009],
-    [mouth[0] + 0.010, mouth[1] - 0.009],
-    [mouth[0] + 0.016, mouth[1] + 0.000],
-    6,
-  )
-  return {
-    head: oval(hx, hy, 0.048, 0.055, 18),
-    hair: thicken(hair, 0.018),
-    dress: dress(cx, sway),
-    left: thicken(left, 0.020),
-    right: thicken(right, 0.018),
-    neck: thicken([[hx, hy - 0.052], [cx, 0.71]], 0.016),
-    hand: oval(grip[0], grip[1], 0.015, 0.013, 10),
-    lipsUpper: thicken(lipsUpper, 0.006),
-    lipsLower: thicken(lipsLower, 0.006),
-    cucumber: thicken(spine, 0.015),
-    cukeEnd: oval(tip[0], tip[1], 0.015, 0.014, 12),
-    stem,
-  }
-}
-
-// Same glyphs as the HOUSE OF PASSION marquee.
 const GLYPH = {
   C: [[[0.84, 0.78], [0.64, 1], [0.32, 1], [0.14, 0.82], [0.14, 0.18], [0.32, 0], [0.64, 0], [0.84, 0.22]]],
   E: [[[0.88, 1], [0.14, 1], [0.14, 0], [0.88, 0]], [[0.14, 0.5], [0.72, 0.5]]],
@@ -138,7 +65,7 @@ const distO = (px, py) => {
 const welcome = (() => {
   const text = [...'WELCOME']
   const widths = text.map(c => ADVANCE[c] ?? ADVANCE.default)
-  const gap = 0.13, x0 = 0.14, x1 = 0.86, y0 = 0.055, y1 = 0.128
+  const gap = 0.13, x0 = 0.12, x1 = 0.88, y0 = 0.78, y1 = 0.94
   const total = widths.reduce((a, b) => a + b, 0) + gap * (text.length - 1)
   const scale = (x1 - x0) / total
   const out = []
@@ -159,37 +86,69 @@ const distLetter = (px, py, g) => {
   return d * Math.min(g.w, g.h)
 }
 
+/** Classic wedjat: almond, brow, teardrop, outer spiral. lid 0 open … 1 shut. */
+const wedjat = lid => {
+  const cx = 0.50, cy = 0.42
+  const open = 0.155 * (1 - lid * 0.92)
+  const upper = bez([0.22, cy], [0.34, cy + 0.17], [0.66, cy + 0.17], [0.80, cy], 18)
+  const lower = bez([0.80, cy], [0.66, cy - 0.13], [0.34, cy - 0.13], [0.22, cy], 18)
+  const shut = bez([0.22, cy], [0.38, cy + 0.02], [0.62, cy + 0.02], [0.80, cy], 16)
+  const lidLine = lid > 0.82
+    ? shut
+    : bez([0.22, cy], [0.34, cy + open], [0.66, cy + open], [0.80, cy], 18)
+  const almond = lid > 0.82 ? [...shut, ...lower] : [...upper, ...lower]
+  const brow = bez([0.18, cy + 0.20], [0.36, cy + 0.32], [0.68, cy + 0.30], [0.84, cy + 0.16], 16)
+  const kohl = bez([0.80, cy], [0.86, cy - 0.01], [0.90, cy - 0.02], [0.94, cy - 0.01], 8)
+  const tear = [
+    ...bez([0.24, cy - 0.02], [0.235, cy - 0.12], [0.24, cy - 0.22], [0.255, cy - 0.30], 10),
+    ...bez([0.255, cy - 0.30], [0.28, cy - 0.32], [0.30, cy - 0.28], [0.29, cy - 0.22], 8),
+  ]
+  const spiral = [
+    ...bez([0.62, cy - 0.10], [0.68, cy - 0.18], [0.72, cy - 0.26], [0.70, cy - 0.32], 10),
+    ...bez([0.70, cy - 0.32], [0.64, cy - 0.36], [0.56, cy - 0.32], [0.58, cy - 0.24], 10),
+    ...bez([0.58, cy - 0.24], [0.62, cy - 0.22], [0.64, cy - 0.26], [0.62, cy - 0.28], 6),
+  ]
+  const irisR = 0.078 * (1 - lid * 0.35)
+  const iris = oval(cx - 0.01, cy - 0.01, irisR * 1.05, irisR, 20)
+  const pupil = oval(cx - 0.01, cy - 0.01, irisR * 0.42, irisR * 0.42, 14)
+  const glint = oval(cx + 0.018, cy + 0.018, 0.012, 0.016, 8)
+  return { almond, lidLine, brow, kohl, tear, spiral, iris, pupil, glint, cx, cy, irisR, lid }
+}
+
 const frame = k => {
-  const p = pose(k)
+  const lid = [0.02, 0.38, 0.97, 0.42][k]
+  const e = wedjat(lid)
   return png(W, H, (u, v, x, y) => {
     const px = x / W, py = 1 - y / H
     const edge = Math.min(px, 1 - px, py, 1 - py)
-    let dLady = distPoly(px, py, p.head)
-    dLady = Math.min(dLady, distPoly(px, py, p.hair), distPoly(px, py, p.dress), distPoly(px, py, p.neck))
-    dLady = Math.min(dLady, distPoly(px, py, p.left), distPoly(px, py, p.right), distPoly(px, py, p.hand))
-    dLady = Math.min(dLady, distPoly(px, py, p.lipsUpper), distPoly(px, py, p.lipsLower))
-    let dCuke = distPoly(px, py, p.cucumber)
-    dCuke = Math.min(dCuke, distPoly(px, py, p.cukeEnd), distPoly(px, py, p.stem))
-    if (inside(px, py, p.head)) dCuke = 9
+    let dEye = distPoly(px, py, e.lidLine)
+    dEye = Math.min(dEye, distPoly(px, py, e.almond), distPoly(px, py, e.brow))
+    dEye = Math.min(dEye, distPoly(px, py, e.kohl), distPoly(px, py, e.tear), distPoly(px, py, e.spiral))
+    dEye = Math.min(dEye, distPoly(px, py, e.iris), distPoly(px, py, e.pupil))
     let dLet = 9
     for (const g of welcome) dLet = Math.min(dLet, distLetter(px, py, g))
     const goldBar = Math.abs(edge - 0.018)
     const tealBar = Math.abs(edge - 0.048)
-    const d = Math.min(dLady, dCuke, dLet, goldBar, tealBar) * Math.min(W, H)
-    let col = PINK
-    if (dCuke <= dLady && dCuke <= dLet && dCuke <= goldBar && dCuke <= tealBar) col = distPoly(px, py, p.stem) < 0.008 ? STEM : CUK
-    else if (py < 0.15 || goldBar < tealBar) col = GOLD
-    if (tealBar < goldBar && tealBar < 0.012 && col !== CUK && col !== STEM) col = TEAL
-    const tube = col === PINK ? 13 : col === CUK ? 10 : col === STEM ? 6 : col === TEAL ? 7 : 10
-    const glowR = col === PINK ? 56 : 40
-    const lit = neon(d, tube, 4, glowR, col)
+    const d = Math.min(dEye, dLet, goldBar, tealBar) * Math.min(W, H)
+    let col = LINER
+    if (dLet < dEye && dLet < goldBar && dLet < tealBar) col = GOLD
+    else if (goldBar < tealBar && goldBar < dEye) col = GOLD
+    else if (tealBar < goldBar && tealBar < dEye) col = TEAL
+    else if (distPoly(px, py, e.brow) < 0.01 || distPoly(px, py, e.kohl) < 0.008) col = GOLD
+    else if (distPoly(px, py, e.tear) < 0.01 || distPoly(px, py, e.spiral) < 0.01) col = TEAL
+    else if (distPoly(px, py, e.pupil) < 0.008) col = PINK
+    else col = LINER
+    const tube = col === PINK ? 11 : col === TEAL ? 8 : 10
+    const lit = neon(d, tube, 4, col === GOLD ? 48 : 40, col)
     if (lit) {
-      if (col === GOLD) return [Math.min(1, lit[0] + WHITE[0] * 0.08), Math.min(1, lit[1] + WHITE[1] * 0.08), lit[2]]
+      if (col === GOLD) return [Math.min(1, lit[0] + 0.08), Math.min(1, lit[1] + 0.06), lit[2]]
       return lit
     }
-    if ((inside(px, py, p.cucumber) || inside(px, py, p.cukeEnd)) && !inside(px, py, p.head)) return [0.16, 0.01, 0.04]
-    if (edge < 0.032) return [0.42, 0.28, 0.08]
-    if (inside(px, py, p.dress) || inside(px, py, p.head)) return [0.07, 0.01, 0.04]
+    if (e.lid < 0.72 && inside(px, py, e.iris) && !inside(px, py, e.pupil)) return [0.10, 0.38, 0.42]
+    if (e.lid < 0.72 && inside(px, py, e.pupil)) return KOHL
+    if (e.lid < 0.72 && inside(px, py, e.glint)) return WHITE
+    if (inside(px, py, e.almond) && e.lid < 0.78) return [0.08, 0.07, 0.06]
+    if (edge < 0.032) return [0.42, 0.30, 0.10]
     return BG
   })
 }

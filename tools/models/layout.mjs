@@ -77,6 +77,20 @@ export function plate(y) {
   return { x0: PY.cx - hx, x1: PY.cx + hx, z0: PY.cz - hz, z1: PY.cz + hz }
 }
 
+/** The stepped pyramid: three leaning stone tiers, each wider than the rooms inside it (IN is 8.7 either side), then a glass crown.
+ *  y0, y1: from and to. x0, x1: half-widths at the foot and the top. f0, f1: how far forward the front is at the foot and the top. */
+export const TIERS = [
+  { y0: 0, y1: LEVEL.vip, x0: 11.85, x1: 11.1, f0: 4.3, f1: 3.6 },
+  { y0: LEVEL.vip, y1: LEVEL.spa, x0: 10.5, x1: 9.95, f0: 3.2, f1: 2.95 },
+  { y0: LEVEL.spa, y1: LEVEL.deck, x0: 9.5, x1: 9.15, f0: 2.75, f1: 2.45 },
+]
+/** The back of every tier stands upright, just inside the plot's edge. */
+export const BACK = -11.93
+/** The glass crown over the pool. Its glass starts above people's heads; under that there are only ribs. */
+export const CROWN = { y0: LEVEL.deck, glass: LEVEL.deck + 2.4, apexY: 31.4, hx: 9.1, z0: -11.8, z1: 2.3 }
+/** Half the width, at height y, of the pyramid drawn on the front: one straight line from the ground to the tip. */
+export const faceHalf = y => 11.6 * (1 - y / CROWN.apexY)
+
 /** Collects the solid boxes as the models are made. clear: true for one that must not be seen (floors you look at, glass). */
 export function solidList() {
   const list = []

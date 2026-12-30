@@ -258,7 +258,7 @@ export class Mesh {
       })
     }
     const json = {
-      asset: { version: '2.0', generator: 'afterparty plot 13 model script' },
+      asset: { version: '2.0', generator: 'afterparty plot 13 model script', ...(this.copyright ? { copyright: this.copyright } : {}) },
       scene: 0, scenes: [{ nodes: [0] }], nodes: [{ mesh: 0, name }], meshes: [{ name, primitives }],
       materials, accessors, bufferViews: views, buffers: [{ byteLength: offset }],
       ...(images.length ? { images, textures: gltfTextures, samplers: [{ magFilter: 9729, minFilter: 9987, wrapS: 10497, wrapT: 10497 }] } : {}),

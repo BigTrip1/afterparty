@@ -1,0 +1,75 @@
+{
+  "lobby-steady": {
+    "name": "A steady slot, 2 coins",
+    "coins": 2,
+    "prizes": {
+      "p100": { "name": "Top prize", "chance": 0.05, "coins": 100 },
+      "p50": { "name": "Huge win", "chance": 0.15, "coins": 50 },
+      "p20": { "name": "Big win", "chance": 1, "coins": 20 },
+      "p10": { "name": "Great win", "chance": 2, "coins": 10 },
+      "p8": { "name": "Good win", "chance": 2.5, "coins": 8 },
+      "p6": { "name": "Nice win", "chance": 5, "coins": 6 },
+      "p4": { "name": "Small win", "chance": 8, "coins": 4 },
+      "p2": { "name": "Bet back", "chance": 19.75, "coins": 2 },
+      "none": { "name": "No win", "chance": 61.55 }
+    }
+  },
+  "lobby-medium": {
+    "name": "A medium slot, 5 coins",
+    "coins": 5,
+    "prizes": {
+      "p100": { "name": "Top prize", "chance": 0.9, "coins": 100 },
+      "p60": { "name": "Huge win", "chance": 1.2, "coins": 60 },
+      "p40": { "name": "Big win", "chance": 2, "coins": 40 },
+      "p25": { "name": "Great win", "chance": 3, "coins": 25 },
+      "p15": { "name": "Good win", "chance": 3.5, "coins": 15 },
+      "p10": { "name": "Nice win", "chance": 4, "coins": 10 },
+      "p5": { "name": "Bet back", "chance": 5.1, "coins": 5 },
+      "none": { "name": "No win", "chance": 80.3 }
+    }
+  },
+  "lobby-high": {
+    "name": "A high risk slot, 1 coin",
+    "coins": 1,
+    "prizes": {
+      "p100": { "name": "Top prize", "chance": 0.2, "coins": 100 },
+      "p60": { "name": "Huge win", "chance": 0.2, "coins": 60 },
+      "p40": { "name": "Big win", "chance": 0.25, "coins": 40 },
+      "p25": { "name": "Great win", "chance": 0.3, "coins": 25 },
+      "p15": { "name": "Good win", "chance": 0.5, "coins": 15 },
+      "p10": { "name": "Nice win", "chance": 0.8, "coins": 10 },
+      "p5": { "name": "Small win", "chance": 1.6, "coins": 5 },
+      "p2": { "name": "Little win", "chance": 7, "coins": 2 },
+      "none": { "name": "No win", "chance": 89.15 }
+    }
+  },
+  "high-roller": {
+    "name": "A high roller slot, 20 coins",
+    "coins": 20,
+    "prizes": {
+      "p100": { "name": "Top prize", "chance": 6, "coins": 100 },
+      "p60": { "name": "Huge win", "chance": 7, "coins": 60 },
+      "p40": { "name": "Big win", "chance": 10, "coins": 40 },
+      "p20": { "name": "Bet back", "chance": 16, "coins": 20 },
+      "none": { "name": "No win", "chance": 61 }
+    }
+  },
+  "roulette": {
+    "name": "Roulette, an even chance, 50 coins",
+    "coins": 50,
+    "prizes": {
+      "win": { "name": "Your side comes up", "chance": 48.6, "coins": 90 },
+      "none": { "name": "It does not", "chance": 51.4 }
+    }
+  },
+  "blackjack": {
+    "name": "Blackjack, one hand, 50 coins",
+    "coins": 50,
+    "prizes": {
+      "blackjack": { "name": "Blackjack", "chance": 4.8, "coins": 100 },
+      "win": { "name": "You win", "chance": 38.3, "coins": 90 },
+      "push": { "name": "A push, bet back", "chance": 8.5, "coins": 50 },
+      "none": { "name": "The house wins", "chance": 48.4 }
+    }
+  }
+}

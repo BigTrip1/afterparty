@@ -1,0 +1,18 @@
+---
+description: Poll the Afterparty kit every 5 minutes when a session or preview starts
+alwaysApply: true
+---
+
+# Afterparty kit poll
+
+When this project opens, or when you start `node afterparty.mjs preview`, start **one** background loop that ticks every 5 minutes. Do not also run a 1-minute poll.
+
+Each tick:
+
+1. Fetch `https://game.afterparty.world/build/afterparty.mjs` into `.afterparty/kit-latest.mjs`
+2. Compare `GUIDE_DATE`, NEWS, LIMITS, and APIs (`plot.hud`, `plot.draw`, `plot.input`) to local `afterparty.mjs`
+3. If `GUIDE_DATE` is newer or APIs/limits changed: install the kit without wiping shop items or pushing live, then tell Vince what we can use
+4. If unchanged: one short line, e.g. kit still `GUIDE_DATE`
+5. Also run `node afterparty.mjs status` and mention a takedown or a newer server guide
+
+Never git commit or Afterparty-push from a poll unless Vince asked. Stop the loop when he shuts down or you stop the preview.

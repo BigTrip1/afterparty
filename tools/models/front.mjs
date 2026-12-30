@@ -1,23 +1,33 @@
 // The ground in front of the tower: the driveway, the pavement, and the outdoor bar on its terrace.
 import { OUT } from './layout.mjs'
 import { WHITE, PINK, TEAL, GOLD } from './tower.mjs'
+import { arrival } from './arrival.mjs'
 
 /** The outdoor bar's counter, along z. */
 export const BAR = { x0: 10.1, x1: 10.7, z0: 4.9, z1: 9.9, high: 1.1 }
 
 export function front(m, solid) {
   // Pavement along the tower, a pink marble path to the door, the asphalt, and a crossing in front of the door.
-  m.box('tile', [-11.95, 0, OUT.z1], [11.95, 0.04, 4.4], '#f1dcc4', { skip: 'd' })
-  m.box('marble', [-2, 0, OUT.z1], [2, 0.05, 4.4], '#ffc4dc', { skip: 'd' })
-  for (const s of [-1, 1]) m.box('glowPink', [s * 1.92 - 0.03, 0.05, OUT.z1], [s * 1.92 + 0.03, 0.09, 4.35], PINK, { skip: 'd' })
-  for (const s of [-1, 1]) m.box('glowGold', [s * 2.18 - 0.04, 0.04, OUT.z1], [s * 2.18 + 0.04, 0.42, 4.38], GOLD, { skip: 'd' })
-  for (let k = 0; k < 6; k++) m.box('glowTeal', [-1.7 + k * 0.68, 0.05, 4.15], [-1.5 + k * 0.68, 0.12, 4.32], TEAL, { skip: 'd' })
-  for (let k = 0; k < 5; k++) m.box('glowPink', [-1.6 + k * 0.8, 0.04, 3.05], [-1.4 + k * 0.8, 0.16, 3.22], PINK)
-  m.box('asphalt', [-11.95, 0, 4.4], [7.95, 0.035, 11.95], '#55565e', { skip: 'd' })
-  for (let k = 0; k < 10; k++) {
-    const x = -11.4 + k * 2.1
-    if (Math.abs(x) < 1.7) continue
-    m.box('glowPink', [x, 0, 11.78], [x + 0.15, 0.45, 11.92], PINK)
+  m.box('marble', [-11.95, 0, OUT.z1], [11.95, 0.04, 4.4], '#e8dcc4', { skip: 'd' })
+  m.box('marbleGold', [-2.05, 0, OUT.z1], [2.05, 0.055, 4.4], GOLD, { skip: 'd' })
+  for (const s of [-1, 1]) m.box('glowGold', [s * 1.92 - 0.035, 0.05, OUT.z1], [s * 1.92 + 0.035, 0.1, 4.35], GOLD, { skip: 'd' })
+  for (const s of [-1, 1]) m.box('glowGold', [s * 2.18 - 0.045, 0.04, OUT.z1], [s * 2.18 + 0.045, 0.46, 4.38], GOLD, { skip: 'd' })
+  for (let k = 0; k < 6; k++) m.box('glowGold', [-1.7 + k * 0.68, 0.05, 4.15], [-1.5 + k * 0.68, 0.14, 4.32], GOLD, { skip: 'd' })
+  for (let k = 0; k < 5; k++) m.box('glowGold', [-1.6 + k * 0.8, 0.04, 3.05], [-1.4 + k * 0.8, 0.18, 3.22], GOLD)
+  m.box('glass', [-1.55, 0.04, 2.35], [1.55, 0.09, 2.55], TEAL, { skip: 'd' })
+  // The forecourt: polished dark stone, a thin gold line between the parking bays, and slim bronze lights along the street.
+  m.box('homesMarbleDark', [-11.95, 0, 4.4], [7.95, 0.035, 11.95], '#8d8f9c', { skip: 'dlrb' })
+  for (const x of [-8.95, -5.95, 5.54]) m.group({ at: [x, 0.036, 8.15] }, () => m.box('glowGold', [-0.025, 0, -2.5], [0.025, 0.004, 2.5], WHITE, { skip: 'dlrbf' }))
+  for (const x of [-9.4, -5.4, 3.4, 6.4]) {
+    m.cyl('exteriorMetal', [x, 0, 11.82], 0.05, 0.62, '#9c7440', { seg: 6, caps: 'none' })
+    m.cyl('glowWarm', [x, 0.62, 11.82], 0.055, 0.09, WHITE, { seg: 6, caps: 'none' })
+    m.cyl('exteriorMetal', [x, 0.71, 11.82], 0.075, 0.03, GOLD, { seg: 6 })
+  }
+  // Two small gold pyramids at the door.
+  for (const s of [-1, 1]) {
+    m.box('exteriorMetal', [s * 4.75 - 0.42, 0.04, 3.26], [s * 4.75 + 0.42, 0.14, 4.1], '#9c7440', { skip: 'd' })
+    m.group({ at: [s * 4.75, 0.14, 3.68], ry: 45 }, () => m.cyl('exteriorMetal', [0, 0, 0], 0.5, 0.95, GOLD, { seg: 4, r2: 0, caps: 'none', flat: true }))
+    solid(s * 4.75 - 0.42, 0, 3.26, s * 4.75 + 0.42, 1, 4.1)
   }
 
   // Gold posts and a rail along the street, with a gap on the red carpet.
@@ -25,8 +35,8 @@ export function front(m, solid) {
   const rightRail = [[1.65, 11.82], [5.2, 11.82], [7.45, 11.82]]
   const posts = [...leftRail, ...rightRail, [-11.5, 4.55], [7.45, 4.55]]
   for (const [x, z] of posts) {
-    m.cyl('chrome', [x, 0, z], 0.035, 0.92, GOLD, { seg: 8 })
-    m.cyl('chrome', [x, 0.92, z], 0.05, 0.04, GOLD, { seg: 8 })
+    m.cyl('exteriorMetal', [x, 0, z], 0.035, 0.92, GOLD, { seg: 6, caps: 'none' })
+    m.cyl('exteriorMetal', [x, 0.92, z], 0.05, 0.04, GOLD, { seg: 6 })
   }
   const rail = (a, b) => m.box('paint', [Math.min(a[0], b[0]), 0.86, a[1] - 0.012], [Math.max(a[0], b[0]), 0.9, a[1] + 0.012], GOLD)
   for (let i = 0; i < leftRail.length - 1; i++) rail(leftRail[i], leftRail[i + 1])
@@ -91,16 +101,17 @@ export function front(m, solid) {
   })
   for (const x of [-1.62, 1.62]) {
     for (const z of POSTS) {
-      m.cyl('gloss', [x, 0, z], 0.038, 0.94, GOLD, { seg: 8 })
-      m.cyl('gloss', [x, 0.9, z], 0.055, 0.06, GOLD, { seg: 8 })
-      m.ball('glowGold', [x, 1.04, z], 0.05, WHITE, { seg: 8, rings: 5 })
-      m.cyl('gloss', [x, 0, z], 0.07, 0.045, GOLD, { seg: 8 })
+      m.cyl('exteriorMetal', [x, 0, z], 0.034, 0.96, GOLD, { seg: 6, caps: 'none' })
+      m.ball('glowGold', [x, 1, z], 0.05, WHITE, { seg: 6, rings: 4 })
+      m.cyl('exteriorMetal', [x, 0, z], 0.13, 0.04, GOLD, { seg: 8, caps: 'top' })
     }
     for (let i = 0; i + 1 < POSTS.length; i++) {
       const z0 = POSTS[i], z1 = POSTS[i + 1], zm = (z0 + z1) / 2
       m.loft('fabric', [ring(x, 0.93, z0), ring(x, 0.78, zm), ring(x, 0.93, z1)], ROPE)
     }
   }
+
+  arrival({ box() {}, cyl() {}, loft() {}, face() {}, group() {} }, solid)
 
   // Ticket booth body, left of the carpet, in front of the door.
   solid(-4.36, 0, 3.96, -2.98, 2.16, 4.84)

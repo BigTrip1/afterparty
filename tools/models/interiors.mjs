@@ -823,7 +823,7 @@ export function roof(m, solid) {
   })
   for (const x of [-6.6, -5.2, -0.6, 0.8]) { lounger(x, -4.6, 180); solid(x - 0.35, y, -5.6, x + 0.35, y + 0.3, -3.6) }
   for (const z of [-1.6, 0.2]) { lounger(5.2, z, -90); solid(4.2, y, z - 0.35, 6.2, y + 0.3, z + 0.35) }
-  for (const [x, z] of [[-5.9, -5.4], [6.9, -0.7]]) {
+  for (const [x, z] of [[-4.6, -5.4]]) {
     m.cyl('chrome', [x, y, z], 0.035, 2.28, '#e8eef2', { seg: 6 })
     m.cyl('velvet', [x, y + 2.05, z], 1.3, 0.45, '#19c9bb', { seg: 12, r2: 0.05, capMat: 'velvet' })
   }

@@ -8,7 +8,7 @@ import { MATERIALS } from './lib/textures.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const here = dirname(fileURLToPath(import.meta.url))
-const W = 11.28, H = 9.55, D = 0.05
+const W = 9.2, H = 3.28, D = 0.05
 
 for (let k = 0; k < 4; k++) {
   const name = `welcome-${k}`
