@@ -517,8 +517,8 @@ What to aim for: after that work every built plot fitted in about 30 draws, 80,0
 which files nothing uses. Past an aim it only tells you: the version can go. The preview has a small card, bottom right, that counts all but the files while you
 walk round, yellow past an aim, with what helps. A click folds it up, and `?card=0` at the end of the address leaves it out.
 
-Two things are refused in a new version, with the names of the files: pictures that take over 60 MB of memory together, and a model of over 200,000
-triangles. What is live already is left alone.
+Some things are refused in a new version, with the names of the files: pictures that take over 60 MB of memory together, and a model of over 200,000
+triangles (copies counted) or 5,000 parts, or one that does not have all its data and pictures inside the one .glb. What is live already is left alone.
 
 ## What often goes wrong
 

@@ -1,10 +1,10 @@
   words('FREE PLAY', [R.x, LEVEL.tables + 2.35, R.z], { size: 0.1, color: PINK, glow: 2, turn: 90 })
   model('files/card-tables.glb', [0, LEVEL.tables, 0])
-  for (const z of [-3.8, -7.2]) box(2.45, LEVEL.tables, z - 0.6, 4.55, LEVEL.tables + 0.95, z + 0.6, { solid: true, opacity: 0 })
-  pad(3.5, LEVEL.tables, -7.2, 1.8, 1.2, 1.4).use('play 21, free', () => openTable('cards'), { reach: 1.6 })
+  box(2.45, LEVEL.tables, -4.4, 4.55, LEVEL.tables + 0.95, -3.2, { solid: true, opacity: 0 })
+  box(2.45, LEVEL.tables, -7.8, 4.55, LEVEL.tables + 0.8, -6.6, { solid: true, opacity: 0 })
+  pad(3.5, LEVEL.tables, -7.2, 1.8, 1.2, 1.4).use('play 21, free', () => openTable('cards'), { reach: 2.2 })
+  ;[[3.2, -4.55, 'play 21, free', 'cards'], [-1.7, -4.55, 'play roulette', 'roulette']].forEach(([x, z, t, g]) => pad(x, LEVEL.vip, z, 2.4, 1.1, 1.1).use(t, () => openTable(g), { reach: 1.8 }))
 
-  // The posts that cost $PARTY. The game host draws what is won, by the odds in plot.json: the wheel and the cards only show that result.
-  // Coins go through pay(), so what the till cannot pay now is owed at the green post in the club.
   const STAND = { '#ff2d2d': 'files/stand-red.glb', '#222': 'files/stand-black.glb', [GOLD]: 'files/stand-gold.glb' }
   const sellAt = (x, z, turn, color, text, sku, won) => {
     model(STAND[color], [x, LEVEL.tables, z]).sells(sku, prize => won(String(prize || '')), { reach: 1.3 })
@@ -20,16 +20,13 @@
   paidColour('BLACK', '#222', -3.4, 'rou-black-50', n => n > 0 && !REDS.has(n))
   words('A hit pays 100 coins', [-3.9, LEVEL.tables + 1.42, -3.4], { size: 0.1, color: GOLD, glow: 2, turn: 90 })
 
-  // How each result of the 21 draw looks: coins, the player's cards, the house's (1 an ace, 11 to 13 the pictures).
   const HANDS = {
     bj: [100, [1, 13], [10, 9], 'Blackjack.'],
     win: [50, [7, 4, 10], [12, 9], '21 beats 19.'],
     push: [10, [10, 9], [13, 9], 'A push, 19 each.'],
     bust: [0, [10, 6, 9], [11, 7], '25: bust.'],
   }
-  // It leans back on the table, 50 degrees from upright, towards the post.
   const cardScreen = plot.screen({ at: spot([3.5, LEVEL.tables + 1, -3.6]), turn: [-90, -40, -90], size: [1.6, 0.8], pixels: [512, 256] })
-  /** The first so many cards of a hand on the screen at the table, or what there is to win. */
   const showHand = (hand, many = 9) => {
     const c = cardScreen.ctx
     if (!c) return

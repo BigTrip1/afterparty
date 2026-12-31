@@ -1,5 +1,3 @@
-  // ---------------------------------------------------------------- Roulette and 21, each on a full screen of its own. Free play,
-  // with practice chips that last for this visit: they are not coins and win nothing, and both screens say so.
   const REDS = new Set([1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36])
   const WHEEL = [0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26]
   const R = { x: -5.2, z: -4.2, y: LEVEL.tables + 0.82 }
@@ -13,7 +11,6 @@
   const purse = { chips: 1000, pick: 25 }
   let lettering = 'Arial, sans-serif'
   if (typeof plot.font === 'function') plot.font('Righteous', family => { if (family) lettering = `${family}, Arial, sans-serif` })
-  // What can be pressed on the screen now: drawing it lists it. main: what E does.
   let taps = [], pointer = null
   const over = b => !!pointer && inBox(b, pointer[0], pointer[1])
   const round = (c, b, r) => {
@@ -67,7 +64,6 @@
   /** Nobody runs dry at a table that is free. */
   const topUp = () => { if (purse.chips >= CHIPS[0][0]) return false; purse.chips = 1000; return true }
 
-  // Every place to bet: what it pays to one, and the numbers it wins on.
   const SPOTS = Array.from({ length: 37 }, (_, n) => ({ id: `n${n}`, name: String(n), pay: 35, fill: inkOf(n), win: h => h === n })).concat([
     ...[1, 2, 3].map(k => ({ id: `c${k}`, name: '2 TO 1', long: `Column ${k}`, pay: 2, fill: FELT, win: n => n > 0 && (n - 1) % 3 === k - 1 })),
     ...[1, 2, 3].map(k => ({ id: `d${k}`, name: ['1ST 12', '2ND 12', '3RD 12'][k - 1], pay: 2, fill: FELT, win: n => n > 0 && Math.ceil(n / 12) === k })),
@@ -81,7 +77,6 @@
   const rouLay = (W, H) => {
     if (rouPlan && rouPlan.W === W && rouPlan.H === H) return rouPlan
     const tall = H > W, box = {}, x = tall ? 24 : W * 0.385, y = tall ? H * 0.4 : 78, w = W - x - (tall ? 24 : 32), by = H - (tall ? 96 : 92), bw = (w - 36) / 4
-    // The numbers run on from 0 in steps, down a tall screen and along a wide one, in three lanes; the dozens and the even chances lie beside them.
     const step = tall ? H * 0.031 : w / 14, lane = tall ? w * 0.22 : H * 0.115, side = tall ? w * 0.17 : lane * 0.72, laneAt = k => (tall ? side * 2 + k * lane : (2 - k) * lane)
     const put = (id, from, long, at, thick) => { box[id] = tall ? { x: x + at, y: y + from * step, w: thick, h: long * step } : { x: x + from * step, y: y + at, w: long * step, h: thick } }
     put('n0', 0, 1, tall ? side * 2 : 0, lane * 3)
@@ -145,7 +140,6 @@
     rouWheel.set({ turn: [0, quarter + wheel * 360 / TAU, 0] })
     rouBall.set({ visible: true, at: spot([R.x + Math.sin(a) * far, R.y + 0.13, R.z + 0.78 + Math.cos(a) * far]) })
   }
-  // A go that was paid for at a post: the wheel shows it, and then says it.
   let paidSpin = null
   const paidWheel = t => {
     if (!paidSpin) return
@@ -180,7 +174,6 @@
     }
     disc(c, x, y, r * 0.12, GOLD)
     if (rg.mode === 'bet' || rg.n < 0) return
-    // The ball runs against the wheel, slows, drops off the rim, hops, and stays in its number.
     const u = rg.mode === 'spin' ? clamp((plot.time - rg.from) / SPIN_SECS) : 1
     const drop = clamp((u - 0.62) / 0.3), hop = drop > 0 && drop < 1 ? Math.abs(Math.sin(drop * Math.PI * 2.5)) * 0.07 * (1 - drop) : 0
     const a = turn + WHEEL.indexOf(rg.n) * step - Math.PI / 2 + TAU * 8 * (1 - u) ** 2.2, br = r * (1.05 - 0.37 * drop * drop + hop), bx = x + Math.cos(a) * br, by = y + Math.sin(a) * br
@@ -197,7 +190,6 @@
     for (const s of SPOTS) {
       const b = L.box[s.id], won = shown && s.win(rg.n), num = s.id[0] === 'n', inner = [b.x + 1, b.y + 1, b.w - 2, b.h - 2]
       c.fillStyle = s.fill; c.fillRect(...inner)
-      // Pointing at red, a dozen or a column shows the numbers it covers.
       if (won || (lit && (lit === s || (num && lit.win(Number(s.name)))))) { c.fillStyle = won ? 'rgba(255,194,74,0.5)' : 'rgba(255,255,255,0.22)'; c.fillRect(...inner) }
       c.strokeStyle = won ? GOLD : 'rgba(255,236,190,0.6)'; c.lineWidth = won ? 4 : 1.5; c.strokeRect(...inner)
       write(c, s.name, b.x + b.w / 2, b.y + b.h / 2, num ? Math.min(b.h * 0.6, 30) : Math.min(b.h * 0.42, 22), WHITE, 'center', b.w - 8)
@@ -228,7 +220,6 @@
     topUp()
     openScreen(game, game === 'cards' ? '21' : 'ROULETTE')
   }
-  /** The screen was closed: bets come back, a spin or a hand that was running is finished. */
   const leaveTable = game => {
     if (game === 'roulette') { if (rg.mode === 'spin') settleRoulette(); clearBets(); freshBets() }
     if (game === 'cards') { if (cards.mode === 'bet') purse.chips += cards.bet; else if (cards.mode !== 'shown') endHand(true); newHand() }

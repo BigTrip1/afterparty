@@ -1,4 +1,3 @@
-  // 21 against the house: it stands on 17, and two cards that make 21 pay 3 to 2.
   const CARD_AT = [3.5, LEVEL.tables + 1, -7.2], RANK = ['', 'A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'], SUIT = ['\u2660\uFE0E', '\u2665\uFE0E', '\u2666\uFE0E', '\u2663\uFE0E']
   const cards = { mode: 'bet', bet: 0, before: 25, you: [], house: [], deck: [], next: 0, line: '', result: '', wins: 0 }
   const sum = hand => {

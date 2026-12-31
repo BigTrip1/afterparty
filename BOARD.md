@@ -2,18 +2,20 @@
 
 Kept by Ace. Work that is not here does not start. Two agents never have the same file.
 
-Live and on GitHub: version 49 (`c542b56`). Kit: 2026-12-29 14:00, up to date. Code: 199,874 of 200,000 characters. Till: 2,307 coins.
+Live: version 50. GitHub: version 49 (`c542b56`) until this commit. Kit: 2026-12-29 14:00, installed again (same date, stricter model check). Code: 199,943 of 200,000 characters. Preview built. Till: 2,307 coins.
 
-Night of 2026-12-30: Vince asked to post the latest update, then sleep. Floor walk waits.
+2026-12-31: Vince: you choose, then push the update. Ace chose sitters on the bare floors, then a live push. Version 50 is live.
 
 ## Now
 
 | Agent | Task | May change |
 |---|---|---|
-| Chip | Done: music, dance floor, volleyball. Free. | - |
-| Mason | Done: five modern cabinets. VIP solid box still at the old place. Free. | - |
-| Reel | Done: plus and minus beside the spins count, steps of 5. Free. | - |
-| Ace | Version 49 is live. Next: GitHub, then sleep. Floor walk waits. | `src/core/`, `plot.json` |
+| Chip | Done: HIGH LIMIT roulette and 21 open as free play, and the free tables open the HUD. | - |
+| Reel | Done: VIP wall behind the cabinets, stand-up stays at that stool, a new sit starts at bet 20. Preview rebuilt. | - |
+| Mason | Done: sitters on TABLES, SPA, penthouse and the HIGH LIMIT bar. Reception and the lift plaque name HIGH LIMIT. | - |
+| Ace | Version 50 live. Git this update. Then Flix. | `src/core/`, `src/property/elevator.js`, `plot.json` |
+| Shill | Done: fact sheet, posting schedule, and drafts in Vince's voice. Media posts wait for Flix. Never post. | `.afterparty/shill/` |
+| Flix | Walkthrough of the whole house, titles first, then a voice cut to compare. Real plot footage only. | `.afterparty/flix/` |
 
 A copy of everything unfinished is in `.afterparty/archive/night-2026-12-30/`.
 
@@ -58,6 +60,7 @@ A copy of everything unfinished is in `.afterparty/archive/night-2026-12-30/`.
 
 ## Done
 
+- 2026-12-31: version 50 live: sitters on TABLES, SPA, penthouse and the HIGH LIMIT bar. HIGH LIMIT tables play. Reception and the lift plaque say so.
 - 2026-12-30: version 49 live: modern slot cabinets, spins plus and minus in steps of 5.
 - 2026-12-30: version 48 live and on GitHub (`f285ebb`): floors, music, volleyball, slots sit at 5 coins and 5 spins, bets 5/10/20.
 - 2026-12-30: version 47 live and on GitHub: five slot machines, bets, rounds of 5, free play.

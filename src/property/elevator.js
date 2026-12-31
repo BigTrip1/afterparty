@@ -2,7 +2,7 @@
   const FLOORS = [
     { y: 0, name: 'reception', sign: 'RECEPTION', about: 'Slots, front desk and the way out', ink: GOLD },
     { y: LEVEL.tables, name: 'tables', sign: 'TABLES', about: 'Roulette and 21', ink: PINK },
-    { y: LEVEL.vip, name: 'high limit', sign: 'HIGH LIMIT', about: 'The high limit slots', ink: TEAL },
+    { y: LEVEL.vip, name: 'high limit', sign: 'HIGH LIMIT', about: 'Slots, roulette and 21', ink: TEAL },
     { y: LEVEL.club, name: 'the club', sign: 'THE CLUB', about: 'Dance floor, darts and pool', ink: WHITE },
     { y: LEVEL.spa, name: 'gym and sauna', sign: 'GYM + SAUNA', about: 'Take it easy', ink: '#b48aff' },
     { y: LEVEL.pent, name: 'the penthouse', sign: 'PENTHOUSE', about: 'The suite for the night', ink: GOLD },

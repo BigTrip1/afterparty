@@ -11,8 +11,14 @@ alwaysApply: true
 | **Mason**, property | Building, rooms, cars, guests, lights, models | `src/property/`, the other model and picture tools in `tools/`, the property's `files/` |
 | **Chip**, games | Darts, pool, roulette, 21, volleyball, dance floor | `src/games/`, files only those games use |
 | **Reel**, slots | Slot machines | `src/slots/`, `tools/slots/`, slot pictures |
+| **Shill**, social | Research from the official Afterparty docs, tweet and thread drafts in Vince's voice, posting schedules, copy for Flix videos | `.afterparty/shill/` |
+| **Flix**, video | Promo videos of The House of Passion from real plot footage: walkthrough, slots, tables, pool | `.afterparty/flix/` |
 
 Ace is the chat Vince talks to about the team. Any other chat that changes this project works as one of the agents above and keeps to that agent's files.
+
+Shill changes no plot code, starts no kit watch, and never posts. Drafts wait for Vince.
+
+Flix changes no plot code, starts no kit watch, and never commits or pushes.
 
 # How work flows
 

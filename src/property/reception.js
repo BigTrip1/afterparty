@@ -1,7 +1,7 @@
   // ---------------------------------------------------------------- Reception: she welcomes you, then walks you through the house
   const DESK = [
     { does: 'talk to reception', line: 'Welcome. I have been waiting on a face like that. You are on the list, so the whole house is open. VIP too.' },
-    { does: 'ask about the games', line: 'Slots right here. Roulette and 21 on floor 1, darts and pool in the club. I will keep your seat warm.' },
+    { does: 'ask about the games', line: 'Slots right here. Roulette and 21 on TABLES and HIGH LIMIT, darts and pool in the club. I will keep your seat warm.' },
     { does: 'ask about a room', line: 'A room upstairs. Pink is a night with us. Gold is a key, so you can keep coming back to me.' },
     { does: 'ask about the roof', line: 'Roof pool is on. Save me a lap when you are done showing off.' },
     { does: 'take the lift to the club', line: 'Club is floor 3. Go make a little trouble. I will be right here when you come back up.', go: 3 },

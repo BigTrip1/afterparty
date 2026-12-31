@@ -126,14 +126,67 @@ function itemWrong(o) {
   if (typeof o.name !== 'string' || !o.name.trim() || o.name.length > 30) return 'it needs a name of 1 to 30 characters'
   return ''
 }
-/** The triangles in a .glb, from what its JSON says of each mesh (compressed or not); 0 when it cannot be read. */
-function trianglesIn(b) {
-  try {
-    if (b.toString('latin1', 0, 4) !== 'glTF') return 0
-    const j = JSON.parse(b.toString('utf8', 20, 20 + b.readUInt32LE(12))), acc = j.accessors ?? []
-    let n = 0; for (const m of j.meshes ?? []) for (const p of m.primitives ?? []) if ((p.mode ?? 4) === 4) n += Math.floor((acc[p.indices ?? p.attributes?.POSITION]?.count ?? 0) / 3)
-    return n
-  } catch { return 0 }
+/** What a .glb says of itself, taken apart as the game's own reader does it (three's GLTFLoader), and nothing in it believed: { j, bin, wrong }. That reader takes a file that is not a
+ *  .glb as text, and the last of several parts of a kind, so one that is not made up of one text and one part with data is none of ours. bin: where the data begins. No j and nothing wrong:
+ *  that reader stops at it as well, so nothing comes of it. */
+function glbParts(b) {
+  if (b.toString('latin1', 0, 4) !== 'glTF' || (b.length >= 20 && b.readUInt32LE(4) > 2)) return { wrong: 'it is not a .glb (glTF 2.0, binary), whatever its name says' }
+  if (b.length < 20 || b.readUInt32LE(4) < 2) return { wrong: '' }
+  const at = {}; for (let o = 12; o + 8 <= Math.min(b.length, b.readUInt32LE(8));) { const n = b.readUInt32LE(o), k = b.readUInt32LE(o + 4); if (at[k]) return { wrong: 'it has two parts of one kind in it: export it anew' }; at[k] = [o + 8, n]; o += 8 + n }
+  const t = at[0x4e4f534a]; if (!t || t[0] + t[1] > b.length) return { wrong: '' }; if (t[0] !== 20) return { wrong: 'its parts are in the wrong order: export it anew' }
+  let j; try { j = JSON.parse(new TextDecoder().decode(b.subarray(20, 20 + t[1]))) } catch { return { wrong: '' } } // read as the game reads it, or a mark before the text would hide it from us alone
+  if (!j || typeof j !== 'object' || Array.isArray(j) || ['accessors', 'bufferViews', 'meshes', 'nodes', 'scenes', 'animations', 'images', 'buffers', 'cameras', 'skins', 'materials', 'textures', 'samplers', 'extensionsUsed', 'extensionsRequired'].some(k => j[k] !== undefined && !Array.isArray(j[k]))) return { wrong: 'its .glb is broken' }
+  return { j, bin: at[0x004e4942]?.[0] ?? 0, wrong: '' }
+}
+/** Whether everything in a .glb's text that says how many or which is a whole number from 0 up, and every list a list. The reader works with whatever stands there: "15000000" in quotes and [15000000]
+ *  become a number when it multiplies them, and { "length": 1000000000 } is walked through to its end, while a count like the one below would take both for nothing. */
+function plainIn(j) {
+  const whole = v => Number.isSafeInteger(v) && v >= 0, may = (o, ...keys) => o === undefined || (!!o && typeof o === 'object' && keys.every(k => o[k] === undefined || whole(o[k]))), numbers = l => l === undefined || (Array.isArray(l) && l.every(whole))
+  const list = (l, ok) => l === undefined || (Array.isArray(l) && l.every(ok)), table = o => o === undefined || (!!o && typeof o === 'object' && !Array.isArray(o) && Object.values(o).every(whole)), of = (o, k) => o?.extensions?.[k]
+  const packed = ['EXT_meshopt_compression', 'KHR_meshopt_compression'], shown = ['KHR_texture_basisu', 'EXT_texture_webp', 'EXT_texture_avif']
+  return may(j, 'scene') && list(j.buffers, b => may(b, 'byteLength')) && list(j.images, i => may(i, 'bufferView')) && list(j.textures, t => may(t, 'source', 'sampler') && shown.every(k => may(of(t, k), 'source'))) &&
+    list(j.bufferViews, v => may(v, 'buffer', 'byteOffset', 'byteLength', 'byteStride') && packed.every(k => may(of(v, k), 'buffer', 'byteOffset', 'byteLength', 'byteStride', 'count'))) &&
+    list(j.accessors, a => may(a, 'bufferView', 'byteOffset', 'componentType', 'count') && (a.type === undefined || typeof a.type === 'string') && may(a.sparse, 'count') && may(a.sparse?.indices, 'bufferView', 'byteOffset', 'componentType') && may(a.sparse?.values, 'bufferView', 'byteOffset')) &&
+    list(j.meshes, m => may(m) && list(m.weights, () => true) && list(m.primitives, q => may(q, 'indices', 'material', 'mode') && table(q.attributes) && list(q.targets, table) && may(of(q, 'KHR_draco_mesh_compression'), 'bufferView') && table(of(q, 'KHR_draco_mesh_compression')?.attributes))) &&
+    list(j.nodes, x => may(x, 'mesh', 'skin', 'camera') && numbers(x.children) && list(x.weights, () => true) && may(of(x, 'KHR_lights_punctual'), 'light') && table(of(x, 'EXT_mesh_gpu_instancing')?.attributes)) &&
+    list(j.skins, k => may(k, 'inverseBindMatrices', 'skeleton') && numbers(k.joints)) && list(j.scenes, s => may(s) && numbers(s.nodes)) &&
+    list(j.animations, a => may(a) && list(a.samplers, s => may(s, 'input', 'output')) && list(a.channels, c => may(c, 'sampler') && may(c.target, 'node')))
+}
+const BYTES = { 5120: 1, 5121: 1, 5122: 2, 5123: 2, 5125: 4, 5126: 4 }, EACH = { __proto__: null, SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4, MAT2: 4, MAT3: 9, MAT4: 16 }
+/** What the game makes of a .glb before it can look at it, by what its text claims: triangles of everything it places (once: of each mesh one time), copies and strips too; parts, the
+ *  things it is made of, each mesh as often as it stands there; lamps; data, bytes of the lists it says it has, for which room is made whether the file brings them or not, and as often as they
+ *  are asked for; bones, for each piece that bends all the bones it bends with, as every copy of the model gets them anew; and wrong, why it is no model of ours, or ''. */
+function modelIn(b) {
+  const p = glbParts(b), r = { triangles: 0, once: 0, parts: 0, lamps: 0, data: 0, bones: 0, wrong: p.wrong, j: p.j, bin: p.bin }; if (!p.j) return r
+  if (!plainIn(p.j)) return Object.assign(r, { j: undefined, wrong: 'its .glb is broken: a number or a list in it is something else. Export it anew' })
+  const { j } = p, acc = j.accessors ?? [], views = j.bufferViews ?? [], n = x => (Number.isFinite(x) && x > 0 ? Math.floor(x) : 0), len = x => (Array.isArray(x) ? x.length : 0)
+  let lists = 0, parts = 0, more = 0; const shared = new Set()
+  for (const a of acc) {
+    const count = n(a?.count), size = (EACH[a?.type] ?? 16) * (BYTES[a?.componentType] ?? 4), stride = n(views[a?.bufferView]?.byteStride); if (a?.sparse) more += count * size // such a list is copied once more, whole
+    // Lists that lie between one another are one for the reader when they start in the same row, and go to the graphics card whole.
+    if (stride > size) { const k = `${a.bufferView}/${a.componentType}/${Math.floor(n(a.byteOffset) / stride)}/${count}`; if (!shared.has(k)) { shared.add(k); lists += count * stride } } else lists += count * size
+  }
+  for (const v of views) { const m = v?.extensions?.EXT_meshopt_compression; parts += Math.min(n(v?.byteLength), b.length) + (m ? n(m.count) * n(m.byteStride) : 0) }
+  const of = q => { const c = n(acc[q?.indices ?? q?.attributes?.POSITION]?.count), m = q?.mode ?? 4; return m === 5 || m === 6 ? Math.max(0, c - 2) : Math.floor(c / 3) }
+  const mesh = (j.meshes ?? []).map(m => {
+    const l = Array.isArray(m?.primitives) ? m.primitives : []
+    for (const q of l) if (len(q?.targets)) more += q.targets.length * n(acc[q.attributes?.POSITION]?.count) * 16 * Math.max(1, new Set(q.targets.flatMap(t => Object.keys(t ?? {}))).size) // the shapes it can take, each a picture of all its corners
+    return { n: l.length, t: l.reduce((t, q) => t + of(q), 0) }
+  }); r.once = mesh.reduce((t, m) => t + m.t, 0)
+  for (const a of j.animations ?? []) { r.parts += len(a?.channels); for (const c of Array.isArray(a?.channels) ? a.channels : []) { const o = acc[a.samplers?.[c?.sampler]?.output]; if (o && (o.normalized || o.componentType !== 5126)) more += n(o.count) * (EACH[o.type] ?? 16) * 4 } } // written out anew for each part that moves
+  r.parts += len(j.scenes) + len(j.cameras) + (j.skins ?? []).reduce((t, k) => t + len(k?.joints), 0); r.data = Math.max(lists, parts) + more
+  for (const x of j.nodes ?? []) {
+    const m = mesh[x?.mesh]; if (x?.mesh !== undefined && !m) continue // points at nothing: the reader never makes it
+    r.parts++; if (x?.extensions?.KHR_lights_punctual) r.lamps++; if (!m) continue
+    const at = x.extensions?.EXT_mesh_gpu_instancing?.attributes, many = at && typeof at === 'object' ? Object.values(at).reduce((k, i) => Math.max(k, n(acc[i]?.count)), 1) : 1; r.parts += m.n; r.triangles += m.t * many; if (at) r.data += many * m.n * 64 // a place for each copy of each piece
+    if (x.skin !== undefined) r.bones += m.n * len(j.skins?.[x.skin]?.joints)
+  }
+  if (len(j.extensionsUsed) > 64 || len(j.extensionsRequired) > 64) r.wrong ||= 'it names more than 64 extensions: export it anew' // the reader looks for each of the one list in the other
+  if ((j.scenes ?? []).reduce((t, s) => t + len(s?.nodes), 0) + (j.nodes ?? []).reduce((t, x) => t + len(x?.children), 0) - len(j.nodes) > LIMITS.parts) r.wrong ||= 'it names the same parts over and over: export it anew'
+  for (const m of j.meshes ?? []) for (const q of m.primitives ?? []) if (Object.keys(q.attributes ?? {}).length > 16 || len(q.targets) > 256) r.wrong ||= 'a piece of it has more than 16 lists or 256 shapes: export it anew'
+  if ((j.buffers ?? []).some(x => x?.uri !== undefined)) r.wrong ||= 'it takes data from outside the file: export it as one .glb'
+  for (const im of j.images ?? []) { const v = views[im?.bufferView]; if (im?.uri !== undefined || !v || (v.buffer ?? 0) !== 0 || v.extensions) r.wrong ||= 'a picture of it is not in the file as a picture: export it as one .glb with its pictures inside' }
+  return r
 }
 /** How something kept is worn, tidied: kind, model, wear, fit, and color, at and turn when given. */
 function wornOf(o) {
@@ -144,7 +197,7 @@ function wornOf(o) {
   if (o.kind === 'emote') { d.wear = 'body'; d.loop = o.loop === true; if (OWN_GLB(o.women)) d.women = o.women }
   return d
 }
-export const LIMITS = { hud: 1920, hudPhone: 1280, fingers: 4, screens: 4, pixels: 512, frames: 15, choices: 9, choice: 40, chips: 4, acted: 4, pictures: 12, calm: 5, worn: 1_500_000, wornTriangles: 20_000, things: 400, lamps: 6, triangles: 200_000, words: 60, say: 120, keys: 100, value: 1_000, push: 25, price: 100_000, prize: 100, items: 12, fit: 1.5, sounds: 8, late: 3, message: 1_000, files: 200, bytes: 20_000_000, file: 8_000_000, code: 200_000, fonts: 4, font: 150_000, pad: 4, padWord: 10, menu: 40, note: 70, moving: 60, points: 24, effects: 8, specks: 120, burst: 60, bursts: 4, loops: 3, corners: 64, forms: 60, painted: 8, memory: 60_000_000, inside: 256, side: 8192, told: 4_000_000 }
+export const LIMITS = { hud: 1920, hudPhone: 1280, fingers: 4, screens: 4, pixels: 512, frames: 15, choices: 9, choice: 40, chips: 4, acted: 4, pictures: 12, calm: 5, worn: 1_500_000, wornTriangles: 20_000, things: 400, lamps: 6, triangles: 200_000, words: 60, say: 120, keys: 100, value: 1_000, push: 25, price: 100_000, prize: 100, items: 12, fit: 1.5, sounds: 8, late: 3, message: 1_000, files: 200, bytes: 20_000_000, file: 8_000_000, code: 200_000, fonts: 4, font: 150_000, pad: 4, padWord: 10, menu: 40, note: 70, moving: 60, points: 24, effects: 8, specks: 120, burst: 60, bursts: 4, loops: 3, corners: 64, forms: 60, painted: 8, memory: 60_000_000, inside: 256, side: 8192, parts: 5_000, partsAll: 20_000, lists: 60_000_000, bones: 5_000, unpacked: 300_000_000, told: 4_000_000 }
 /** The effects of plot.effect and plot.burst, and the plain shapes, as in the game (rules.ts). */
 export const EFFECTS = ['sparks', 'embers', 'fire', 'smoke', 'dust', 'splash', 'sparkle', 'magic', 'leaves', 'confetti']
 export const SHAPES = ['box', 'ball', 'cylinder', 'cone', 'wedge', 'ring', 'tube', 'dome', 'pyramid']
@@ -779,8 +832,8 @@ ${AIMS.pictures / 1e6} MB of memory for pictures, and many in far less. \`node a
 which files nothing uses. Past an aim it only tells you: the version can go. The preview has a small card, bottom right, that counts all but the files while you
 walk round, yellow past an aim, with what helps. A click folds it up, and \`?card=0\` at the end of the address leaves it out.
 
-Two things are refused in a new version, with the names of the files: pictures that take over ${LIMITS.memory / 1e6} MB of memory together, and a model of over ${LIMITS.triangles.toLocaleString('en')}
-triangles. What is live already is left alone.
+Some things are refused in a new version, with the names of the files: pictures that take over ${LIMITS.memory / 1e6} MB of memory together, and a model of over ${LIMITS.triangles.toLocaleString('en')}
+triangles (copies counted) or ${LIMITS.parts.toLocaleString('en')} parts, or one that does not have all its data and pictures inside the one .glb. What is live already is left alone.
 
 ## What often goes wrong
 
@@ -1049,7 +1102,7 @@ export function checkFiles(list, read) {
           continue
         }
         if (typeof o?.model !== 'string' || !list.includes(o.model)) continue
-        const b = read(o.model), tris = of(o.model, () => trianglesIn(b))
+        const b = read(o.model), tris = of(o.model, () => { const m = modelIn(b); return Math.max(m.once, m.triangles) })
         if (b.length > LIMITS.worn) problems.push(`plot.json ${k}: ${o.model} is ${(b.length / 1e6).toFixed(1)} MB, and something worn is at most ${LIMITS.worn / 1e6} MB: everyone near whoever wears it loads it`)
         else if (tris > LIMITS.wornTriangles) problems.push(`plot.json ${k}: ${o.model} has ${tris.toLocaleString('en')} triangles, and something worn has at most ${LIMITS.wornTriangles.toLocaleString('en')}: it would not be drawn`)
       }
@@ -1080,14 +1133,29 @@ export function checkFiles(list, read) {
     if (f.odd) problems.push(`${f.file}: its pictures cannot be read. Save them again as .png, .jpg or .webp`)
     if (f.wide > LIMITS.side) problems.push(`${f.file} has a picture ${n(f.wide)} pixels across: at most ${n(LIMITS.side)}. The game shows none larger than ${n(AIMS.side)}`)
   }
-  for (const f of big) if (f.triangles > LIMITS.triangles) problems.push(`${f.file} has ${n(f.triangles)} triangles, and all the models a plot has out may have ${n(LIMITS.triangles)} together: it would never be shown. Make it simpler`)
+  problems.push(...tooMuch(w.files))
+  for (const f of w.files) if (f.triangles > LIMITS.triangles) problems.push(`${f.file} has ${n(f.triangles)} triangles, and all the models a plot has out may have ${n(LIMITS.triangles)} together: it would never be shown. Make it simpler`)
   if (kept > LIMITS.memory) problems.push(`the pictures take ${Math.ceil(kept / 1e6)} MB of memory, and a plot may take ${LIMITS.memory / 1e6} MB: phones run out of it. Most: ${[...big].sort((a, b) => b.kept - a.kept).slice(0, 3).map(f => `${f.file} ${(f.kept / 1e6).toFixed(1)} MB`).join(', ')}. Make them 512 pixels across`)
   return { problems, notes }
 }
 
+/** What models hold that would stop or fill the page of whoever comes near, said with the names of the files: in every file, used or not. */
+export function tooMuch(files) {
+  const n = x => x.toLocaleString('en'), mb = x => `${Math.ceil(x / 1e6)} MB`, sum = k => files.reduce((a, f) => a + f[k], 0), most = (k, say) => [...files].sort((a, b) => b[k] - a[k]).slice(0, 3).map(f => `${f.file} ${say(f[k])}`).join(', '), out = []
+  for (const f of files) {
+    if (f.wrong) out.push(`${f.file}: ${f.wrong}`)
+    if (!(f.bones <= LIMITS.bones)) out.push(`${f.file} has ${n(f.bones)} bones to move, counted for each piece that bends: at most ${n(LIMITS.bones)}. Join the pieces that bend into one before you export it`)
+    if (!(f.unpacked <= LIMITS.unpacked)) out.push(`the pictures inside ${f.file} take ${mb(f.unpacked)} while they are read, one that is in it twice counted twice: at most ${mb(LIMITS.unpacked)}. Make them smaller`)
+    if (!(f.parts <= LIMITS.parts)) out.push(`${f.file} is made of ${n(f.parts)} parts: at most ${n(LIMITS.parts)}. Join its parts into one before you export it`)
+    if (f.lamps > LIMITS.lamps) out.push(`${f.file} has ${n(f.lamps)} lamps in it: at most ${LIMITS.lamps}. Export it without lamps, and use plot.lamp`)
+  }
+  if (!out.length && sum('parts') > LIMITS.partsAll) out.push(`the models are made of ${n(sum('parts'))} parts together: at most ${n(LIMITS.partsAll)}. Most: ${most('parts', n)}. Join the parts of each into one before you export it`)
+  if (!(sum('data') <= LIMITS.lists)) out.push(`the models take ${mb(sum('data'))} of memory by their corners and moves alone: at most ${mb(LIMITS.lists)}. Most: ${most('data', mb)}. Make them simpler`)
+  return out
+}
 /** How wide and high a picture is, from its first bytes: png, jpg, webp, or ktx2 (which stays packed on the graphics card). null: it cannot be read.
  *  steps: how many parts of jpgs may still be looked at, for all the pictures of a plot: below 0 when that was not enough. */
-function pictureSize(b, steps) {
+export function pictureSize(b, steps) {
   if (b.length < 32) return null
   if (b.readUInt32BE(0) === 0x89504e47) return [b.readUInt32BE(16), b.readUInt32BE(20)]
   if (b.toString('latin1', 0, 4) === 'RIFF') {
@@ -1101,23 +1169,21 @@ function pictureSize(b, steps) {
 }
 /** What a plot's files weigh for whoever comes near: { files: [{ file, bytes, triangles, pictures, kept, wide, moves }], bytes, pictures, unused }. pictures is
  *  the memory they take, width x height x 4 with the smaller copies a graphics card makes of each, one that is there twice counted once. wide: the
- *  longest side of a file's largest picture. many: how many pictures a model has in it, when that is more than LIMITS.inside, and then only the first are looked at. odd: one took too long to read. kept: the same as the game keeps them, none larger than AIMS.side. moves: a model's animations. unused: files that neither plot.js nor plot.json names. Never throws: what
+ *  longest side of a file's largest picture. many: how many pictures a model has in it, when that is more than LIMITS.inside, and then only the first are looked at. odd: one took too long to read, or is of a kind the game has no way to measure. parts, lamps, data, bones, wrong: of a model, as modelIn says. unpacked: the pictures inside a model as the game unpacks them, each as often as it is in it. kept: the same as the game keeps them, none larger than AIMS.side. moves: a model's animations. unused: files that neither plot.js nor plot.json names. Never throws: what
  *  cannot be read weighs nothing here, and the game says so when it loads it. */
 export function weightOf(list, read) {
   const seen = new Set(), said = ['plot.js', 'plot.json'].filter(f => list.includes(f)).map(f => read(f).toString('utf8')).join('\n'), files = []
-  const steps = { left: 1_000_000 }, picture = (b, known = true) => { const s = pictureSize(b, steps); if (!s) return [0, 0, 0]; const id = known ? createHash('sha1').update(b).digest('hex') : `${seen.size}`, wide = Math.max(s[0], s[1]), n = seen.has(id) ? 0 : Math.round(s[0] * s[1] * (s[2] ? 1 : 4) * 4 / 3); seen.add(id); return [n, wide, Math.round(n * Math.min(1, AIMS.side / wide) ** 2)] }
+  const steps = { left: 1_000_000 }, picture = (b, known = true) => { const s = pictureSize(b, steps); if (!s) return [0, 0, 0, 0]; const id = known ? createHash('sha1').update(b).digest('hex') : `${seen.size}`, wide = Math.max(s[0], s[1]), n = seen.has(id) ? 0 : Math.round(s[0] * s[1] * (s[2] ? 1 : 4) * 4 / 3); seen.add(id); return [n, wide, Math.round(n * Math.min(1, AIMS.side / wide) ** 2), s[0] * s[1] * (s[2] ? 1 : 4)] }
   for (const f of list) {
-    const b = read(f), r = { file: f, bytes: b.length, triangles: 0, pictures: 0, kept: 0, wide: 0, moves: [] }; files.push(r)
+    const b = read(f), r = { file: f, bytes: b.length, triangles: 0, pictures: 0, kept: 0, wide: 0, moves: [], parts: 0, lamps: 0, data: 0, bones: 0, unpacked: 0, wrong: '' }; files.push(r)
     try {
-      if (/\.(png|jpg|webp)$/.test(f)) { [r.pictures, r.wide, r.kept] = picture(b); if (!r.wide && steps.left < 0) r.odd = true }
-      if (!f.endsWith('.glb') || b.toString('latin1', 0, 4) !== 'glTF') continue
-      const end = 20 + b.readUInt32LE(12), j = JSON.parse(b.toString('utf8', 20, end)), acc = j.accessors ?? [], uses = new Map()
-      for (const n of j.nodes ?? []) if (n.mesh !== undefined) uses.set(n.mesh, (uses.get(n.mesh) ?? 0) + 1)
-      ;(j.meshes ?? []).forEach((m, i) => { for (const q of m.primitives ?? []) if ((q.mode ?? 4) === 4) r.triangles += (uses.get(i) ?? 0) * Math.floor((acc[q.indices ?? q.attributes?.POSITION]?.count ?? 0) / 3) })
+      if (/\.(png|jpg|webp)$/.test(f)) { [r.pictures, r.wide, r.kept] = picture(b); if (!r.wide && !(b.length < 32 && b[0] === 0x89)) r.odd = true } // a .png as short as that is the beginning of one, and nothing comes of it
+      if (!f.endsWith('.glb')) continue
+      const m = modelIn(b), { j, bin } = m; Object.assign(r, { triangles: m.triangles, parts: m.parts, lamps: m.lamps, data: m.data, bones: m.bones, wrong: m.wrong }); if (!j) continue
       r.moves = (j.animations ?? []).map(a => String(a?.name ?? ''))
       // Pictures that together are far more than the file itself lie over one another: from there on each counts as one more, without being read whole.
       let left = b.length * 4; const images = Array.isArray(j.images) ? j.images : []; if (images.length > LIMITS.inside) r.many = images.length
-      for (const im of images.slice(0, LIMITS.inside)) { const v = j.bufferViews?.[im?.bufferView]; if (!v) continue; const at = end + 8 + (v.byteOffset ?? 0), part = b.subarray(at, at + v.byteLength), [n, w, k] = picture(part, (left -= part.length) >= 0); r.pictures += n; r.kept += k; r.wide = Math.max(r.wide, w); if (!w && steps.left < 0) { r.odd = true; break } }
+      for (const im of images.slice(0, LIMITS.inside)) { const v = j.bufferViews?.[im?.bufferView]; if (!v) continue; const at = bin + (v.byteOffset ?? 0), part = b.subarray(at, at + v.byteLength), [n, w, k, whole] = picture(part, (left -= part.length) >= 0); r.unpacked += whole; r.pictures += n; r.kept += k; r.wide = Math.max(r.wide, w); if (!w) { r.odd = true; if (steps.left < 0) break } }
     } catch { /* not a file anyone can read: said elsewhere */ }
   }
   // A name put together in the code ('files/' + kind + '.glb') is looked for by its last part, so nothing that is used is called unused.

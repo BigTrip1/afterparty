@@ -196,7 +196,7 @@
       const m = MACHINES[id], roll = dice(id.length * 71 + 5)
       loadArt(m); layers = null; pointer = null
       const stops = m.reels.map(reel => Math.floor(roll() * reel.length))
-      Object.assign(s, { m, at, wide: { ...WIDE, ...m.wide }, tall: { ...TALL, ...m.tall }, bet, spins: 5, pool: [], mode: 'idle', last: plot.time, steps: [], coins: 0, meter: 0, spent: 0, won: 0, result: null, demo: false, info: false, hurry: false, grab: null, pulled: -9 })
+      Object.assign(s, { m, at, wide: { ...WIDE, ...m.wide }, tall: { ...TALL, ...m.tall }, bet, spins: 5, pool: [], mode: 'idle', last: plot.time, steps: [], coins: 0, meter: 0, spent: 0, won: 0, result: null, demo: false, info: false, hurry: false, grab: null, pulled: -9, free: false })
       s.view = m.reels.map((reel, k) => [0, 1, 2].map(r => reel[(stops[k] + r) % reel.length]))
       s.cols = stops.map(pos => ({ pos, mode: 'still' }))
       s.line = s.free ? offer().says : `${offer().many} for ${offer().cost} coins. Or press − for free play`

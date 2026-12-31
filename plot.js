@@ -540,6 +540,15 @@ export default function (plot) {
   passion(person('files/npc-walk-b.glb', [3.1, LEVEL.deck, -5.2], 45, 'Dance'), 'say hi', P.poolB)
   passion(person('files/npc-club-b.glb', [4.3, LEVEL.deck, -4.1], -135, 'Dance'), 'say hi', P.roof)
   passion(person('files/npc-mix.glb', [5.15, LEVEL.vip, -7.2], 100), 'talk to your host', P.vipL)
+  passion(person('files/npc-bar-b.glb', [1.95, LEVEL.tables + 0.05, -7.2], -90, 'Sit'), 'say hi', P.barA, 1.35)
+  passion(person('files/npc-bar-a.glb', [1.95, LEVEL.tables + 0.05, -3.8], -90, 'Sit'), 'say hi', P.barB, 1.35)
+  passion(person('files/npc-bar-b.glb', [-6.85, LEVEL.tables + 0.05, -4.2], -90, 'Sit'), 'say hi', P.poolA, 1.35)
+  ;[[1.95, -7.2], [1.95, -3.8], [-6.85, -4.2]].map(([x, z]) => { made.cylinder({ at: spot([x, LEVEL.tables + 0.75, z]), size: [0.34, 0.07, 0.34], color: '#3a1830' }); made.cylinder({ at: spot([x, LEVEL.tables + 0.37, z]), size: [0.07, 0.74, 0.07], color: GOLD }) })
+  passion(person('files/npc-bar-a.glb', [7.35, LEVEL.spa, -4], -90, 'Sit'), 'say hi', P.poolB)
+  passion(person('files/npc-bar-b.glb', [-7.15, LEVEL.spa - 0.4, -10.22], 0, 'Sit'), 'say hi', P.poolA)
+  passion(person('files/npc-bar-a.glb', [-0.35, LEVEL.pent - 0.4, -1.42], 180, 'Sit'), 'say hi', P.mix)
+  passion(person('files/npc-bar-b.glb', [-7, LEVEL.vip + 0.05, -8.45], 180, 'Sit'), 'say hi', P.barB)
+  passion(person('files/npc-bar-a.glb', [-3.1, LEVEL.vip + 0.05, -8.45], 180, 'Sit'), 'say hi', P.mix)
   const mixer = person('files/npc-mix.glb', [11, 0.05, 7.35], -90)
   passion(mixer, 'talk to the bartender', P.mix, 2.1)
   const adW = 512, adH = 128
@@ -674,7 +683,7 @@ export default function (plot) {
   laserShow()
 
   words('BEACH BAR', [10, 2.25, 7.4], { size: 0.28, color: TEAL, glow: 2.2, turn: -90 })
-  words('LIFT  lobby tables vip club spa pent roof', [6.19, 2.68, -8.38], { size: 0.09, color: GOLD, glow: 2.5 })
+  words('LIFT  lobby tables high limit club spa pent roof', [6.19, 2.68, -8.38], { size: 0.09, color: GOLD, glow: 2.5 })
   words('RECEPTION', [0, 0.72, -7.5], { size: 0.16, color: GOLD, glow: 2 })
   if (plot.kept('night.end') == null) plot.keep('night.end', plot.time + 15 * 3600)
   const nightClock = label([0, 0.4, -7.5], { size: 0.12, color: PINK, glow: 2.8 })
@@ -906,7 +915,7 @@ export default function (plot) {
   const FLOORS = [
     { y: 0, name: 'reception', sign: 'RECEPTION', about: 'Slots, front desk and the way out', ink: GOLD },
     { y: LEVEL.tables, name: 'tables', sign: 'TABLES', about: 'Roulette and 21', ink: PINK },
-    { y: LEVEL.vip, name: 'high limit', sign: 'HIGH LIMIT', about: 'The high limit slots', ink: TEAL },
+    { y: LEVEL.vip, name: 'high limit', sign: 'HIGH LIMIT', about: 'Slots, roulette and 21', ink: TEAL },
     { y: LEVEL.club, name: 'the club', sign: 'THE CLUB', about: 'Dance floor, darts and pool', ink: WHITE },
     { y: LEVEL.spa, name: 'gym and sauna', sign: 'GYM + SAUNA', about: 'Take it easy', ink: '#b48aff' },
     { y: LEVEL.pent, name: 'the penthouse', sign: 'PENTHOUSE', about: 'The suite for the night', ink: GOLD },
@@ -1027,7 +1036,7 @@ export default function (plot) {
   // ---------------------------------------------------------------- Reception: she welcomes you, then walks you through the house
   const DESK = [
     { does: 'talk to reception', line: 'Welcome. I have been waiting on a face like that. You are on the list, so the whole house is open. VIP too.' },
-    { does: 'ask about the games', line: 'Slots right here. Roulette and 21 on floor 1, darts and pool in the club. I will keep your seat warm.' },
+    { does: 'ask about the games', line: 'Slots right here. Roulette and 21 on TABLES and HIGH LIMIT, darts and pool in the club. I will keep your seat warm.' },
     { does: 'ask about a room', line: 'A room upstairs. Pink is a night with us. Gold is a key, so you can keep coming back to me.' },
     { does: 'ask about the roof', line: 'Roof pool is on. Save me a lap when you are done showing off.' },
     { does: 'take the lift to the club', line: 'Club is floor 3. Go make a little trouble. I will be right here when you come back up.', go: 3 },
@@ -1693,7 +1702,7 @@ export default function (plot) {
       const m = MACHINES[id], roll = dice(id.length * 71 + 5)
       loadArt(m); layers = null; pointer = null
       const stops = m.reels.map(reel => Math.floor(roll() * reel.length))
-      Object.assign(s, { m, at, wide: { ...WIDE, ...m.wide }, tall: { ...TALL, ...m.tall }, bet, spins: 5, pool: [], mode: 'idle', last: plot.time, steps: [], coins: 0, meter: 0, spent: 0, won: 0, result: null, demo: false, info: false, hurry: false, grab: null, pulled: -9 })
+      Object.assign(s, { m, at, wide: { ...WIDE, ...m.wide }, tall: { ...TALL, ...m.tall }, bet, spins: 5, pool: [], mode: 'idle', last: plot.time, steps: [], coins: 0, meter: 0, spent: 0, won: 0, result: null, demo: false, info: false, hurry: false, grab: null, pulled: -9, free: false })
       s.view = m.reels.map((reel, k) => [0, 1, 2].map(r => reel[(stops[k] + r) % reel.length]))
       s.cols = stops.map(pos => ({ pos, mode: 'still' }))
       s.line = s.free ? offer().says : `${offer().many} for ${offer().cost} coins. Or press − for free play`
@@ -2171,7 +2180,9 @@ export default function (plot) {
   ;['flamingo', 'vault', 'desert', 'citrus', 'bandit', 'citrus', 'bandit', 'flamingo', 'vault', 'desert'].forEach((id, i) => stool(id, i < 5 ? -1 : 1, 0, -0.4 - i % 5 * 1.45))
   // The high limit room: the same machines, from 20 coins.
   model('files/slots-vip.glb', [0, LEVEL.vip, 0])
-  box(-6.75, LEVEL.vip, -6.75, -6, LEVEL.vip + 1.4, -0.75, { solid: true, opacity: 0 })
+  box(-7.5, LEVEL.vip, -8.85, -6.75, LEVEL.vip + 1.4, 1.9, { solid: true, opacity: 0 })
+  box(-9.1, LEVEL.vip, -8.85, -6.75, LEVEL.vip + 1.4, -8.55, { solid: true, opacity: 0 })
+  box(-9.1, LEVEL.vip, 1.6, -6.75, LEVEL.vip + 1.4, 1.9, { solid: true, opacity: 0 })
   ;['desert', 'vault', 'bandit', 'flamingo'].forEach((id, i) => stool(id, -1, LEVEL.vip, -1.2 - i * 1.7, 20))
   // The big screen in the club, from the sofa.
   words('WET BANDIT', [-1.4, LEVEL.club + 1.95, -11.25], { size: 0.46, color: '#ff2a3c', glow: 3 })
@@ -2382,8 +2393,6 @@ export default function (plot) {
     post(WALL_X, LEVEL.club, -2.05, WHITE).use('play 8-ball', () => { rack(); openScreen('pool', 'POOL') }, { reach: 1.6 })
     words('8-BALL  free play', [8.35, LEVEL.club + 1.05, -1.2], { size: 0.09, turn: -90 })
   }
-  // ---------------------------------------------------------------- Roulette and 21, each on a full screen of its own. Free play,
-  // with practice chips that last for this visit: they are not coins and win nothing, and both screens say so.
   const REDS = new Set([1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36])
   const WHEEL = [0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26]
   const R = { x: -5.2, z: -4.2, y: LEVEL.tables + 0.82 }
@@ -2397,7 +2406,6 @@ export default function (plot) {
   const purse = { chips: 1000, pick: 25 }
   let lettering = 'Arial, sans-serif'
   if (typeof plot.font === 'function') plot.font('Righteous', family => { if (family) lettering = `${family}, Arial, sans-serif` })
-  // What can be pressed on the screen now: drawing it lists it. main: what E does.
   let taps = [], pointer = null
   const over = b => !!pointer && inBox(b, pointer[0], pointer[1])
   const round = (c, b, r) => {
@@ -2451,7 +2459,6 @@ export default function (plot) {
   /** Nobody runs dry at a table that is free. */
   const topUp = () => { if (purse.chips >= CHIPS[0][0]) return false; purse.chips = 1000; return true }
 
-  // Every place to bet: what it pays to one, and the numbers it wins on.
   const SPOTS = Array.from({ length: 37 }, (_, n) => ({ id: `n${n}`, name: String(n), pay: 35, fill: inkOf(n), win: h => h === n })).concat([
     ...[1, 2, 3].map(k => ({ id: `c${k}`, name: '2 TO 1', long: `Column ${k}`, pay: 2, fill: FELT, win: n => n > 0 && (n - 1) % 3 === k - 1 })),
     ...[1, 2, 3].map(k => ({ id: `d${k}`, name: ['1ST 12', '2ND 12', '3RD 12'][k - 1], pay: 2, fill: FELT, win: n => n > 0 && Math.ceil(n / 12) === k })),
@@ -2465,7 +2472,6 @@ export default function (plot) {
   const rouLay = (W, H) => {
     if (rouPlan && rouPlan.W === W && rouPlan.H === H) return rouPlan
     const tall = H > W, box = {}, x = tall ? 24 : W * 0.385, y = tall ? H * 0.4 : 78, w = W - x - (tall ? 24 : 32), by = H - (tall ? 96 : 92), bw = (w - 36) / 4
-    // The numbers run on from 0 in steps, down a tall screen and along a wide one, in three lanes; the dozens and the even chances lie beside them.
     const step = tall ? H * 0.031 : w / 14, lane = tall ? w * 0.22 : H * 0.115, side = tall ? w * 0.17 : lane * 0.72, laneAt = k => (tall ? side * 2 + k * lane : (2 - k) * lane)
     const put = (id, from, long, at, thick) => { box[id] = tall ? { x: x + at, y: y + from * step, w: thick, h: long * step } : { x: x + from * step, y: y + at, w: long * step, h: thick } }
     put('n0', 0, 1, tall ? side * 2 : 0, lane * 3)
@@ -2529,7 +2535,6 @@ export default function (plot) {
     rouWheel.set({ turn: [0, quarter + wheel * 360 / TAU, 0] })
     rouBall.set({ visible: true, at: spot([R.x + Math.sin(a) * far, R.y + 0.13, R.z + 0.78 + Math.cos(a) * far]) })
   }
-  // A go that was paid for at a post: the wheel shows it, and then says it.
   let paidSpin = null
   const paidWheel = t => {
     if (!paidSpin) return
@@ -2564,7 +2569,6 @@ export default function (plot) {
     }
     disc(c, x, y, r * 0.12, GOLD)
     if (rg.mode === 'bet' || rg.n < 0) return
-    // The ball runs against the wheel, slows, drops off the rim, hops, and stays in its number.
     const u = rg.mode === 'spin' ? clamp((plot.time - rg.from) / SPIN_SECS) : 1
     const drop = clamp((u - 0.62) / 0.3), hop = drop > 0 && drop < 1 ? Math.abs(Math.sin(drop * Math.PI * 2.5)) * 0.07 * (1 - drop) : 0
     const a = turn + WHEEL.indexOf(rg.n) * step - Math.PI / 2 + TAU * 8 * (1 - u) ** 2.2, br = r * (1.05 - 0.37 * drop * drop + hop), bx = x + Math.cos(a) * br, by = y + Math.sin(a) * br
@@ -2581,7 +2585,6 @@ export default function (plot) {
     for (const s of SPOTS) {
       const b = L.box[s.id], won = shown && s.win(rg.n), num = s.id[0] === 'n', inner = [b.x + 1, b.y + 1, b.w - 2, b.h - 2]
       c.fillStyle = s.fill; c.fillRect(...inner)
-      // Pointing at red, a dozen or a column shows the numbers it covers.
       if (won || (lit && (lit === s || (num && lit.win(Number(s.name)))))) { c.fillStyle = won ? 'rgba(255,194,74,0.5)' : 'rgba(255,255,255,0.22)'; c.fillRect(...inner) }
       c.strokeStyle = won ? GOLD : 'rgba(255,236,190,0.6)'; c.lineWidth = won ? 4 : 1.5; c.strokeRect(...inner)
       write(c, s.name, b.x + b.w / 2, b.y + b.h / 2, num ? Math.min(b.h * 0.6, 30) : Math.min(b.h * 0.42, 22), WHITE, 'center', b.w - 8)
@@ -2612,7 +2615,6 @@ export default function (plot) {
     topUp()
     openScreen(game, game === 'cards' ? '21' : 'ROULETTE')
   }
-  /** The screen was closed: bets come back, a spin or a hand that was running is finished. */
   const leaveTable = game => {
     if (game === 'roulette') { if (rg.mode === 'spin') settleRoulette(); clearBets(); freshBets() }
     if (game === 'cards') { if (cards.mode === 'bet') purse.chips += cards.bet; else if (cards.mode !== 'shown') endHand(true); newHand() }
@@ -2620,7 +2622,6 @@ export default function (plot) {
   if (OPEN.roulette) for (const thing of [rouTable, rouStand]) thing.use('play roulette', () => openTable('roulette'), { reach: 1.8 })
   else soon(rouStand)
 
-  // 21 against the house: it stands on 17, and two cards that make 21 pay 3 to 2.
   const CARD_AT = [3.5, LEVEL.tables + 1, -7.2], RANK = ['', 'A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'], SUIT = ['\u2660\uFE0E', '\u2665\uFE0E', '\u2666\uFE0E', '\u2663\uFE0E']
   const cards = { mode: 'bet', bet: 0, before: 25, you: [], house: [], deck: [], next: 0, line: '', result: '', wins: 0 }
   const sum = hand => {
@@ -2755,11 +2756,11 @@ export default function (plot) {
   }
   words('FREE PLAY', [R.x, LEVEL.tables + 2.35, R.z], { size: 0.1, color: PINK, glow: 2, turn: 90 })
   model('files/card-tables.glb', [0, LEVEL.tables, 0])
-  for (const z of [-3.8, -7.2]) box(2.45, LEVEL.tables, z - 0.6, 4.55, LEVEL.tables + 0.95, z + 0.6, { solid: true, opacity: 0 })
-  pad(3.5, LEVEL.tables, -7.2, 1.8, 1.2, 1.4).use('play 21, free', () => openTable('cards'), { reach: 1.6 })
+  box(2.45, LEVEL.tables, -4.4, 4.55, LEVEL.tables + 0.95, -3.2, { solid: true, opacity: 0 })
+  box(2.45, LEVEL.tables, -7.8, 4.55, LEVEL.tables + 0.8, -6.6, { solid: true, opacity: 0 })
+  pad(3.5, LEVEL.tables, -7.2, 1.8, 1.2, 1.4).use('play 21, free', () => openTable('cards'), { reach: 2.2 })
+  ;[[3.2, -4.55, 'play 21, free', 'cards'], [-1.7, -4.55, 'play roulette', 'roulette']].forEach(([x, z, t, g]) => pad(x, LEVEL.vip, z, 2.4, 1.1, 1.1).use(t, () => openTable(g), { reach: 1.8 }))
 
-  // The posts that cost $PARTY. The game host draws what is won, by the odds in plot.json: the wheel and the cards only show that result.
-  // Coins go through pay(), so what the till cannot pay now is owed at the green post in the club.
   const STAND = { '#ff2d2d': 'files/stand-red.glb', '#222': 'files/stand-black.glb', [GOLD]: 'files/stand-gold.glb' }
   const sellAt = (x, z, turn, color, text, sku, won) => {
     model(STAND[color], [x, LEVEL.tables, z]).sells(sku, prize => won(String(prize || '')), { reach: 1.3 })
@@ -2775,16 +2776,13 @@ export default function (plot) {
   paidColour('BLACK', '#222', -3.4, 'rou-black-50', n => n > 0 && !REDS.has(n))
   words('A hit pays 100 coins', [-3.9, LEVEL.tables + 1.42, -3.4], { size: 0.1, color: GOLD, glow: 2, turn: 90 })
 
-  // How each result of the 21 draw looks: coins, the player's cards, the house's (1 an ace, 11 to 13 the pictures).
   const HANDS = {
     bj: [100, [1, 13], [10, 9], 'Blackjack.'],
     win: [50, [7, 4, 10], [12, 9], '21 beats 19.'],
     push: [10, [10, 9], [13, 9], 'A push, 19 each.'],
     bust: [0, [10, 6, 9], [11, 7], '25: bust.'],
   }
-  // It leans back on the table, 50 degrees from upright, towards the post.
   const cardScreen = plot.screen({ at: spot([3.5, LEVEL.tables + 1, -3.6]), turn: [-90, -40, -90], size: [1.6, 0.8], pixels: [512, 256] })
-  /** The first so many cards of a hand on the screen at the table, or what there is to win. */
   const showHand = (hand, many = 9) => {
     const c = cardScreen.ctx
     if (!c) return
